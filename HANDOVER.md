@@ -122,6 +122,28 @@ every child `white-space: nowrap`), the primary CTA, then Backup 16px below it
 
 `renderStreakBar()` owns both lines; `renderLanding()` no longer writes `#landing-puzzle`.
 
+### Scoring — the KNOWIT Rating
+
+Daily runs are 100-anchored. Every run starts at **100** (`DAILY_BASE_RATING`), each question moves it
+by `dailyDelta(correct, bet)`: **+5 / −5** standard, **+10 / −10** on a bet. Range 35–165.
+`state.score` mirrors the live value and `syncDailyRating(delta)` paints it into the gameplay header
+(`#daily-rating` → `#daily-live-score` + `#daily-score-delta`), flashing the delta for 1200ms in the
+semantic colour. Endless is untouched: RUN count, three hearts, ±1 stored per answer.
+
+- `ratingFromAnswers(answers)` = 100 + sum of deltas (used live).
+- `isLegacyScale(answers)` — a run saved before this scale stores ±1/±2 per answer; a new one never
+  goes below ±5 in magnitude.
+- `resultRating(answers)` = 100 + total × (legacy ? 5 : 1) — the single display path for stored runs,
+  so an old −6 renders as 70.
+- `getArchetype(...)` now takes the **rating**, not points: Insufferable (10/10) · Psychic (3/3 bets,
+  not perfect) · Delusional (0/3 bets) · Smug ≥125 · Smug-ish ≥105 · Humbled ≥80 · Stumped below.
+- Verdict badges show +5 / −5 and ⚡+10 / ⚡−10; the review carousel derives its delta from the answer
+  (`+10 (Bet Hit ⚡)`, `−10 (Bet Missed ⚡)`, `±5`, `−5 (Too slow)`).
+- Share: `KNOWIT #N · {rating} (Avg: 100)` / grid / `{tier} ({correct}/10) · {time}` / link.
+- The finished-day card hero numeral is **48px / 1.1** with `(n/10) · Tier · Avg: 100` beneath it at
+  16/700 secondary. Below 700px of viewport height the card drops the voice caption and bets row to
+  keep the sheet on the safe area.
+
 ### Buttons
 
 Two heights only, defined at `:root`: **`--btn-h-lg: 48px` for every button**
@@ -573,6 +595,7 @@ nothing is summed, and `knowit_progress_v1` is never imported.
 
 ## 16. Recent history (newest first)
 
+`RATING1` 100-anchored rating (±5/±10), live header readout, 48px hero numeral
 `BTNSYS2` one button height (48); hierarchy comes from fill only
 `LFOOT1` pre-completion footer: centred 2-line meta stack, one pink focal point
 `BET2` peek on every daily session at 16px; bet underlay is one horizontal row

@@ -136,6 +136,23 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .game-header .brand { display: flex; align-items: center; gap: 8px; }
 .game-header h1 { margin: 0; }
 .game-header .meta { color: var(--ink-faint); }
+.daily-rating {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-left: auto; margin-right: 8px; flex-shrink: 0;
+}
+#daily-live-score {
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold);
+  line-height: var(--lh-icon); font-variant-numeric: tabular-nums;
+  min-width: 3ch; text-align: right; color: #F3F4F6;
+}
+#daily-score-delta {
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold);
+  line-height: var(--lh-icon); font-variant-numeric: tabular-nums;
+  min-width: 3ch; text-align: left; opacity: 0; transition: opacity .2s ease;
+}
+#daily-score-delta.pos { color: var(--accent-correct); }
+#daily-score-delta.neg { color: var(--accent-incorrect-text); }
+#daily-score-delta.show { opacity: 1; }
 .header-actions { display: flex; gap: 8px; }
 .icon-btn {
   width: var(--btn-h-sm); height: var(--btn-h-sm); border-radius: var(--btn-r); border: 1px solid rgba(255, 255, 255, 0.14);
@@ -319,7 +336,12 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   /* Short phones: the percentile and the coaching nudge are the first things to go,
      so the sheet still ends on the safe area instead of scrolling. */
   #screen-landing.is-completed .tc-agg,
-  #screen-landing.is-completed .tc-nudge { display: none !important; }
+  #screen-landing.is-completed .tc-nudge,
+  #screen-landing.is-completed .tc-bets,
+  #screen-landing.is-completed .tc-voice { display: none !important; }
+  /* the 48px numeral needs the room back at this height */
+  #screen-landing.is-completed .tc-score { margin-top: 8px; }
+  #screen-landing.is-completed .tc-bench { margin-top: 0; }
 }
 
 /* Zone 2 — TODAY'S SET receipt: fills the height left by the header, bridge and Endless card */
@@ -348,7 +370,14 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 /* Headline: one line, always. fitVoiceHeadline() only ever tightens it into the card. */
 .tc-rank { margin-top: 8px; min-height: 36px; font-family: var(--font-sans); font-size: 28px; font-weight: var(--fw-bold); line-height: var(--lh-heading); letter-spacing: -0.01em; color: #F3F4F6; white-space: nowrap; overflow: visible; transform-origin: left center; }
 /* Score, then one muted correct/time line, then the percentile — nothing between them */
-.tc-score { margin-top: 12px; font-family: var(--font-sans); font-size: 28px; font-weight: var(--fw-bold); line-height: var(--lh-heading); letter-spacing: -0.01em; color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tc-score {
+  margin-top: 12px; font-family: var(--font-sans); font-size: 48px; font-weight: var(--fw-bold);
+  line-height: 1.1; letter-spacing: -0.01em; color: #F3F4F6;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+/* Benchmark line: (n/10) · Tier · Avg: 100, directly under the numeral */
+.tc-bench { margin-top: 4px; font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold); line-height: var(--lh-heading); color: var(--text-secondary); white-space: nowrap; }
+.tc-bench .tb-avg { color: var(--text-secondary); }
 .tc-score .neg-sign {
   /* Drawn bar instead of the glyph: Lexend's minus falls back to a hairline when
      Google Fonts are unavailable, which read as a detached stroke. */
@@ -1472,7 +1501,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
           <div class="tc-divider"></div>
           <div class="tc-eyebrow" id="trophy-eyebrow">TODAY'S SET · #1</div>
           <div class="tc-rank" id="trophy-rank"></div>
-          <div class="tc-score" id="hub-points">— pts</div>
+          <div class="tc-score" id="hub-points">—</div>
+          <div class="tc-bench" id="hub-bench"></div>
           <div class="tc-voice" id="hub-voice" style="display:none;"></div>
           <div class="tc-meta-row">
             <div class="tc-subline" id="hub-subline">—</div>
@@ -1546,6 +1576,9 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
         <div class="header-pips" id="header-pips" role="img" aria-label="3 bets left" style="display:none;"></div>
       </div>
       <div class="header-actions">
+        <div class="daily-rating" id="daily-rating" style="display:none;">
+          <span id="daily-live-score">100</span><span id="daily-score-delta" aria-hidden="true"></span>
+        </div>
         <button class="icon-btn audio-btn" id="btn-mute" aria-label="Mute sound" aria-pressed="false"></button>
         <button class="icon-btn" id="btn-close" aria-label="Quit">✕</button>
       </div>
@@ -3164,6 +3197,7 @@ let _trackedDaily = null;   // puzzle number already counted, so daily_complete 
 
 let state = {
   mode: 'daily', // 'daily' | 'endless'
+  score: 100,     // live KNOWIT Rating, daily only
   screen: 'landing',
   questions: [],
   currentQ: 0,
@@ -4152,10 +4186,10 @@ function applyOutcomeBadge(btn, kind) {
   if (old) old.remove();
   if (!kind) return;
   const spec = {
-    correct:        { cls: 'pos', html: '+1' },
-    'correct-bet':  { cls: 'pos', html: ICONS.bolt12 + '+2' },
-    wrong:          { cls: 'neg', html: '−1' },
-    'wrong-bet':    { cls: 'neg', html: ICONS.bolt12 + '−2' },
+    correct:        { cls: 'pos', html: '+5' },
+    'correct-bet':  { cls: 'pos', html: ICONS.bolt12 + '+10' },
+    wrong:          { cls: 'neg', html: '−5' },
+    'wrong-bet':    { cls: 'neg', html: ICONS.bolt12 + '−10' },
     'reveal-correct': { cls: 'pos is-check', html: ICONS.check16 },
     'endless-wrong': { cls: 'neg', html: ICONS.heart12 + '−1' },
   }[kind];
@@ -4279,12 +4313,13 @@ function renderHub() {
   $('trophy-eyebrow').textContent = `TODAY'S SET · #${getDailyNum()}`;
   const savedRes = loadResult();
   const hasRes = !!(savedRes && savedRes.date === getToday() && Array.isArray(savedRes.answers));
-  const scoreEl = $('hub-points'), subEl = $('hub-subline');
+  const scoreEl = $('hub-points'), subEl = $('hub-subline'), benchEl = $('hub-bench');
   const betsEl = $('hub-bets'), nudgeEl = $('hub-nudge'), rankEl = $('trophy-rank');
   const voiceEl = $('hub-voice');
   const gridEl = $('trophy-grid');
   gridEl.innerHTML = '';
   let points = 0;
+  let rating = DAILY_BASE_RATING;
 
   if (hasRes) {
     const answers = savedRes.answers;
@@ -4297,12 +4332,11 @@ function renderHub() {
     );
     const betUsed = answers.filter(a => a.bet).length;
     const betHit = answers.filter(a => a.bet && a.correct).length;
-    const arch = getArchetype(correct, total, secs, betUsed, betHit, points);
-
-    // Only the minus sign carries colour; the number itself stays in body colour
-    scoreEl.innerHTML = points < 0
-      ? `<span class="neg-sign">−</span>${Math.abs(points)} pts`
-      : `${points} pts`;
+    // Hero numeral is the 100-anchored KNOWIT Rating (old saves are lifted on display)
+    rating = resultRating(answers);
+    const arch = getArchetype(correct, total, secs, betUsed, betHit, rating);
+    scoreEl.textContent = String(rating);
+    if (benchEl) benchEl.textContent = `(${correct}/${total}) · ${arch.name} · Avg: ${DAILY_BASE_RATING}`;
     subEl.textContent = `${correct}/${total} correct · ${fmtDuration(secs)}`;
     // Voice: band headline in place of the verdict, one caption under the points
     const puzzleNo = savedRes.puzzle || getDailyNum();
@@ -4332,9 +4366,10 @@ function renderHub() {
       gridEl.appendChild(cell);
     }
 
-    loadHubAggregate(savedRes.puzzle || getDailyNum(), points);
+    loadHubAggregate(savedRes.puzzle || getDailyNum(), rating);
   } else {
-    scoreEl.textContent = '— pts';
+    scoreEl.textContent = '—';
+    if (benchEl) benchEl.textContent = '';
     subEl.textContent = '—';
     betsEl.style.display = 'none';
     betsEl.textContent = '';
@@ -4358,7 +4393,7 @@ function renderHub() {
   }
 
   // Zone 4 — Endless stage: redeem a losing day, otherwise the usual invitation
-  $('et-headline').textContent = (!hasRes || points <= 0) ? 'Redeem yourself' : 'Want to keep going?';
+  $('et-headline').textContent = (!hasRes || rating < DAILY_BASE_RATING) ? 'Redeem yourself' : 'Want to keep going?';
   const bestRun = stats.bestEndless || 0;
   $('gt-line').textContent = `Best run: ${bestRun}`;
 
@@ -4721,6 +4756,7 @@ function renderQuestion() {
     $('bet-intro').style.display = 'none';
     $('bet-toggle').style.display = 'none';
   }
+  syncDailyRating();
 
   if (state.timerId) cancelAnimationFrame(state.timerId);
   startQTimer(off);
@@ -5172,8 +5208,9 @@ function handleTimeout() {
   const time = capQuestionTime(performance.now() - state.qStartTime);
   // An armed bet is a commitment: timing out costs the full −2 and spends the bet
   const wasArmed = state.mode === 'daily' && state.armed && state.betsLeft > 0;
-  const timeoutPoints = wasArmed ? -2 : -1;
+  const timeoutPoints = state.mode === 'daily' ? (wasArmed ? -10 : -5) : (wasArmed ? -2 : -1);
   state.answers.push({correct:false, time, category:q.category, q, picked:null, bet:wasArmed, points:timeoutPoints});
+  syncDailyRating(timeoutPoints);
   if (wasArmed) { state.betsLeft--; stats.betsUsed++; }
   recordCategoryStat(q, false, wasArmed, state.answers.length - 1);
   saveStats();
@@ -5228,10 +5265,10 @@ function handleAnswer(idx) {
   const commit = () => {
     if (btns[idx]) btns[idx].classList.remove('bet-locked');
 
-    // Symmetrical daily scoring: ±1 standard, ±2 on a bet (endless stays ±1)
-    let points = correct ? 1 : -1;
-    if (bet) points = correct ? 2 : -2;
+    // Daily: KNOWIT Rating ±5 standard, ±10 on a bet. Endless keeps ±1.
+    let points = state.mode === 'daily' ? dailyDelta(correct, bet) : (correct ? 1 : -1);
     state.answers.push({correct, time, category:q.category, q, picked:idx, bet, points});
+    syncDailyRating(points);
 
     // Bet resolution
     if (bet) {
@@ -5431,15 +5468,17 @@ function buildDailySharePayload(answers, puzzleNum, streak, channel, topPct) {
   const totalTimeSec = cappedSeconds(answers, 'daily');
   const betUsed = answers.filter(a => a.bet).length;
   const betHit = answers.filter(a => a.bet && a.correct).length;
-  const arch = getArchetype(correct, total, totalTimeSec, betUsed, betHit, totalPoints);
+  const rating = resultRating(answers);
+  const arch = getArchetype(correct, total, totalTimeSec, betUsed, betHit, rating);
   const blindspot = shareBlindspot(answers);
   const topTag = (typeof topPct === 'number' && isFinite(topPct) && topPct > 0) ? ` · Top ${Math.round(topPct)}%` : '';
-  const head = `KNOWIT #${puzzleNum} · ${fmtPts(totalPoints)} (${correct}/${total})${topTag}` + (streak >= 2 ? `  🔥${streak}` : '');
+  const head = `KNOWIT #${puzzleNum} · ${rating} (Avg: 100)`;
   const grid = `${row1}${row2 ? '\n' + row2 : ''}`;
+  const tail = `${arch.name} (${correct}/${total}) · ${fmtTimeSec(totalTimeSec)}`;
   return {
-    head, row1, row2, totalPoints, correct, total, totalTimeSec, arch, blindspot,
-    shareClean: `${head}\n${grid}\n${SITE_URL}?s=c`,
-    shareFull: `${head}\n${grid}\n${arch.name} (${fmtTimeSec(totalTimeSec)})${blindspot ? ` · Blindspot: ${blindspot}` : ''}\n${getDuelUrl(totalPoints, totalTimeSec)}&s=${src}`,
+    head, row1, row2, totalPoints: rating, correct, total, totalTimeSec, arch, blindspot,
+    shareClean: `${head}\n${grid}\n${tail}\n${SITE_URL}?s=c`,
+    shareFull: `${head}\n${grid}\n${tail}${blindspot ? ` · Blindspot: ${blindspot}` : ''}\n${getDuelUrl(rating, totalTimeSec)}&s=${src}`,
   };
 }
 function renderEndlessSummary(o) {
@@ -5544,7 +5583,8 @@ function finishGame(opts = {}) {
   const betUsed = state.answers.filter(a=>a.bet).length;
   const betHit = state.answers.filter(a=>a.bet && a.correct).length;
   const totalPoints = sumPoints(state.answers);
-  const dailyArch = state.mode === 'daily' ? getArchetype(correct, total, totalTimeSec, betUsed, betHit, totalPoints) : null;
+  const dailyRating = state.mode === 'daily' ? resultRating(state.answers) : 0;
+  const dailyArch = state.mode === 'daily' ? getArchetype(correct, total, totalTimeSec, betUsed, betHit, dailyRating) : null;
 
   // Analytics: once per puzzle, never on a replay of saved results
   if (!unranked) {
@@ -5570,7 +5610,7 @@ function finishGame(opts = {}) {
 
   // Hero
   if (state.mode === 'daily') {
-    $('hero-score').textContent = fmtPts(totalPoints);
+    $('hero-score').textContent = String(dailyRating);
     $('hero-title').className = 'hero-title' + (correct === total ? ' aurora perfect-flash' : '');
     $('hero-title').innerHTML = `${ICONS[dailyArch.icon]}<span>${dailyArch.name}</span>`;
     $('hero-sub').style.display = 'none';
@@ -5674,7 +5714,7 @@ function finishGame(opts = {}) {
 
   // Stat bar: points / correct / time / bets (placed, never a hard-coded cap)
   // Endless has no points — the primary number is the run instead of a permanent 0.
-  $('stat-pts').textContent = endlessRun ? run : fmtPts(totalPoints);
+  $('stat-pts').textContent = endlessRun ? run : String(dailyRating);
   $('stat-pts-label').textContent = endlessRun ? 'RUN' : 'SCORE';
   $('stat-correct').textContent = `${correct}/${total}`;
   $('stat-time').textContent = fmtTimeSec(totalTimeSec);
@@ -5935,18 +5975,56 @@ function fmtTimeSec(s) {
   return m ? `${m}m ${r}s` : `${r}s`;
 }
 function sumPoints(answers){ return answers.reduce((s,a)=>s+(a.points||0),0); }
+
+/* KNOWIT Rating: every daily run starts at 100. Standard ±5, bets ±10, range 35–165. */
+const DAILY_BASE_RATING = 100;
+function dailyDelta(correct, bet) { return bet ? (correct ? 10 : -10) : (correct ? 5 : -5); }
+function ratingFromAnswers(answers) { return DAILY_BASE_RATING + sumPoints(answers || []); }
+/* A run saved before the 100-anchored scale stores ±1/±2 per answer; a new one never goes
+   below ±5. Detect the scale from the stored deltas and lift legacy totals by ×5 on display. */
+function isLegacyScale(answers) {
+  const list = Array.isArray(answers) ? answers : [];
+  if (!list.length) return false;
+  return list.every(a => Math.abs(Number(a.points) || 0) <= 2);
+}
+function resultRating(answers) {
+  const total = sumPoints(answers || []);
+  return DAILY_BASE_RATING + total * (isLegacyScale(answers) ? 5 : 1);
+}
 function getArchetype(correct, total, totalTimeSec, betUsed, betHit, points) {
-  // Daily tiers cut on POINTS (−13 … +13, 5/10 standard = 0), not the raw correct count.
-  const pts = typeof points === 'number' ? points : correct;
+  // Tiers cut on the 100-anchored rating (35–165), not the raw correct count.
+  const rating = typeof points === 'number' ? points : DAILY_BASE_RATING;
   if (correct === total) return { name: 'Insufferable.', icon: 'trophy', sub: 'Nobody asked. Yes, we noticed.' };
+  if (betUsed === 3 && betHit === 3) return { name: 'Psychic.', icon: 'target', sub: '3 for 3 on bets. Suspicious.' };
   if (betUsed === 3 && betHit === 0) return { name: 'Delusional.', icon: 'dice', sub: 'Missed all 3 bets. Respect the commitment.' };
-  if (pts >= 11) return { name: 'Insufferable.', icon: 'trophy', sub: 'Nobody asked. Yes, we noticed.' };
-  if (pts >= 8) return { name: 'Psychic.', icon: 'target', sub: 'Called it before the options even landed.' };
-  if (pts >= 5) return { name: 'Smug.', icon: 'bulb', sub: 'Earned it. Barely hiding it.' };
-  if (pts >= 1) return { name: 'Smug-ish.', icon: 'chess', sub: 'Confidence slightly ahead of the facts.' };
-  if (pts >= -2) return { name: 'Humbled.', icon: 'skull', sub: 'A lot of feelings in a short quiz.' };
+  if (rating >= 125) return { name: 'Smug.', icon: 'bulb', sub: 'Earned it. Barely hiding it.' };
+  if (rating >= 105) return { name: 'Smug-ish.', icon: 'chess', sub: 'Confidence slightly ahead of the facts.' };
+  if (rating >= 80) return { name: 'Humbled.', icon: 'skull', sub: 'A lot of feelings in a short quiz.' };
   return { name: 'Stumped.', icon: 'skull', sub: 'Come back tomorrow. Quietly.' };
 }
+/* Live KNOWIT Rating in the daily header, with a 1200ms semantic delta flash. */
+function syncDailyRating(delta) {
+  const wrap = $('daily-rating');
+  if (!wrap) return;
+  const show = state.mode === 'daily' && state.screen === 'playing';
+  wrap.style.display = show ? 'inline-flex' : 'none';
+  if (!show) return;
+  const rating = ratingFromAnswers(state.answers);
+  state.score = rating;
+  $('daily-live-score').textContent = String(rating);
+  if (typeof delta === 'number' && delta !== 0) {
+    const flash = $('daily-score-delta');
+    flash.textContent = (delta > 0 ? '+' : '−') + Math.abs(delta);
+    flash.classList.remove('show');
+    flash.classList.toggle('pos', delta > 0);
+    flash.classList.toggle('neg', delta < 0);
+    void flash.offsetWidth;
+    flash.classList.add('show');
+    clearTimeout(syncDailyRating._t);
+    syncDailyRating._t = setTimeout(() => flash.classList.remove('show'), 1200);
+  }
+}
+
 function fmtPts(n) {
   const v = Number(n) || 0;
   return `${v < 0 ? '−' : ''}${Math.abs(v)} pts`;
@@ -6094,11 +6172,11 @@ function renderReviewSlides() {
     // Delta is derived from the answer itself with the gameplay rules, never from stored points
     const bet = !!a.bet;
     const slow = a.picked === null;
-    const pts = a.correct ? (bet ? 2 : 1) : (bet ? -2 : -1);
+    const pts = a.correct ? (bet ? 10 : 5) : (bet ? -10 : -5);
     let docText = a.correct
-      ? (bet ? '+2 pts (Bet Hit ⚡)' : '+1 pt')
-      : (pts === -1 ? '−1 pt' : '−2 pts');
-    if (!a.correct) docText += bet ? ' (Bet Missed ⚡)' : (slow ? ' (Too slow)' : '');
+      ? (bet ? '+10 (Bet Hit ⚡)' : '+5')
+      : (bet ? '−10 (Bet Missed ⚡)' : '−5');
+    if (!a.correct && !bet && slow) docText += ' (Too slow)';
     const cat = String(a.category || q.category || '').toUpperCase();
     const options = (q.options || []).map((opt, j) => {
       const text = `<span class="rv-opt-text">${escapeHtml(opt)}</span>`;
