@@ -375,6 +375,178 @@ replays; `finishGame()` decides with `toHub` and `viewTodaysResults()`/Review fo
 
 **Post-completion home** (`.is-completed.active` — the `.active` is load-bearing: without it the
 finished home kept `display: flex` while inactive, stayed in the flow under every other screen and
+pushed the question screen below the fold, which read as "the button does nothing").
+The sheet is a full-height flex column: the screen takes `height/min-height: 100dvh`, a 12 px gap and
+`padding-bottom: max(16px, env(safe-area-inset-bottom))`; the brand header, the Brainprint bridge and
+the Endless card keep their intrinsic height while the receipt is `flex: 1 0 auto`.
+
+The receipt itself is three groups separated by 20px (`gap` on `.trophy-card`), CTA pinned with
+`margin-top: auto`:
+1. **Hero** — streak row + divider, eyebrow `TODAY'S SET · #N`, then `.tc-hero` (48px rating numeral
+   and `Avg: 100` on the baseline, 8px apart), then the verdict title at 16/700 and its one-line quip
+   at 14/400. One verdict only: the archetype tier is not repeated here.
+2. **Stats** — one telemetry row (`4/10 · 3m 20s` plus `· 1/1 bets` when bets were placed, left;
+   `Review answers` right, `space-between`, both nowrap) above the 10-tile rubric strip (8px gap).
+   The percentile line and the coaching nudge sit under the strip and are dropped at ≤700px height.
+3. **CTA** — Challenge a Friend + copy square, flush to the card's bottom padding.
+
+No `(n/10)` appears twice and there is no separate "Bets x/y" row.
+
+**Bet discoverability.** The prompt above Option A is `#bet-toggle` itself — a real 36px button, one
+line, 14px/400 secondary copy with a 14px amber bolt (`var(--accent-bet)`, gap 6px). `updateBetUI()`
+derives its copy from `lifetimeBetsPlaced()`: no lifetime bets → `Swipe an answer right to bet
+(+2 / −2)`; otherwise → `Swipe right to bet · +2 / −2 (n left)`; at zero bets → `0 bets remaining`
+with the bolt at `opacity: .4`; armed → `Bet armed · pick your answer`. `lifetimeBetsPlaced()` reads
+`stats.betsUsed`, falling back to the `betsWon + betsLost` sum across `stats.categories`. The one-shot
+`#swipe-tip` and `#bet-intro` panels are no longer displayed (markup and their localStorage keys
+stay) and `showSwipeTip()` is gone.
+
+**Q1 peek.** `maybePeekBet()` runs from `renderQuestion()` at the start of **every** daily session:
+mode is daily, the question is Q1 and unanswered, `betsLeft > 0`, the run was not resumed
+(`state.resumeOffsetMs`), and `prefers-reduced-motion` is not set — first-time and returning bettors
+alike. 250ms after render, Option A's `.option-body` slides **16px** right over 200ms `ease-out` while
+the solid amber `.bet-reveal` fades in, then springs back over 250ms `cubic-bezier(.34,1.56,.64,1)`
+and clears every inline style. The timer re-checks mode, bets, and unanswered state before animating.
+`cancelPeek()` fires on pointerdown / touchstart / keydown / wheel (capture, passive), at the top of
+`handleAnswer()` and at the start of each render, so taps and drags are never delayed — a real
+right-swipe afterwards still arms the bet.
+
+**Bet underlay.** `.bet-reveal` is one horizontal row (bolt 14px + `BET · +2 / −2` at 14/700,
+`letter-spacing: .04em`, `line-height: 1`) centred vertically in a 136px panel, `padding: 0 16px`,
+`gap: 6px`, amber fill on `--on-brand` ink. The drag is clamped at 136px (threshold still 56px), so a
+full swipe exposes the whole badge while a short peek shows only the amber and the bolt. Never stack
+this badge into rows: the panel is only as tall as the option card.
+- `#screen-results` — two mutually exclusive layouts. **Daily**: hero score/title, duel card,
+  scorecard (grid + stat bar + agg lines), blindspot highlights, Brainprint trigger, share text,
+  bottom dock. **Endless** (`.is-endless`, which hides every block above): `#endless-result` in
+  three zones — the run card (ENDLESS MODE + `Best run: n`, a 40px correct-count numeral,
+  `n/m correct · verdict`, an optional amber near-miss line, a flat 24px tile strip that wraps
+  past ten tiles, the `time · Tap a heart to review` line, then Review answers / Share), a single
+  Brainprint bridge row (`Top: <subject> (<pct>%)` + `Brainprint ↗`), and a dock with a 48px pink
+  Play Again over a 40px Home. Tiles carry no border, shadow or well: mint for hits, coral with the
+  broken-heart glyph for misses, and a missed tile jumps Review to that question.
+
+Overlays: `#brainprint-modal` (a **full-bleed page**, not a card), `#review-modal`, `#duel-modal`,
+`#backup-modal`, `#toast-host`, `#hurt-vignette`, `#confetti-canvas`.
+
+### State
+`let state = { mode, screen, questions, currentQ, answers, startTime, qStartTime, waiting,
+advanceTimer, feedbackAt, muted, timerId, endlessLives, endlessStreak, lastLostHeart,
+lastHeartFrom, betsLeft, armed, duel, pendingDuel, replayDay, … }`.
+
+`state` is in-memory only. Persistence is `stats` (lifetime) + `knowit_progress_v1` (in-flight daily)
++ `knowit_result_v1` (finished daily).
+
+### Main flow
+`renderLanding()` → `startDaily()` → `renderQuestion()` → `handleAnswer()` / `handleTimeout()` →
+`advanceAfterFeedback()` → `finishGame()` → post-completion home (ranked Daily) or
+`showScreen('results')` (Endless, duels, replays) → `viewTodaysResults()` / `openReview()`. Endless: `startEndless()` reuses the same question renderer with its own HUD.
+
+---
+
+## 5. Persistence & data model
+
+Keys (never rename or reshape the first four; new keys are additive only):
+
+| key | shape |
+|---|---|
+| `knowit_stats_v3` | `{ played, streak, maxStreak, totalCorrect, totalAnswered, bestEndless, lastDate, completedDaily, betsUsed, betsHit, freezes, freezeUsedOn[], categories{} }` |
+| `knowit_progress_v1` | in-flight daily: `{ date, puzzle, answers[], index, at, betsLeft }` — deleted on finish |
+| `knowit_result_v1` | finished daily: `{ date, puzzle, answers[] }` — drives Results + hub card |
+| `knowit_seen_swipe_tip` | `'1'` once the old swipe hint is dismissed |
+| `knowit_muted` | `'1'` when audio is muted |
+| `knowit_name` | optional 16-char player name used in challenge links |
+| `knowit_seen_bet_intro` | `'1'` once the first-run bet explainer has been seen |
+| `knowit_pid` | random UUID for anonymous aggregation |
+| `knowit_schedule_v1` | `{ v: 1, days }` — last good `schedule.json`, used only when the fetch is slow or fails |
+| `knowit_a2hs_dismissed` | `'1'` once the add-to-home-screen hint is dismissed |
+
+`categories` is keyed by the **six umbrella names** and each bucket is
+`{ answered, correct, betsWon, betsLost }`. `loadStats()` migrates older saves in place (bets
+defaults, freeze fields, umbrella folding) and must stay idempotent.
+
+---
+
+## 6. Daily schedule (the part that must not drift)
+
+Two layers:
+
+1. **Computed** — `buildNextDay()` walks `SET_TIERS` (`E,E,E,M,M,M,M,H,H,H`) through per-tier queues
+   seeded by `mulberry32`, respecting `CAT_CAP = 2`, `NO_SAME_DAY` pairs and `HOLD_IDS`
+   (`p11, p23, p32, sp13, g36`). `computeDailySetIds(n)` builds day by day; `orderedDailyIds(n)`
+   reorders the **already picked** ten with `seededShuffle(ids, n*9973+17+attempt)` from day
+   `TIER_SHUFFLE_FROM = 8`, constrained so Q1 is easy/medium and no three hards are adjacent
+   (50 attempts, then raw order).
+2. **Frozen** — `schedule.json` stores the **final** play order per day (150 days). At startup the
+   client fetches it (max 1.5 s, `scheduleReady`), caches the last good copy in
+   `knowit_schedule_v1`, validates that every id still exists in `QUESTIONS`, and
+   `getDailySetIds`/`orderedDailyIds` prefer the stored day verbatim. Missing/broken → computed.
+
+`tools/freeze-schedule.js` re-derives days from the scheduling code inside `index.html` (it slices
+the real source, runs it in a `vm` with inert stubs) and **only appends** days beyond the highest
+stored one. It warns (never rewrites) when a published day no longer recomputes identically.
+`--days N` extends, `--check` reports only.
+
+**Known consequence of growing the bank:** the per-tier queues are seeded by pool position, so any
+added question changes what the generator would pick for *every* day — the tool now warns on all
+120 originally frozen days even though the stored days are untouched. `schedule.json` is the
+authority; the computed path is only a fallback, and `knowit_schedule_v1` keeps that fallback on the
+published set instead of quietly serving a different ten from every other player.
+
+**Never edit past or current days by hand.** Adding questions is: add to `QUESTIONS` → run the tool →
+commit `index.html` + `schedule.json` together. Editing text/options is safe (ids are what is frozen);
+renaming/removing an id makes those days fall back to computed and the tool will warn.
+
+---
+
+## 7. Game rules (locked)
+
+- **Daily scoring**: standard +1 / −1; bet +2 / −2; timeout −1 (−2 if a bet was armed). Range
+  −13 … +13. Three bets per day. Endless is +1 / −1 per question with 3 hearts.
+- **Tiers** (daily verdict): ≥11 Omniscient-ish, ≥8, ≥5, ≥1, ≥−2, below.
+- **Duel links**: `?d=<puzzle>&vs=<score>_<seconds>[_<name>]`; pre-game modal (name input, Accept /
+  Just play); already-played today → head-to-head from saved answers; older link → unranked replay
+  (`REPLAY #n`, writes no stats/result/progress); future link → toast. Score floor −13.
+- **Streak freeze**: `freezes` (0–2, earned only — one per 7 consecutive days), `freezeUsedOn[]`.
+  A gap of exactly 2 days consumes one and keeps the streak; 3+ resets. `effectiveStreak()` keeps a
+  1-day-gap streak alive while a freeze is banked and the streak line shows ❄ “Freeze ready”.
+- **Endless**: `GAUNTLET_LIVES = 3`; `endlessTimeLimit()` 12 s → 10 s → 8 s; RUN = questions lasted
+  (0-correct guard); pace pill at Q6/Q11; last heart pulses crimson. The draw is weighted by run
+  length (`endlessWeights`): 0–4 easy/medium, 5–9 medium/hard, 10+ hard, and `endlessPoolBase()`
+  removes today's Daily ten so Endless can never spoil the set.
+- **Feedback dwell**: `FEEDBACK_MS_CORRECT = 1500`, `FEEDBACK_MS_WRONG = 3500` (misses and timeouts,
+  Endless included). The strip carries a 2 px countdown rail in the dwell's colour and is itself a
+  skip target; every pending advance is `state.advanceTimer`, cleared by `cancelFeedback()`.
+
+---
+
+## 8. Brainprint
+
+Full-bleed page (`#brainprint-modal`, fixed inset 0, locked column): 44 px top bar (KNOWIT in
+**Lexend Zetta** + BRAINPRINT + 44×44 ✕), scrolling middle, docked `Share Brainprint` CTA.
+Unlocks at **30 total answers and 3 categories with ≥5 answers** (`BP_MIN_ANSWERED`,
+`BP_MIN_CATEGORIES`, `BP_MIN_PER_CAT`). Categories under 5 answers keep an axis but plot at radius 0
+with a 40 %-opacity label and no node, and are excluded from strongest/blindspot.
+
+`brainprintType()` derives one of seven shareable identities from the ranked categories only:
+The Gambler → The Polymath → The Specialist → Pop-Culture Goblin → Armchair Scholar → The Lab Rat →
+The Wanderer, using `UMBRELLA_CATEGORIES` values (never retyped strings). The name is the page
+headline (Lexend 20/700), the PNG title and the first line of the share text.
+`window.__debugBrainprint(rows)` prints any type from fake rows.
+
+The 720×900 share PNG (`drawBrainprintCard`) is drawn on canvas with hardcoded dark colours on
+purpose — it stays dark in every theme. `?s=b` is appended to the URL line.
+
+---
+
+## 9. Current home + results UI
+
+**Routing**: a ranked Daily run now lands on the post-completion home directly (Q10 → `landing`).
+`#screen-results` stays for Endless run-overs, `?vs=` ghost duels (head-to-head card) and unranked
+replays; `finishGame()` decides with `toHub` and `viewTodaysResults()`/Review forces results.
+
+**Post-completion home** (`.is-completed.active` — the `.active` is load-bearing: without it the
+finished home kept `display: flex` while inactive, stayed in the flow under every other screen and
 pushed the question screen below the fold, which read as "Play Endless does nothing").
 It is a full-height flex column: `#screen-landing.is-completed`
 takes `height/min-height: 100dvh`, `justify-content: space-between`, a 12 px gap and
@@ -609,6 +781,7 @@ nothing is summed, and `knowit_progress_v1` is never imported.
 
 ## 16. Recent history (newest first)
 
+`CARD1` rating above verdict, one telemetry line, bets folded in
 `HDR1` brain mark in the gameplay header, volume button removed, feedback copy on the ±5/±10 scale
 `RATING1` 100-anchored rating (±5/±10), live header readout, 48px hero numeral
 `BTNSYS2` one button height (48); hierarchy comes from fill only

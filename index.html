@@ -332,7 +332,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 @media (max-height: 700px) {
   #screen-landing.is-completed .landing-body { padding-top: 8px; gap: 8px; }
   #screen-landing.is-completed .completed-stack { gap: 8px; }
-  #screen-landing.is-completed .trophy-card { padding: 12px 12px 8px; }
+  #screen-landing.is-completed .trophy-card { padding: 8px 12px; gap: 12px; }
   /* Short phones: the percentile and the coaching nudge are the first things to go,
      so the sheet still ends on the safe area instead of scrolling. */
   #screen-landing.is-completed .tc-agg,
@@ -348,7 +348,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .trophy-card {
   width: 100%; background: #1F181C; border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 16px; padding: 16px; text-align: left;
-  flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-between;
+  flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
 }
 /* Streak + countdown inside the card, then the hairline divider */
 .tc-streak-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; font-family: var(--font-sans); font-size: 14px; line-height: var(--lh-icon); color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -368,16 +368,23 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   text-overflow: clip; text-align: left;
 }
 /* Headline: one line, always. fitVoiceHeadline() only ever tightens it into the card. */
-.tc-rank { margin-top: 8px; min-height: 36px; font-family: var(--font-sans); font-size: 28px; font-weight: var(--fw-bold); line-height: var(--lh-heading); letter-spacing: -0.01em; color: #F3F4F6; white-space: nowrap; overflow: visible; transform-origin: left center; }
+.tc-rank { font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold); line-height: var(--lh-heading); letter-spacing: 0; color: #F3F4F6; white-space: nowrap; overflow: visible; transform-origin: left center; }
 /* Score, then one muted correct/time line, then the percentile — nothing between them */
+/* Three groups, 20px apart, CTA pinned to the bottom */
+.tc-group { display: flex; flex-direction: column; min-width: 0; }
+.tc-group-hero { gap: 4px; }
+.tc-group-stats { gap: 8px; }
+.tc-hero { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; min-width: 0; }
 .tc-score {
-  margin-top: 12px; font-family: var(--font-sans); font-size: 48px; font-weight: var(--fw-bold);
+  font-family: var(--font-sans); font-size: 48px; font-weight: var(--fw-bold);
   line-height: 1.1; letter-spacing: -0.01em; color: #F3F4F6;
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-/* Benchmark line: (n/10) · Tier · Avg: 100, directly under the numeral */
-.tc-bench { margin-top: 4px; font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold); line-height: var(--lh-heading); color: var(--text-secondary); white-space: nowrap; }
-.tc-bench .tb-avg { color: var(--text-secondary); }
+.tc-avg {
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
+  line-height: var(--lh-icon); letter-spacing: 0; color: var(--text-secondary);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
 .tc-score .neg-sign {
   /* Drawn bar instead of the glyph: Lexend's minus falls back to a hairline when
      Google Fonts are unavailable, which read as a detached stroke. */
@@ -386,7 +393,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   vertical-align: 0.29em; text-indent: -9999px; overflow: hidden;
 }
 /* Counter + inline Review link on one baseline, directly above the rubric strip */
-.tc-meta-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; width: 100%; margin-top: 8px; }
+.tc-meta-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; width: 100%; }
 .tc-subline { font-family: var(--font-sans); font-size: 14px; line-height: var(--lh-body); color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 0; }
 .tc-meta-row .tc-subline { margin-top: 0; }
 /* One inline action treatment for every secondary link in the hub (Review answers, Brainprint ↗) */
@@ -402,12 +409,11 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .tc-inline-link::after { content: ''; position: absolute; left: -8px; right: -8px; top: 50%; height: 44px; transform: translateY(-50%); }
 .tc-inline-link:active { opacity: .7; }
 .tc-agg { margin-top: 8px; font-family: var(--font-sans); font-size: 14px; line-height: var(--lh-body); font-weight: var(--fw-regular); color: var(--accent-brand); }
-.tc-bets { margin-top: 8px; font-family: var(--font-sans); font-size: 14px; line-height: var(--lh-body); color: var(--text-secondary); }
-.tc-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 12px; padding: 0; }
+.tc-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 0; padding: 0; }
 .tc-grid .rubric-tile[data-idx] { cursor: pointer; }
 .tc-nudge { margin-top: 8px; font-family: var(--font-sans); font-size: 14px; line-height: var(--lh-body); color: var(--text-secondary); }
 /* Pinned to the bottom: auto eats any slack, the padding keeps a 12px minimum gap */
-.tc-cta-row { display: flex; align-items: stretch; gap: 8px; margin-top: 12px; }
+.tc-cta-row { display: flex; align-items: stretch; gap: 8px; margin-top: auto; }
 .tc-cta-row .btn-primary {
   flex: 1 1 auto; width: auto; max-width: none; height:var(--btn-h-lg); padding:var(--btn-pad-lg); border-radius: 12px;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap;
@@ -1498,19 +1504,28 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
             <span class="tc-next" id="hub-next">Next set in --</span>
           </div>
           <div class="tc-divider"></div>
-          <div class="tc-eyebrow" id="trophy-eyebrow">TODAY'S SET · #1</div>
-          <div class="tc-rank" id="trophy-rank"></div>
-          <div class="tc-score" id="hub-points">—</div>
-          <div class="tc-bench" id="hub-bench"></div>
-          <div class="tc-voice" id="hub-voice" style="display:none;"></div>
-          <div class="tc-meta-row">
-            <div class="tc-subline" id="hub-subline">—</div>
-            <button class="tc-inline-link" id="btn-view-results" type="button">Review answers</button>
+
+          <!-- Group 1 · hero: eyebrow, rating over verdict, one quip -->
+          <div class="tc-group tc-group-hero">
+            <div class="tc-eyebrow" id="trophy-eyebrow">TODAY'S SET · #1</div>
+            <div class="tc-hero">
+              <span class="tc-score" id="hub-points">—</span>
+              <span class="tc-avg">Avg: 100</span>
+            </div>
+            <div class="tc-rank" id="trophy-rank"></div>
+            <div class="tc-voice" id="hub-voice" style="display:none;"></div>
           </div>
-          <div class="tc-agg" id="hub-agg" style="display:none;"></div>
-          <div class="tc-bets" id="hub-bets" style="display:none;"></div>
-          <div class="tc-grid" id="trophy-grid"></div>
-          <div class="tc-nudge" id="hub-nudge" style="display:none;">No bets placed. A bet on a sure answer scores double.</div>
+
+          <!-- Group 2 · telemetry row + rubric strip -->
+          <div class="tc-group tc-group-stats">
+            <div class="tc-meta-row">
+              <div class="tc-subline" id="hub-subline">—</div>
+              <button class="tc-inline-link" id="btn-view-results" type="button">Review answers</button>
+            </div>
+            <div class="tc-agg" id="hub-agg" style="display:none;"></div>
+            <div class="tc-grid" id="trophy-grid"></div>
+            <div class="tc-nudge" id="hub-nudge" style="display:none;">No bets placed. A bet on a sure answer scores double.</div>
+          </div>
           <div class="tc-cta-row">
             <button class="btn-primary" id="btn-hub-challenge">Challenge a Friend</button>
             <button class="btn-secondary copy-btn" id="btn-hub-copy" aria-label="Copy result"></button>
@@ -4312,8 +4327,8 @@ function renderHub() {
   $('trophy-eyebrow').textContent = `TODAY'S SET · #${getDailyNum()}`;
   const savedRes = loadResult();
   const hasRes = !!(savedRes && savedRes.date === getToday() && Array.isArray(savedRes.answers));
-  const scoreEl = $('hub-points'), subEl = $('hub-subline'), benchEl = $('hub-bench');
-  const betsEl = $('hub-bets'), nudgeEl = $('hub-nudge'), rankEl = $('trophy-rank');
+  const scoreEl = $('hub-points'), subEl = $('hub-subline');
+  const nudgeEl = $('hub-nudge'), rankEl = $('trophy-rank');
   const voiceEl = $('hub-voice');
   const gridEl = $('trophy-grid');
   gridEl.innerHTML = '';
@@ -4335,8 +4350,7 @@ function renderHub() {
     rating = resultRating(answers);
     const arch = getArchetype(correct, total, secs, betUsed, betHit, rating);
     scoreEl.textContent = String(rating);
-    if (benchEl) benchEl.textContent = `(${correct}/${total}) · ${arch.name} · Avg: ${DAILY_BASE_RATING}`;
-    subEl.textContent = `${correct}/${total} correct · ${fmtDuration(secs)}`;
+    subEl.textContent = `${correct}/${total} · ${fmtDuration(secs)}` + (betUsed > 0 ? ` · ${betHit}/${betUsed} bets` : '');
     // Voice: band headline in place of the verdict, one caption under the points
     const puzzleNo = savedRes.puzzle || getDailyNum();
     rankEl.textContent = voiceHeadline(correct, puzzleNo) || arch.name;
@@ -4347,14 +4361,6 @@ function renderHub() {
     }
     fitVoiceHeadline();
 
-    // Bets line once a bet was placed; otherwise the nudge has its own slot under the grid
-    if (betUsed > 0) {
-      betsEl.style.display = 'block';
-      betsEl.textContent = `Bets ${betHit}/${betUsed}`;
-    } else {
-      betsEl.style.display = 'none';
-      betsEl.textContent = '';
-    }
     const showNudge = betUsed === 0 && correct >= 6 && stats.played <= 10;
     nudgeEl.style.display = showNudge ? 'block' : 'none';
 
@@ -4368,10 +4374,7 @@ function renderHub() {
     loadHubAggregate(savedRes.puzzle || getDailyNum(), rating);
   } else {
     scoreEl.textContent = '—';
-    if (benchEl) benchEl.textContent = '';
     subEl.textContent = '—';
-    betsEl.style.display = 'none';
-    betsEl.textContent = '';
     nudgeEl.style.display = 'none';
     rankEl.textContent = "Today's set complete.";
     if (voiceEl) { voiceEl.style.display = 'none'; voiceEl.textContent = ''; }
