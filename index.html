@@ -332,7 +332,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 @media (max-height: 700px) {
   #screen-landing.is-completed .landing-body { padding-top: 8px; gap: 8px; }
   #screen-landing.is-completed .completed-stack { gap: 8px; }
-  #screen-landing.is-completed .trophy-card { padding: 8px 12px; gap: 12px; }
+  #screen-landing.is-completed .trophy-card { padding: 8px 12px; gap: 16px; }
+  #screen-landing.is-completed .tc-hero { margin-top: 0; }
   /* Short phones: the percentile and the coaching nudge are the first things to go,
      so the sheet still ends on the safe area instead of scrolling. */
   #screen-landing.is-completed .tc-agg,
@@ -347,7 +348,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .trophy-card {
   width: 100%; background: #1F181C; border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 16px; padding: 16px; text-align: left;
-  flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
 }
 /* Streak + countdown inside the card, then the hairline divider */
 .tc-streak-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; font-family: var(--font-sans); font-size: 14px; line-height: var(--lh-icon); color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -367,13 +368,13 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   text-overflow: clip; text-align: left;
 }
 /* Headline: one line, always. fitVoiceHeadline() only ever tightens it into the card. */
-.tc-rank { font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold); line-height: var(--lh-heading); letter-spacing: 0; color: #F3F4F6; white-space: nowrap; overflow: visible; transform-origin: left center; }
+.tc-rank { margin-top: 4px; font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold); line-height: var(--lh-heading); letter-spacing: 0; color: #F3F4F6; white-space: nowrap; overflow: visible; transform-origin: left center; }
 /* Score, then one muted correct/time line, then the percentile — nothing between them */
 /* Three groups, 20px apart, CTA pinned to the bottom */
 .tc-group { display: flex; flex-direction: column; min-width: 0; }
-.tc-group-hero { gap: 4px; }
+.tc-group-hero { gap: 0; }
 .tc-group-stats { gap: 8px; }
-.tc-hero { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; min-width: 0; }
+.tc-hero { display: flex; align-items: baseline; gap: 8px; margin-top: 12px; min-width: 0; }
 .tc-score {
   font-family: var(--font-sans); font-size: 48px; font-weight: var(--fw-bold);
   line-height: 1.1; letter-spacing: -0.01em; color: #F3F4F6;
@@ -422,13 +423,13 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 
 /* Zone 3 — career Brainprint bridge bar */
 .bp-bridge {
-  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 12px 16px; border-radius: 12px; background: #1F181C;
+  width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 16px 12px; border-radius: 16px; background: #1F181C;
   border: 1px solid rgba(255, 255, 255, 0.08); cursor: pointer; text-align: left;
   font-family: var(--font-sans); font-size: var(--fs-14); flex: 0 0 auto; transition: transform .12s;
 }
 .bp-bridge:active { transform: scale(0.99); }
-.bp-bridge-label { font-size: 14px; line-height: var(--lh-icon); color: var(--text-secondary); min-width: 0; flex: 1 1 auto; }
+.bp-bridge-label { font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular); line-height: var(--lh-icon); color: var(--text-secondary); min-width: 0; flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bp-subject { white-space: nowrap; }
 .bp-bridge-cta { flex-shrink: 0; }
 
