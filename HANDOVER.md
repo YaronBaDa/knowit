@@ -122,6 +122,20 @@ every child `white-space: nowrap`), the primary CTA, then Backup 16px below it
 
 `renderStreakBar()` owns both lines; `renderLanding()` no longer writes `#landing-puzzle`.
 
+### Gameplay header
+
+`#screen-playing .game-header` is one row: left group `.header-status` (24px `#knowit-symbol` mark,
+`Daily #N` / `ENDLESS · Q01`, the three bet pips) and right group `.header-actions` (live rating, then
+the 40px ✕). There is no volume control — the button was removed and its handler with it; the stored
+`knowit_muted` preference still sets `audio.enabled` at boot, and a small guard removes a stale
+`#btn-mute` from cached markup. Gaps are 8px; at 360px the row measures mark 16–40, meta 48–111,
+pips 119–163, rating 228–288, close 304–344 with no overlap.
+
+Feedback copy tracks the rating deltas: `Knew it. +10` / `Overconfident. −10` on bets, `Obviously. +5`
+/ `Bold guess. −5` standard, `Too slow. −10` / `−5` on a timeout, matching the option badge and the
+header counter. The bet underlay badge reads `BET · +10 / −10`; its panel is 152px and the drag clamp
+matches so the whole label clears the card.
+
 ### Scoring — the KNOWIT Rating
 
 Daily runs are 100-anchored. Every run starts at **100** (`DAILY_BASE_RATING`), each question moves it
@@ -595,6 +609,7 @@ nothing is summed, and `knowit_progress_v1` is never imported.
 
 ## 16. Recent history (newest first)
 
+`HDR1` brain mark in the gameplay header, volume button removed, feedback copy on the ±5/±10 scale
 `RATING1` 100-anchored rating (±5/±10), live header readout, 48px hero numeral
 `BTNSYS2` one button height (48); hierarchy comes from fill only
 `LFOOT1` pre-completion footer: centred 2-line meta stack, one pink focal point

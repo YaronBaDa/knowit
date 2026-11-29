@@ -564,7 +564,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   font-family: var(--font-mono);
 }
 .option-btn .bet-reveal {
-  position: absolute; left: 0; top: 0; bottom: 0; width: 136px; z-index: 1;
+  position: absolute; left: 0; top: 0; bottom: 0; width: 152px; z-index: 1;
   display: flex; flex-direction: row; align-items: center; justify-content: flex-start;
   gap: 6px; height: 100%; padding: 0 16px; white-space: nowrap;
   background: var(--accent-bet); color: var(--on-brand);
@@ -721,9 +721,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 /* Unchosen answers fade back so the reveal reads cleanly */
 .option-btn { transition: transform .08s ease, border-color .2s, box-shadow .2s, opacity .18s ease; }
 .option-btn.dimmed { opacity: 0.42; }
-.audio-btn { width:var(--btn-h-sm); height:var(--btn-h-sm); }
-.audio-btn svg { width: 16px; height: 16px; }
-.audio-btn.is-muted { opacity: .55; }
 
 /* Feedback strip */
 /* Feedback strip — floats over the bottom of the question area; takes no space when hidden */
@@ -1096,7 +1093,9 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .btn-copied { background: var(--correct) !important; border-color: var(--correct) !important; color: var(--bg) !important; }
 
 /* Header bet pips */
-.header-status { display: flex; flex-direction: row; align-items: center; gap: 12px; }
+.header-status { display: flex; flex-direction: row; align-items: center; gap: 8px; min-width: 0; }
+.hdr-mark { width: 24px; height: 24px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+.hdr-mark svg { width: 24px; height: 24px; display: block; }
 .header-pips {
   display: flex; align-items: center; gap: 4px;
   background: none; border: 0; border-radius: 0; padding: 0;
@@ -1572,6 +1571,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   <div id="screen-playing" class="screen">
     <div class="game-header">
       <div class="header-status">
+        <span class="hdr-mark" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg></span>
         <div class="meta" id="header-meta">#1020 · Q1/10</div>
         <div class="header-pips" id="header-pips" role="img" aria-label="3 bets left" style="display:none;"></div>
       </div>
@@ -1579,7 +1579,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
         <div class="daily-rating" id="daily-rating" style="display:none;">
           <span id="daily-live-score">100</span><span id="daily-score-delta" aria-hidden="true"></span>
         </div>
-        <button class="icon-btn audio-btn" id="btn-mute" aria-label="Mute sound" aria-pressed="false"></button>
         <button class="icon-btn" id="btn-close" aria-label="Quit">✕</button>
       </div>
     </div>
@@ -1620,7 +1619,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
     <!-- First-run bet explainer: replaces the swipe tip for a brand-new player -->
     <div class="swipe-tip" id="bet-intro" style="display:none;">
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7z" fill="currentColor"/></svg>
-      <span class="swipe-tip-copy">You have 3 bets per day.<br>Tap the bolt, then answer: right = +2, wrong = −2.</span>
+      <span class="swipe-tip-copy">You have 3 bets per day.<br>Tap the bolt, then answer: right = +10, wrong = −10.</span>
     </div>
 
     <div class="mid-slot" id="mid-slot">
@@ -4726,7 +4725,7 @@ function renderQuestion() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'option-btn';
-    btn.innerHTML = `<span class="bet-reveal"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7z" fill="currentColor"/></svg><span class="br-label">BET · +2 / −2</span></span><span class="option-body"><span class="key-hint">${String.fromCharCode(65+idx)}</span><span class="option-text">${escapeHtml(opt)}</span></span>`;
+    btn.innerHTML = `<span class="bet-reveal"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7z" fill="currentColor"/></svg><span class="br-label">BET · +10 / −10</span></span><span class="option-body"><span class="key-hint">${String.fromCharCode(65+idx)}</span><span class="option-text">${escapeHtml(opt)}</span></span>`;
     btn.title = 'Swipe right to bet, or tap to answer';
     attachSwipe(btn, idx);
     grid.appendChild(btn);
@@ -4882,7 +4881,7 @@ function attachSwipe(btn, idx) {
       else return;
     }
     if (dx > 0) e.preventDefault();
-    const amt = Math.max(0, Math.min(dx, 136));
+    const amt = Math.max(0, Math.min(dx, 152));
     body.style.transition = 'none';
     body.style.transform = `translateX(${amt}px)`;
     if (reveal) reveal.style.opacity = String(Math.min(1, amt / THRESHOLD));
@@ -4936,8 +4935,8 @@ function updateBetUI() {
   tg.setAttribute('aria-pressed', String(!!state.armed));
   const copy = state.armed ? 'Bet armed · pick your answer'
     : left === 0 ? '0 bets remaining'
-    : lifetimeBetsPlaced() === 0 ? 'Swipe an answer right to bet (+2 / −2)'
-    : `Swipe right to bet · +2 / −2 (${left} left)`;
+    : lifetimeBetsPlaced() === 0 ? 'Swipe an answer right to bet (+10 / −10)'
+    : `Swipe right to bet · +10 / −10 (${left} left)`;
   tg.innerHTML = ICONS.lightning + `<span>${copy}</span>`;
   tg.setAttribute('aria-label', copy);
 }
@@ -5227,7 +5226,7 @@ function handleTimeout() {
 
   const fb = $('feedback-strip');
   $('screen-playing').classList.add('is-answered');
-  $('fb-result').textContent = 'Too slow.';
+  $('fb-result').textContent = wasArmed ? 'Too slow. −10' : 'Too slow. −5';
   $('fb-result').style.color = 'var(--warning)';
   $('fb-insight').textContent = q.didYouKnow;
   fb.className = 'feedback-strip show timeout';
@@ -5300,10 +5299,10 @@ function handleAnswer(idx) {
 
     const fb = $('feedback-strip');
     if (bet) {
-      $('fb-result').textContent = correct ? `Knew it. +2` : `Overconfident. −2`;
+      $('fb-result').textContent = correct ? 'Knew it. +10' : 'Overconfident. −10';
       $('fb-result').style.color = correct ? 'var(--accent-bet)' : 'var(--accent-incorrect-text)';
     } else {
-      $('fb-result').textContent = correct ? 'Obviously.' : 'Bold guess.';
+      $('fb-result').textContent = correct ? 'Obviously. +5' : 'Bold guess. −5';
       $('fb-result').style.color = correct ? 'var(--correct)' : 'var(--accent-incorrect-text)';
     }
     $('fb-insight').textContent = q.didYouKnow;
@@ -5963,7 +5962,7 @@ function openReview(i) {
   $('rm-question').textContent = a.q.question;
   $('rm-picked').textContent = a.picked === null ? 'No answer (time ran out)' : a.q.options[a.picked];
   $('rm-correct').textContent = a.q.options[a.q.correctIndex];
-  $('rm-bet').textContent = a.bet ? (a.correct ? 'Hit +2' : 'Missed −2') : 'None';
+  $('rm-bet').textContent = a.bet ? (a.correct ? 'Hit +10' : 'Missed −10') : 'None';
   $('rm-dyk').textContent = a.q.didYouKnow;
   $('review-modal').style.display = 'flex';
 }
@@ -6458,23 +6457,12 @@ $('duel-justplay').onclick = () => { audio.click(); startDuelFromModal(true); };
 document.addEventListener('pointerdown', () => audio.unlock(), { once: true });
 
 // ---- Sound toggle (persisted) ----
-function renderMuteBtn() {
-  const btn = $('btn-mute');
-  if (!btn) return;
-  btn.innerHTML = state.muted ? ICONS.speakerOff : ICONS.speakerOn;
-  btn.setAttribute('aria-label', state.muted ? 'Unmute sound' : 'Mute sound');
-  btn.setAttribute('aria-pressed', String(state.muted));
-  btn.classList.toggle('is-muted', state.muted);
-}
-$('btn-mute').onclick = () => {
-  state.muted = !state.muted;
-  saveMuted(state.muted);
-  audio.setMuted(state.muted);
-  renderMuteBtn();
-  if (!state.muted) audio.click();
-};
+// The header volume toggle is gone for now; the stored mute preference still applies.
 audio.enabled = !state.muted;
-renderMuteBtn();
+(function guardLegacyMuteRefs() {
+  const legacy = document.getElementById('btn-mute');
+  if (legacy) legacy.remove();          // stale markup from a cached build
+})();
 
 // ---- Countdown ticker: keeps the next-set line fresh and unlocks a new day ----
 function tick() {
