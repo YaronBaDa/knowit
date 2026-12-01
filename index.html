@@ -316,7 +316,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 #screen-landing.is-completed #daily-lock,
 #screen-landing.is-completed #streak-bar,
 #screen-landing.is-completed #btn-practice { display: none !important; }
-#screen-landing.is-completed .hub-head { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 340px; flex-shrink: 0; }
+#screen-landing.is-completed .hub-head { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 340px; flex-shrink: 0; padding-bottom: 8px; }
 .hub-brand { display: flex; align-items: center; gap: 8px; }
 .hub-wordmark { font-size: 16px; color: var(--text-primary); }
 
@@ -332,7 +332,11 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 @media (max-height: 700px) {
   #screen-landing.is-completed .landing-body { padding-top: 8px; gap: 8px; }
   #screen-landing.is-completed .completed-stack { gap: 8px; }
-  #screen-landing.is-completed .trophy-card { padding: 8px 12px; gap: 16px; }
+  #screen-landing.is-completed .trophy-card { padding: 0 12px 8px; gap: 0; }
+  #screen-landing.is-completed .tc-streak-row { padding: 12px 0; }
+  #screen-landing.is-completed .tc-group-hero { padding-top: 12px; }
+  #screen-landing.is-completed .tc-group-stats { margin-top: 12px; }
+  #screen-landing.is-completed .tc-cta-row { padding-top: 12px; }
   #screen-landing.is-completed .tc-hero { margin-top: 0; }
   /* Short phones: the percentile and the coaching nudge are the first things to go,
      so the sheet still ends on the safe area instead of scrolling. */
@@ -347,17 +351,21 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 /* Zone 2 — TODAY'S SET receipt: fills the height left by the header, bridge and Endless card */
 .trophy-card {
   width: 100%; background: #1F181C; border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 16px; padding: 16px; text-align: left;
-  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+  border-radius: 16px; padding: 0 16px 16px; text-align: left;
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 0;
 }
 /* Streak + countdown inside the card, then the hairline divider */
-.tc-streak-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; font-family: var(--font-sans); font-size: 14px; line-height: var(--lh-icon); color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.tc-streak { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.tc-streak-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+  padding: 16px 0; border-bottom: 1px solid var(--border); line-height: 1;
+  font-family: var(--font-sans); font-size: var(--fs-14); color: var(--text-secondary);
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.tc-streak { display: inline-flex; align-items: center; gap: 6px; min-width: 0; line-height: 1; margin: 0; }
 .tc-flame { display: inline-flex; color: var(--accent-brand); }
 .tc-flame svg { width: 14px; height: 14px; display: block; }
 .tc-streak-num { font-weight: var(--fw-bold); }
-.tc-next { margin-left: auto; }
-.tc-divider { height: 0; border-top: 1px solid var(--border); margin: 12px 0; }
+.tc-next { margin-left: auto; line-height: 1; margin-top: 0; margin-bottom: 0; }
 .tc-eyebrow { font-family: var(--font-sans); font-size: 14px; line-height: var(--lh-body); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); font-weight: var(--fw-regular); }
 /* Archetype is the card's headline */
 /* Voice line: one 14px secondary row, never wraps, adds a single text line of height */
@@ -372,8 +380,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 /* Score, then one muted correct/time line, then the percentile — nothing between them */
 /* Three groups, 20px apart, CTA pinned to the bottom */
 .tc-group { display: flex; flex-direction: column; min-width: 0; }
-.tc-group-hero { gap: 0; }
-.tc-group-stats { gap: 8px; }
+.tc-group-hero { gap: 0; padding-top: 20px; }
+.tc-group-stats { gap: 8px; margin-top: 20px; }
 .tc-hero { display: flex; align-items: baseline; gap: 8px; margin-top: 12px; min-width: 0; }
 .tc-score {
   font-family: var(--font-sans); font-size: 48px; font-weight: var(--fw-bold);
@@ -413,7 +421,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .tc-grid .rubric-tile[data-idx] { cursor: pointer; }
 .tc-nudge { margin-top: 8px; font-family: var(--font-sans); font-size: 14px; line-height: var(--lh-body); color: var(--text-secondary); }
 /* Pinned to the bottom: auto eats any slack, the padding keeps a 12px minimum gap */
-.tc-cta-row { display: flex; align-items: stretch; gap: 8px; margin-top: auto; }
+.tc-cta-row { display: flex; align-items: stretch; gap: 8px; margin-top: auto; padding-top: 20px; }
 .tc-cta-row .btn-primary {
   flex: 1 1 auto; width: auto; max-width: none; height:var(--btn-h-lg); padding:var(--btn-pad-lg); border-radius: 12px;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap;
@@ -1503,7 +1511,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
             <span class="tc-streak" id="hub-streak"><span class="tc-flame" id="hub-flame" aria-hidden="true"></span><span id="hub-streak-text"></span></span>
             <span class="tc-next" id="hub-next">Next set in --</span>
           </div>
-          <div class="tc-divider"></div>
 
           <!-- Group 1 · hero: eyebrow, rating over verdict, one quip -->
           <div class="tc-group tc-group-hero">
