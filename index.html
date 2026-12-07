@@ -578,7 +578,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   font-family: var(--font-mono);
 }
 .option-btn .bet-reveal {
-  position: absolute; left: 0; top: 0; bottom: 0; width: 152px; z-index: 1;
+  position: absolute; left: 0; top: 0; bottom: 0; width: 160px; z-index: 1;
   display: flex; flex-direction: row; align-items: center; justify-content: flex-start;
   gap: 6px; height: 100%; padding: 0 16px; white-space: nowrap;
   background: var(--accent-bet); color: var(--on-brand);
@@ -4822,26 +4822,28 @@ function maybePeekBet() {
     const reveal = btn.querySelector('.bet-reveal');
     if (!body) return;
     peekActive = true;
-    body.style.transition = 'transform 200ms ease-out';
-    body.style.transform = 'translateX(16px)';
+    // Slide the whole badge clear of the card: 160px == the underlay panel width, so the
+    // entire "BET · +10 / −10" label sits in amber with air around it. Hold, then spring back.
+    body.style.transition = 'transform 340ms cubic-bezier(0.22, 0.61, 0.36, 1)';
+    body.style.transform = 'translateX(160px)';
     if (reveal) {
-      reveal.style.transition = 'opacity 200ms ease-out';
+      reveal.style.transition = 'opacity 120ms ease-out';
       reveal.style.opacity = '1';
     }
     peekBackTimer = setTimeout(() => {
       peekBackTimer = null;
-      body.style.transition = 'transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1)';
+      body.style.transition = 'transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1)';
       body.style.transform = 'translateX(0)';
-      if (reveal) { reveal.style.transition = 'opacity 250ms ease'; reveal.style.opacity = '0'; }
+      if (reveal) { reveal.style.transition = 'opacity 260ms ease'; reveal.style.opacity = '0'; }
       peekCleanupTimer = setTimeout(() => {
         peekCleanupTimer = null;
         peekActive = false;
         body.style.transition = '';
         body.style.transform = '';
         if (reveal) { reveal.style.transition = ''; reveal.style.opacity = ''; reveal.style.background = ''; }
-      }, 260);
-    }, 200);
-  }, 250);
+      }, 440);
+    }, 1040);   // 340ms slide + 700ms hold before the spring
+  }, 300);
 }
 // Any input cancels the peek before it can interfere with a tap or a drag.
 ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(ev =>
