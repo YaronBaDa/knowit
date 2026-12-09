@@ -277,13 +277,25 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .bk-line { margin: 0; font-family: var(--font-sans); font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-secondary); }
 .bk-row { display: flex; gap: 8px; }
 .bk-row > .btn-secondary { flex: 1 1 0; max-width: none; height: var(--btn-h-lg); font-size: var(--fs-14); }
-#backup-modal .backup-code { min-height: 72px; height: 72px; resize: none; padding: 12px; border-radius: 12px; }
+#backup-modal .backup-code { min-height: 72px; max-height: 240px; resize: none; padding: 12px; border-radius: 12px; box-sizing: border-box; }
 .bk-div { height: 0; border-top: 1px solid var(--border); }
+.bk-lead { margin: 0; font-family: var(--font-sans); font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-primary); }
+.bk-seg { display: flex; gap: 4px; height: 44px; padding: 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); box-sizing: border-box; }
+.bk-seg-btn {
+  flex: 1 1 0; height: 36px; border: 0; border-radius: 8px; background: none; cursor: pointer; box-sizing: border-box;
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular); color: var(--text-secondary);
+  transition: background .12s, color .12s;
+}
+.bk-row > .btn-secondary.is-ready { background: var(--accent-brand); background-image: var(--brand-cta-grad); border-color: transparent; color: var(--on-brand); }
+.bk-seg-btn.is-on { background: rgba(244, 84, 176, 0.16); color: var(--accent-brand); font-weight: var(--fw-bold); box-shadow: inset 0 0 0 1px rgba(244, 84, 176, 0.32); }
+.bk-foot { margin: 0; font-family: var(--font-sans); font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-secondary); }
+.bk-step { font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent-brand); line-height: var(--lh-icon); }
 .bk-restore { max-width: none; }
+[hidden] { display: none !important; }
 @media (max-height: 700px) {
   #backup-modal .bk-body { padding: 16px; gap: 16px; }
   #backup-modal .bk-group { gap: 8px; }
-  #backup-modal .backup-code { height: 64px; min-height: 64px; }
+  #backup-modal .backup-code { min-height: 64px; max-height: 96px; }
 }
 .btn-primary {
   width: 100%; max-width: 280px; height:var(--btn-h-lg); padding:var(--btn-pad-lg); border-radius: 12px; border: none;
@@ -1620,7 +1632,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
         <div class="lf-sub" id="landing-puzzle"></div>
       </div>
       <button class="btn-primary" id="btn-daily">Play Today's Set</button>
-      <button class="backup-link" id="btn-backup" type="button">Backup</button>
+      <button class="backup-link" id="btn-backup" type="button">Move to a new phone</button>
     </div>
   </div>
 
@@ -1840,26 +1852,35 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   <div class="modal-backdrop" id="backup-modal" style="display:none;">
     <div class="modal-card bk-card" role="dialog" aria-modal="true" aria-labelledby="backup-title">
       <div class="bk-head">
-        <div class="backup-title" id="backup-title">Backup</div>
+        <div class="backup-title" id="backup-title">Move to a new phone</div>
         <button class="bk-close" id="backup-close" type="button" aria-label="Close">✕</button>
       </div>
       <div class="bk-body">
-        <section class="bk-group">
-          <div class="bk-label">Export</div>
-          <p class="bk-line">Carries your streak, Brainprint and today's result to another device.</p>
+        <p class="bk-lead">Your streak, stats and today's run are saved on this phone only — there is no account. A code carries them across.</p>
+
+        <div class="bk-seg" role="tablist" aria-label="Which phone are you on?">
+          <button class="bk-seg-btn is-on" id="bk-tab-get" type="button" role="tab" aria-selected="true" aria-controls="bk-panel-get">Send</button>
+          <button class="bk-seg-btn" id="bk-tab-put" type="button" role="tab" aria-selected="false" aria-controls="bk-panel-put">Receive</button>
+        </div>
+
+        <section class="bk-group" id="bk-panel-get" role="tabpanel" aria-labelledby="bk-tab-get">
+          <div class="bk-step">Step 1 of 2 · On this phone</div>
+          <p class="bk-line" id="bk-line-get">Tap Generate code, then Copy. Keep it somewhere you can open on the new phone — a note, or a message to yourself.</p>
           <div class="bk-row">
             <button class="btn-secondary" id="backup-gen" type="button">Generate code</button>
             <button class="btn-secondary" id="backup-copy" type="button" disabled>Copy</button>
           </div>
           <textarea class="backup-code" id="backup-code" readonly rows="2" placeholder="Your code appears here"></textarea>
-        </section>
-        <div class="bk-div"></div>
-        <section class="bk-group">
-          <div class="bk-label">Restore</div>
-          <p class="bk-line">Paste a code to merge it in. Higher numbers win, nothing is added twice.</p>
-          <textarea class="backup-code" id="backup-input" rows="2" placeholder="Paste a backup code"></textarea>
           <div class="backup-hint" id="backup-hint"></div>
-          <button class="btn-primary bk-restore" id="backup-restore" type="button">Restore</button>
+          <p class="bk-foot">Then open KNOWIT on the new phone and tap Receive.</p>
+        </section>
+
+        <section class="bk-group" id="bk-panel-put" role="tabpanel" aria-labelledby="bk-tab-put" hidden>
+          <div class="bk-step">Step 2 of 2 · On the new phone</div>
+          <p class="bk-line">On the new phone, open KNOWIT, tap Move to a new phone, paste the code and hit Restore.</p>
+          <textarea class="backup-code" id="backup-input" rows="2" placeholder="Paste the code here"></textarea>
+          <div class="backup-hint" id="backup-hint-put"></div>
+          <button class="btn-primary bk-restore" id="backup-restore" type="button">Restore progress</button>
         </section>
       </div>
     </div>
@@ -6108,14 +6129,31 @@ function mergeBackup(obj) {
 }
 function openBackup() {
   $('backup-code').value = '';
+  $('backup-code').rows = 2;
   $('backup-copy').disabled = true;
+  $('backup-copy').classList.remove('is-ready');
+  $('backup-gen').textContent = 'Generate code';
+  const lineGet = $('bk-line-get');
+  if (lineGet) lineGet.textContent = 'Tap Generate code, then Copy. Keep it somewhere you can open on the new phone — a note, or a message to yourself.';
   $('backup-input').value = '';
   $('backup-hint').textContent = '';
+  $('backup-hint-put').textContent = '';
+  setBackupTab('get');
   $('backup-modal').style.display = 'flex';
 }
 function closeBackup() { $('backup-modal').style.display = 'none'; }
+// Two halves of one job: export here, paste there. One at a time, never both.
+function setBackupTab(which) {
+  const get = which !== 'put';
+  const a = $('bk-tab-get'), b = $('bk-tab-put');
+  a.classList.toggle('is-on', get); b.classList.toggle('is-on', !get);
+  a.setAttribute('aria-selected', get ? 'true' : 'false');
+  b.setAttribute('aria-selected', get ? 'false' : 'true');
+  $('bk-panel-get').hidden = !get;
+  $('bk-panel-put').hidden = get;
+}
 function restoreBackup() {
-  const hint = $('backup-hint');
+  const hint = $('backup-hint-put');
   let obj;
   try { obj = parseBackupCode($('backup-input').value); }
   catch (e) { hint.textContent = e.message; return; }
@@ -6471,17 +6509,29 @@ function setBtnLabel(btn, txt) {
   const l = btn.querySelector('.btn-label');
   if (l) l.textContent = txt; else btn.textContent = txt;
 }
-function copyText(text, btn, label) {
-  const done = () => { setBtnLabel(btn, 'Copied! ✓'); btn.classList.add('btn-copied'); setTimeout(()=>{ setBtnLabel(btn, label); btn.classList.remove('btn-copied'); }, 1800); };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(done).catch(()=>{});
-  } else {
+function copyText(text, btn, label, onResult) {
+  const done = () => {
+    if (btn) {
+      setBtnLabel(btn, 'Copied! ✓'); btn.classList.add('btn-copied');
+      setTimeout(()=>{ setBtnLabel(btn, label); btn.classList.remove('btn-copied'); }, 1800);
+    }
+    if (onResult) onResult(true);
+  };
+  const legacy = () => {
     try {
       const ta = document.createElement('textarea');
-      ta.value = text; document.body.appendChild(ta); ta.select();
-      document.execCommand('copy'); document.body.removeChild(ta);
-      done();
-    } catch(e){}
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch(e) { return false; }
+  };
+  const fail = () => { if (btn) setBtnLabel(btn, 'Copy failed'); if (onResult) onResult(false); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => { legacy() ? done() : fail(); });
+  } else {
+    legacy() ? done() : fail();
   }
 }
 // One payload for results AND the home receipt: live state first, saved result after a reload
@@ -6574,18 +6624,34 @@ $('review-modal').addEventListener('click', e => { if (e.target === $('review-mo
 // Brainprint modal wiring
 $('btn-backup').onclick = () => { audio.click(); openBackup(); };
 $('backup-close').onclick = () => { audio.click(); closeBackup(); };
+$('bk-tab-get').onclick = () => { audio.click(); setBackupTab('get'); };
+$('bk-tab-put').onclick = () => { audio.click(); setBackupTab('put'); };
 $('backup-modal').addEventListener('click', e => { if (e.target === $('backup-modal')) closeBackup(); });
 $('backup-gen').onclick = () => {
   audio.click();
   const code = buildBackupCode();
   $('backup-code').value = code;
   $('backup-copy').disabled = !code;
+  $('backup-copy').classList.toggle('is-ready', !!code);
+  $('backup-gen').textContent = code ? 'Regenerate' : 'Generate code';
+  // Show the whole code where there is room for it: 9 wrapped lines at 14px is ~180px.
+  const codeBox = $('backup-code');
+  codeBox.rows = code ? Math.min(12, Math.max(2, Math.ceil(code.length / 28))) : 2;
+  const line = $('bk-line-get');
+  if (line) line.textContent = code
+    ? 'Your code is ready. Tap Copy, then open KNOWIT on the new phone and tap Receive.'
+    : 'Tap Generate code, then Copy. Keep it somewhere you can open on the new phone — a note, or a message to yourself.';
   $('backup-hint').textContent = code ? 'Code ready — copy it somewhere safe.' : 'Nothing to back up yet.';
 };
 $('backup-copy').onclick = () => {
   audio.click();
   const code = $('backup-code').value;
-  if (code) copyText(code, $('backup-copy'), 'Copy');
+  if (!code) return;
+  copyText(code, $('backup-copy'), 'Copy', ok => {
+    $('backup-hint').textContent = ok
+      ? 'Copied. Save it somewhere you can open on the new phone.'
+      : 'Copy failed — select the code and copy it by hand.';
+  });
 };
 $('backup-restore').onclick = () => { audio.click(); restoreBackup(); };
 $('bp-close').onclick = () => { audio.click(); closeBrainprint(); };
