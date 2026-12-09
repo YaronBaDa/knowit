@@ -18,3 +18,17 @@ compatibility_date = "2026-11-01"
 [[kv_namespaces]]
 binding = "STATS"
 id = "PASTE_KV_NAMESPACE_ID"   # 32 hex chars, from `node kv-id.mjs` — NOT the account id
+
+# ---------------------------------------------------------------- accounts (email sign-in)
+# One-time: npx wrangler d1 create knowit-users   -> paste the id below
+#           npx wrangler d1 execute knowit-users --remote --file=worker/schema.sql
+# Secrets:  npx wrangler secret put RESEND_KEY    (Resend API key, mail send permission)
+# Until DB has a real id the /auth/* group answers 503 and the game hides the sign-in link.
+[[d1_databases]]
+binding = "DB"
+database_name = "knowit-users"
+database_id = "PASTE_D1_DATABASE_ID"
+
+[vars]
+SITE_URL = "https://yaronbada.github.io/knowit/"
+MAIL_FROM = "KNOWIT <login@fadeagain.com>"

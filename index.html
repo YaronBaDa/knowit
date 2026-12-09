@@ -291,6 +291,22 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .bk-foot { margin: 0; font-family: var(--font-sans); font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-secondary); }
 .bk-step { font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent-brand); line-height: var(--lh-icon); }
 .bk-restore { max-width: none; }
+.bk-input {
+  width: 100%; height: var(--btn-h-lg); padding: 0 12px; box-sizing: border-box; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--bg-surface-subtle); color: var(--text-primary);
+  font-family: var(--font-sans); font-size: var(--fs-16);
+}
+.bk-input::placeholder { color: var(--text-secondary); opacity: .8; }
+.bk-input:focus { outline: 2px solid var(--accent-brand); outline-offset: 1px; }
+.auth-who { font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold); color: var(--text-primary); word-break: break-all; }
+.link-danger {
+  align-self: flex-start; background: none; border: 0; padding: 12px 0; margin-top: 4px; cursor: pointer;
+  font-family: var(--font-sans); font-size: var(--fs-14); color: var(--accent-incorrect-text); text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lf-links { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; }
+.lf-links .backup-link { margin-top: 0; }
+.lf-dot { font-family: var(--font-sans); font-size: var(--fs-14); color: var(--text-secondary); opacity: .5; }
 [hidden] { display: none !important; }
 @media (max-height: 700px) {
   #backup-modal .bk-body { padding: 16px; gap: 16px; }
@@ -1632,7 +1648,11 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
         <div class="lf-sub" id="landing-puzzle"></div>
       </div>
       <button class="btn-primary" id="btn-daily">Play Today's Set</button>
-      <button class="backup-link" id="btn-backup" type="button">Move to a new phone</button>
+      <div class="lf-links">
+        <button class="backup-link" id="btn-backup" type="button">Move to a new phone</button>
+        <span class="lf-dot" id="lf-dot" hidden>·</span>
+        <button class="backup-link" id="btn-signin" type="button" hidden>Sign in</button>
+      </div>
     </div>
   </div>
 
@@ -1881,6 +1901,33 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
           <textarea class="backup-code" id="backup-input" rows="2" placeholder="Paste the code here"></textarea>
           <div class="backup-hint" id="backup-hint-put"></div>
           <button class="btn-primary bk-restore" id="backup-restore" type="button">Restore progress</button>
+        </section>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="auth-modal" style="display:none;">
+    <div class="modal-card bk-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <div class="bk-head">
+        <div class="backup-title" id="auth-title">Sign in</div>
+        <button class="bk-close" id="auth-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="bk-body">
+        <p class="bk-lead" id="auth-lead">Sign in with your email and your streak follows you to any phone. No password to remember.</p>
+
+        <section class="bk-group" id="auth-out">
+          <div class="bk-label">Email</div>
+          <input class="bk-input" id="auth-email" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="you@example.com" />
+          <button class="btn-primary bk-restore" id="auth-send" type="button">Email me a link</button>
+          <div class="backup-hint" id="auth-hint"></div>
+          <p class="bk-foot">We store your email address and your progress, nothing else. You can delete both from this screen.</p>
+        </section>
+
+        <section class="bk-group" id="auth-in" hidden>
+          <div class="bk-label">Signed in as</div>
+          <div class="auth-who" id="auth-who">—</div>
+          <button class="btn-secondary" id="auth-sync" type="button">Sync now</button>
+          <button class="btn-secondary" id="auth-out-btn" type="button">Sign out</button>
+          <button class="link-danger" id="auth-delete" type="button">Delete my account</button>
         </section>
       </div>
     </div>
@@ -3468,6 +3515,7 @@ function loadStats() {
 }
 function saveStats() {
   try { localStorage.setItem('knowit_stats_v3', JSON.stringify(stats)); } catch(e){}
+  if (typeof authQueuePush === 'function') authQueuePush();   // signed-in devices push a snapshot
 }
 
 // ---- Silent per-category tracking (lifetime; no UI reads it yet) ----
@@ -4104,6 +4152,7 @@ function saveResult() {
       completedAt: Date.now(),
     }));
   } catch(e){}
+  if (typeof authQueuePush === 'function') authQueuePush();   // today's result rides along
 }
 function getToday(d = new Date()) {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
@@ -6166,6 +6215,151 @@ function restoreBackup() {
   toast('Backup restored.');
 }
 
+// ---- Accounts: email sign-in, snapshot sync -------------------------------------------------
+// No passwords. A one-time link is emailed, exchanged for a bearer session, and the session
+// carries the same payload the backup code does. Signed out, none of this runs and the game
+// behaves exactly as before.
+const AUTH_BASE = 'https://knowit-stats.ybachmandagan.workers.dev';
+const AUTH_KEY = 'knowit_session';
+const AUTH_OK_KEY = 'knowit_auth_ok';        // '1' when the worker says sign-in is available
+const AUTH_OK_AT = 'knowit_auth_ok_at';      // last time that was checked (ms)
+let AUTH_EMAIL = '';
+let authPushTimer = null;
+let authPushBusy = false;
+let authQuiet = false;
+
+function authToken() { try { return localStorage.getItem(AUTH_KEY) || ''; } catch (e) { return ''; } }
+function authSetToken(t) {
+  try { t ? localStorage.setItem(AUTH_KEY, t) : localStorage.removeItem(AUTH_KEY); } catch (e) {}
+  if (!t) AUTH_EMAIL = '';
+}
+async function authCall(path, opts) {
+  const o = Object.assign({ cache: 'no-store', headers: {} }, opts || {});
+  o.headers = Object.assign({}, o.headers);
+  const t = authToken();
+  if (t) o.headers.authorization = 'Bearer ' + t;
+  if (o.json !== undefined) { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(o.json); delete o.json; }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), o.timeout || 9000);
+  delete o.timeout;
+  o.signal = ctrl.signal;
+  try {
+    const res = await fetch(AUTH_BASE + path, o);
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data };
+  } catch (e) {
+    return { ok: false, status: 0, data: {} };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Pull the account snapshot and merge it the same way a pasted backup code is merged.
+async function authPull() {
+  if (!authToken()) return false;
+  const r = await authCall('/auth/me');
+  if (r.status === 401) { authSetToken(''); renderAuthLink(false); renderAuthUI(); return false; }
+  if (!r.ok) return false;
+  AUTH_EMAIL = r.data.email || '';
+  if (r.data.payload) {
+    authQuiet = true;
+    try { mergeBackup(r.data.payload); } catch (e) {}
+    authQuiet = false;
+    try { renderLanding(); renderStreakBar(); renderBrainprintTriggers(); } catch (e) {}
+  }
+  renderAuthLink(true);
+  renderAuthUI();
+  return true;
+}
+
+function authQueuePush() {
+  if (!authToken() || authQuiet) return;
+  clearTimeout(authPushTimer);
+  authPushTimer = setTimeout(authPush, 2500);
+}
+async function authPush() {
+  if (!authToken() || authPushBusy || authQuiet) return;
+  authPushBusy = true;
+  const r = await authCall('/auth/sync', { method: 'POST', json: { payload: backupPayload() } });
+  authPushBusy = false;
+  if (r.status === 401) { authSetToken(''); renderAuthLink(false); renderAuthUI(); }
+  return r.ok;
+}
+
+// The footer link only appears when the worker actually has the accounts database.
+function renderAuthLink(ok) {
+  const btn = $('btn-signin');
+  const dot = $('lf-dot');
+  if (!btn) return;
+  const signedIn = !!authToken();
+  const show = ok || signedIn;
+  btn.hidden = !show;
+  if (dot) dot.hidden = !show;
+  btn.textContent = signedIn ? 'Account' : 'Sign in';
+}
+async function authHealthCheck() {
+  const r = await authCall('/auth/health', { timeout: 4000 });
+  const ok = r.ok && r.data && r.data.ok === true;
+  try { localStorage.setItem(AUTH_OK_KEY, ok ? '1' : '0'); localStorage.setItem(AUTH_OK_AT, String(Date.now())); } catch (e) {}
+  renderAuthLink(ok);
+  return ok;
+}
+// Once a day is enough: the link only disappears when the worker has no accounts database.
+function authHealthCached() {
+  try {
+    const at = parseInt(localStorage.getItem(AUTH_OK_AT) || '0', 10) || 0;
+    return Date.now() - at < 24 * 3600 * 1000 ? localStorage.getItem(AUTH_OK_KEY) === '1' : null;
+  } catch (e) { return null; }
+}
+
+function renderAuthUI() {
+  const signedIn = !!authToken();
+  const out = $('auth-out'), inn = $('auth-in');
+  if (!out || !inn) return;
+  out.hidden = signedIn;
+  inn.hidden = !signedIn;
+  $('auth-title').textContent = signedIn ? 'Your account' : 'Sign in';
+  $('auth-lead').textContent = signedIn
+    ? 'Your streak, stats and today\'s run are saved to this email. Sign in on any phone and they come back.'
+    : 'Sign in with your email and your streak follows you to any phone. No password to remember.';
+  $('auth-who').textContent = AUTH_EMAIL || 'Signed in';
+}
+function openAuth() {
+  renderAuthUI();
+  $('auth-hint').textContent = '';
+  $('auth-email').value = AUTH_EMAIL || '';
+  $('auth-modal').style.display = 'flex';
+  if (!authToken()) setTimeout(() => { try { $('auth-email').focus(); } catch (e) {} }, 80);
+  authHealthCheck();
+}
+function closeAuth() { $('auth-modal').style.display = 'none'; }
+
+function authNotice(msg) { $('auth-hint').textContent = msg; }
+
+async function authSendLink() {
+  const raw = ($('auth-email').value || '').trim();
+  if (!raw) { authNotice('Type your email first.'); return; }
+  authNotice('Sending…');
+  const r = await authCall('/auth/request', { method: 'POST', json: { email: raw } });
+  if (r.ok) { authNotice('Link sent to ' + raw + '. Check your inbox — and the spam folder.'); return; }
+  if (r.status === 429) { authNotice('Too many tries. Wait an hour and ask again.'); return; }
+  if (r.status === 400) { authNotice('That does not look like an email address.'); return; }
+  if (r.data && r.data.error === 'mail_failed') { authNotice('Could not send the email. Try again in a minute.'); return; }
+  if (r.status === 503) { authNotice('Sign-in is not set up yet.'); return; }
+  authNotice('Could not reach the server. Try again.');
+}
+
+async function authDeleteAccount() {
+  if (!confirm('Delete your account?\n\nYour email and the saved progress are removed from the server for good. The progress on this phone stays.')) return;
+  const r = await authCall('/auth/delete', { method: 'POST' });
+  if (!r.ok) { toast('Could not delete — try again.'); return; }
+  authSetToken('');
+  renderAuthLink(true);
+  renderAuthUI();
+  closeAuth();
+  toast('Account deleted.');
+}
+
 // ---- Review modal ----
 function openReview(i) {
   const a = state.answers[i];
@@ -6623,6 +6817,26 @@ $('review-modal').addEventListener('click', e => { if (e.target === $('review-mo
 
 // Brainprint modal wiring
 $('btn-backup').onclick = () => { audio.click(); openBackup(); };
+$('btn-signin').onclick = () => { audio.click(); openAuth(); };
+$('auth-close').onclick = () => { audio.click(); closeAuth(); };
+$('auth-modal').addEventListener('click', e => { if (e.target === $('auth-modal')) closeAuth(); });
+$('auth-send').onclick = () => { audio.click(); authSendLink(); };
+$('auth-email').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); authSendLink(); } });
+$('auth-sync').onclick = async () => {
+  audio.click();
+  const ok = await authPush();
+  toast(ok ? 'Synced.' : 'Could not sync — you may be offline.');
+};
+$('auth-out-btn').onclick = async () => {
+  audio.click();
+  await authCall('/auth/signout', { method: 'POST' });
+  authSetToken('');
+  renderAuthLink(true);
+  renderAuthUI();
+  closeAuth();
+  toast('Signed out. Your progress stays on this phone.');
+};
+$('auth-delete').onclick = () => { audio.click(); authDeleteAccount(); };
 $('backup-close').onclick = () => { audio.click(); closeBackup(); };
 $('bk-tab-get').onclick = () => { audio.click(); setBackupTab('get'); };
 $('bk-tab-put').onclick = () => { audio.click(); setBackupTab('put'); };
@@ -6659,12 +6873,30 @@ $('bp-share').addEventListener('click', () => { audio.click(); shareBrainprint()
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('brainprint-modal').style.display === 'flex') closeBrainprint();
   if (e.key === 'Escape' && $('backup-modal').style.display === 'flex') closeBackup();
+  if (e.key === 'Escape' && $('auth-modal').style.display === 'flex') closeAuth();
 });
 $('btn-home').onclick = ()=>{ audio.click(); state.replayDay = null; showScreen('landing'); renderLanding(); };
 
 // ---- Init ----
 // The schedule file (if any) lands within 1500ms; render once it settles so today's ids are final.
-scheduleReady.then(() => {
+// Magic-link return: the worker redirects back here with ?auth=<session> (or ?auth_error=…).
+(function handleAuthReturn() {
+  try {
+    const p = new URLSearchParams(location.search);
+    const t = p.get('auth'), err = p.get('auth_error');
+    if (!t && !err) return;
+    if (t) authSetToken(t);
+    p.delete('auth'); p.delete('auth_error');
+    const qs = p.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    setTimeout(() => toast(t ? 'Signed in.' : (err === 'expired' ? 'That link has expired — ask for a new one.' : 'That link is not valid.')), 700);
+  } catch (e) {}
+})();
+try { renderAuthLink(authHealthCached() === true); } catch (e) {}
+const authReady = authToken() ? authPull().catch(() => false) : Promise.resolve(false);
+authReady.then(() => { if (authHealthCached() === null) authHealthCheck(); else renderAuthLink(authHealthCached()); });
+
+Promise.all([scheduleReady, authReady]).then(() => {
   renderLanding();
   track('landing_view', {
     source: currentSource(),

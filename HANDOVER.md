@@ -288,6 +288,8 @@ Keys (never rename or reshape the first four; new keys are additive only):
 | `knowit_pid` | random UUID for anonymous aggregation |
 | `knowit_schedule_v2` | `{ v: 1, days }` — last good `schedule.json`, used only when the fetch is slow or fails |
 | `knowit_endless_miss_v1` | `{ [questionId]: { misses, due } }` — Endless spaced repetition. A missed question is due +1 day, then +3, then +7; capped at 120 entries, pruned by due date. Device-local, never sent anywhere. |
+| `knowit_session` | bearer token for the optional email account; absent when signed out |
+| `knowit_auth_ok` / `knowit_auth_ok_at` | whether `/auth/health` said accounts exist, and when that was checked (the link is re-checked once a day) |
 | `knowit_a2hs_dismissed` | `'1'` once the add-to-home-screen hint is dismissed |
 
 `categories` is keyed by the **six umbrella names** and each bucket is

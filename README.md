@@ -35,6 +35,42 @@ puzzles use — and breaks every old challenge link, replay and saved result tha
 - If a recomputed day disagrees with the stored one the script prints a warning and keeps the
   stored ids — that is your signal that a bank edit has drifted a published puzzle.
 
+
+## Accounts (email sign-in)
+
+Optional. Signed out, none of it runs. Signed in, the same JSON the backup code carries is kept
+on the server so a player's streak, stats and today's run follow them to another phone.
+
+```
+POST /auth/request   {email}        → emails a single-use link (15 min, rate limited per IP and address)
+GET  /auth/verify?t=…               → 302 back to the game with ?auth=<session>, or ?auth_error=…
+GET  /auth/me                       → {email, payload, updatedAt}                    (Bearer)
+POST /auth/sync      {payload}      → stores the snapshot (≤24 KB, validated)        (Bearer)
+POST /auth/signout                  → kills this session                             (Bearer)
+POST /auth/delete                   → deletes user, snapshot, sessions, tokens       (Bearer)
+GET  /auth/health                   → {ok, mail} — the client hides the link when false
+```
+
+- **Sessions are bearer tokens in localStorage**, not cookies: the game is served from
+  `github.io`, and a `SameSite=None` cookie is refused outright by Safari.
+- Tokens are stored **hashed** (SHA-256); the emailed link is single-use and never stored raw.
+- The client merges the pulled snapshot with the local one using the *same* rules as the backup
+  code (max per counter, streak by latest `lastDate`, categories by `answered`), then pushes.
+- Nothing is stored but an email address, the snapshot, and hashed tokens — no IPs, no answer
+  history, no names.
+
+Deploy (one time):
+
+```
+npx wrangler d1 create knowit-users                 # paste the id into worker/wrangler.toml
+npx wrangler d1 execute knowit-users --remote --file=worker/schema.sql
+npx wrangler secret put RESEND_KEY                  # Resend API key
+npx wrangler deploy
+```
+
+Until `DB` has a real id the whole `/auth/*` group answers `503 not_configured` and the
+Sign in link never appears, so a half-configured deploy is invisible rather than broken.
+
 ## Adding questions safely
 
 1. Add the question object to the `QUESTIONS` array in `index.html` (unique `id`, `difficulty`,
