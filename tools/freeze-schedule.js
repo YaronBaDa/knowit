@@ -29,6 +29,10 @@ const argv = process.argv.slice(2);
 const CHECK_ONLY = argv.includes('--check');
 const daysArg = argv.indexOf('--days');
 const TARGET_DAYS = daysArg !== -1 ? Math.max(1, parseInt(argv[daysArg + 1], 10) || 120) : 120;
+// --regenerate-from N: drop every stored day >= N and recompute it with the current bank.
+// Days before N stay byte-identical and are replayed into the scheduler state first.
+const regenArg = argv.indexOf('--regenerate-from');
+const REGEN_FROM = regenArg !== -1 ? Math.max(1, parseInt(argv[regenArg + 1], 10) || 0) : 0;
 
 // ---------------------------------------------------------------- source extraction
 
@@ -111,7 +115,7 @@ const parts = [
   })(),
 ];
 
-const source = parts.join('\n\n') + '\n\nglobalThis.__api = { QUESTIONS, getDailySetIds, orderedDailyIds };\n';
+const source = parts.join('\n\n') + '\n\nglobalThis.__api = { QUESTIONS, getDailySetIds, orderedDailyIds, __setFrozenDays };\n';
 
 const sandbox = {
   console,
@@ -156,9 +160,19 @@ function readExisting() {
 
 const existing = readExisting();
 const days = existing ? { ...existing.days } : {};
+if (REGEN_FROM) {
+  let dropped = 0;
+  Object.keys(days).forEach(k => { if (Number(k) >= REGEN_FROM) { delete days[k]; dropped++; } });
+  console.log('regen: dropped ' + dropped + ' stored day(s) from #' + REGEN_FROM + ' onwards');
+}
 const storedNumbers = Object.keys(days).map(Number).filter(n => Number.isFinite(n) && n > 0);
 const highest = storedNumbers.length ? Math.max(...storedNumbers) : 0;
 const lastDay = Math.max(highest, TARGET_DAYS);
+
+// Feed the already-published days to the scheduler so it replays them (and removes their ids
+// from the decks) exactly like the app does at runtime. Without this the computed fallback and
+// schedule.json would drift apart the moment the bank grows.
+if (typeof api.__setFrozenDays === 'function') api.__setFrozenDays(days);
 
 const drift = [];
 const added = [];
