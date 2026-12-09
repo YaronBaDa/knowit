@@ -534,7 +534,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 .category-pill svg { width: 12px; height: 12px; flex-shrink: 0; display: block; }
 /* Gestalt proximity: the pill belongs to the question, so it sits 12px above it */
-.cat-row { display: flex; margin: 0 0 12px; }
+.cat-row { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
 .cat-row:empty { display: none; }
 .question-text { margin: 0; }
 
@@ -727,6 +727,18 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   0% { opacity: 0; transform: translateY(4px); }
   25% { opacity: 1; transform: translateY(0); }
   100% { opacity: 0; transform: translateY(-8px); }
+}
+.heart-gain-badge {
+  position: absolute; left: 100%; top: -4px; margin-left: 8px;
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold); color: var(--accent-correct);
+  animation: badgeFloat 1.1s ease forwards; pointer-events: none; white-space: nowrap;
+}
+/* Endless spaced repetition: a question you missed before is back on the table */
+.redeem-tag {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 999px;
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold); line-height: var(--lh-icon);
+  letter-spacing: 0.04em; color: var(--accent-correct);
+  background: rgba(92,203,157,0.12); border: 1px solid rgba(92,203,157,0.40); flex-shrink: 0;
 }
 
 /* Bet suspense: amber lock before the reveal */
@@ -4629,6 +4641,71 @@ function getDailyQuestions(dayNum = getDailyNum()) {
     return shuffleIntoSlot(idToQ.get(id), rng, slot);
   });
 }
+// ---- Endless memory: a missed question comes back a few days later ----
+// Device-local, capped, and only ever used by Endless. Redeeming one restores a heart.
+const ENDLESS_MISS_KEY = 'knowit_endless_miss_v1';
+const MISS_CAP = 120;
+const MISS_DELAY_DAYS = [1, 3, 7];   // by how many times it has been missed
+let MISSED = null;
+function loadMissed() {
+  if (MISSED) return MISSED;
+  MISSED = {};
+  try {
+    const raw = JSON.parse(localStorage.getItem(ENDLESS_MISS_KEY) || '{}');
+    if (raw && typeof raw === 'object') {
+      Object.keys(raw).forEach(id => {
+        const r = raw[id];
+        if (r && typeof r === 'object' && typeof r.due === 'string' && r.due.length === 10) {
+          MISSED[id] = { misses: Math.max(1, parseInt(r.misses, 10) || 1), due: r.due };
+        }
+      });
+    }
+  } catch (e) { MISSED = {}; }
+  return MISSED;
+}
+function saveMissed() { try { localStorage.setItem(ENDLESS_MISS_KEY, JSON.stringify(loadMissed())); } catch (e) {} }
+function addDaysIso(iso, n) {
+  const t = Date.parse(iso + 'T00:00:00Z');
+  if (!Number.isFinite(t)) return getToday();
+  return new Date(t + n * 86400000).toISOString().slice(0, 10);
+}
+function noteEndlessMiss(id) {
+  if (!id) return;
+  const m = loadMissed();
+  const misses = (m[id] ? m[id].misses : 0) + 1;
+  m[id] = { misses, due: addDaysIso(getToday(), MISS_DELAY_DAYS[Math.min(misses, MISS_DELAY_DAYS.length) - 1]) };
+  const ids = Object.keys(m);
+  if (ids.length > MISS_CAP) {                       // drop the ones that would be due last
+    ids.sort((a, b) => (m[a].due < m[b].due ? -1 : 1));
+    ids.slice(0, ids.length - MISS_CAP).forEach(k => delete m[k]);
+  }
+  saveMissed();
+}
+function clearEndlessMiss(id) { const m = loadMissed(); if (m[id]) { delete m[id]; saveMissed(); } }
+function missedDueCount() {
+  const m = loadMissed(), today = getToday();
+  return Object.keys(m).filter(id => m[id].due <= today).length;
+}
+function takeDueMiss(allowed) {
+  const m = loadMissed(), today = getToday();
+  const due = Object.keys(m).filter(id => m[id].due <= today && allowed.has(id));
+  if (!due.length) return null;
+  return due[Math.floor(Math.random() * due.length)];
+}
+// Celebration: confetti, a mint +1 ♥ floater, a toast, and the heart is really back.
+function redeemEndlessMiss(q) {
+  clearEndlessMiss(q.id);
+  const before = state.endlessLives;
+  state.endlessLives = Math.min(GAUNTLET_LIVES, state.endlessLives + 1);
+  state.heartGain = state.endlessLives > before;
+  state.endlessRecovered = (state.endlessRecovered || 0) + 1;
+  try { launchConfetti(); } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate([12, 40, 18]); } catch (e) {}
+  toast(state.heartGain ? 'Redeemed · +1 ♥' : 'Redeemed');
+  renderEndlessHUD();
+  setTimeout(() => { if (state.heartGain) { state.heartGain = false; renderEndlessHUD(); } }, 1200);
+}
+
 // ---- Endless difficulty curve: early runs stay winnable, deep runs bite ----
 // Weights are per difficulty tag and depend on how many questions the run has survived.
 function endlessWeights(run) {
@@ -4661,14 +4738,28 @@ function getRandomQuestion() {
     pool = base.slice();
   }
   const run = state.mode === 'endless' ? state.answers.length : 0;
-  const q = pickWeighted(pool, endlessWeights(run));
-  state.endlessUsed.add(q.id);
-  const opts = q.options.slice();
-  for (let i = opts.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [opts[i], opts[j]] = [opts[j], opts[i]];
+  const serve = q => {
+    state.endlessUsed.add(q.id);
+    const opts = q.options.slice();
+    for (let i = opts.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [opts[i], opts[j]] = [opts[j], opts[i]];
+    }
+    return { ...q, options: opts, correctIndex: opts.indexOf(q.options[q.correctIndex]) };
+  };
+  // Spaced repetition: from Q4 on, a question you missed on an earlier day can come back.
+  // Capped at 3 per run so a run still plays like a run, not like a quiz on your gaps.
+  const slot = state.questions ? state.questions.length : 0;
+  if (state.mode === 'endless' && slot >= 3 && (state.endlessRedeems || 0) < 3 && Math.random() < 0.30) {
+    const allowed = new Set(pool.map(item => item.id));
+    const missId = takeDueMiss(allowed);
+    const back = missId ? pool.find(item => item.id === missId) : null;
+    if (back) {
+      state.endlessRedeems = (state.endlessRedeems || 0) + 1;
+      return { ...serve(back), isRedeem: true };
+    }
   }
-  return { ...q, options: opts, correctIndex: opts.indexOf(q.options[q.correctIndex]) };
+  return serve(pickWeighted(pool, endlessWeights(run)));
 }
 
 
@@ -4751,6 +4842,13 @@ function renderQuestion() {
   const catSlot = $('q-cat');
   catSlot.innerHTML = '';
   catSlot.appendChild(makeCategoryPill(q.category));
+  if (q.isRedeem) {
+    const tag = document.createElement('span');
+    tag.className = 'redeem-tag';
+    tag.textContent = 'REDEEM';
+    tag.title = 'You missed this one before. Get it right to win a heart back.';
+    catSlot.appendChild(tag);
+  }
   $('q-text').textContent = q.question;
   const grid = $('options-grid');
   grid.innerHTML = '';
@@ -4997,7 +5095,9 @@ function renderEndlessHUD() {
       + (!lost && state.endlessLives === 1 && i === 0 ? ' last-heart' : '');
     return `<span class="${cls}">${ICONS.heart}</span>`;
   }).join('');
-  $('endless-lives').innerHTML = hearts + (lostIdx !== null && lostIdx !== undefined ? '<span class="heart-loss-badge">-1 ♥</span>' : '');
+  const gainBadge = state.heartGain ? '<span class="heart-gain-badge">+1 ♥</span>' : '';
+  $('endless-lives').innerHTML = hearts + gainBadge
+    + (lostIdx !== null && lostIdx !== undefined ? '<span class="heart-loss-badge">-1 ♥</span>' : '');
   state.lastLostHeart = null;
   // RUN = total questions lasted this run, guarded so a 0-correct run reads 0
   const correctSoFar = state.answers.filter(a => a.correct).length;
@@ -5095,6 +5195,9 @@ function startDaily() {
   state.waiting = false;
   state.endlessLives = GAUNTLET_LIVES;
   state.endlessStreak = 0;
+  state.endlessRedeems = 0;
+  state.endlessRecovered = 0;
+  state.heartGain = false;
   state.betsLeft = 3;
   state.armed = false;
   state.duel = parseDuelParam();
@@ -5355,8 +5458,13 @@ function handleAnswer(idx) {
         state.lastLostHeart = state.endlessLives;
         if (state.endlessLives === 1) state.lastHeartFrom = state.answers.length;
         heartLossFx();
+        noteEndlessMiss(q.id);
       } else {
         state.endlessStreak++;
+        if (q.isRedeem) {
+          redeemEndlessMiss(q);
+          $('fb-result').textContent = state.heartGain ? 'Redeemed. +1 ♥' : 'Redeemed.';
+        }
       }
       renderEndlessHUD();
     }
@@ -5522,7 +5630,11 @@ function renderEndlessSummary(o) {
   $('er-verdict').textContent = `${runScore}/${o.total} correct · ${o.verdict}`;
   const diff = stats.bestEndless - runScore;
   const near = $('er-near');
-  if (diff === 1 || diff === 2) {
+  const recovered = state.endlessRecovered || 0;
+  if (recovered > 0) {
+    near.textContent = `Redeemed ${recovered} missed question${recovered === 1 ? '' : 's'}.`;
+    near.style.display = 'block';
+  } else if (diff === 1 || diff === 2) {
     near.textContent = `${diff} away from tying your best run.`;
     near.style.display = 'block';
   } else {
