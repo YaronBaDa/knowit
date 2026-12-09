@@ -260,7 +260,31 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 /* Anonymous aggregate lines on the results card */
 .agg-hardest { font-family: var(--font-sans); font-size: 14px; font-weight: var(--fw-regular); line-height: var(--lh-body); color: var(--text-secondary); text-align: center; padding-top: 8px; }
 .agg-line { font-family: var(--font-sans); font-size: 14px; font-weight: var(--fw-regular); line-height: var(--lh-body); color: var(--accent-brand); text-align: center; padding-top: 8px; }
-#backup-modal .modal-card { display: flex; flex-direction: column; gap: 8px; padding-bottom: 20px; }
+/* Backup sheet: header / scrolling body, two labelled groups, one primary */
+#backup-modal { background: rgba(20, 15, 18, 0.94); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); padding: 16px; }
+#backup-modal .bk-card { padding: 0; max-width: 360px; width: 100%; max-height: min(84vh, 680px); overflow: hidden;
+  display: flex; flex-direction: column; gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; }
+.bk-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 20px;
+  border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.bk-close { width: var(--btn-h-sm); height: var(--btn-h-sm); margin: -8px -8px -8px 0; border: 0; border-radius: 12px;
+  background: none; color: var(--text-secondary); font-family: var(--font-sans); font-size: 16px; line-height: 1;
+  display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+.bk-close:active { background: rgba(255, 255, 255, 0.06); color: var(--text-primary); }
+.bk-body { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+.bk-group { display: flex; flex-direction: column; gap: 12px; }
+.bk-label { font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold); letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--text-secondary); line-height: var(--lh-icon); }
+.bk-line { margin: 0; font-family: var(--font-sans); font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-secondary); }
+.bk-row { display: flex; gap: 8px; }
+.bk-row > .btn-secondary { flex: 1 1 0; max-width: none; height: var(--btn-h-lg); font-size: var(--fs-14); }
+#backup-modal .backup-code { min-height: 72px; height: 72px; resize: none; padding: 12px; border-radius: 12px; }
+.bk-div { height: 0; border-top: 1px solid var(--border); }
+.bk-restore { max-width: none; }
+@media (max-height: 700px) {
+  #backup-modal .bk-body { padding: 16px; gap: 16px; }
+  #backup-modal .bk-group { gap: 8px; }
+  #backup-modal .backup-code { height: 64px; min-height: 64px; }
+}
 .btn-primary {
   width: 100%; max-width: 280px; height:var(--btn-h-lg); padding:var(--btn-pad-lg); border-radius: 12px; border: none;
   background: #F454B0; background-image: var(--brand-cta-grad); color: #140F12; font-size: 16px; font-weight: var(--fw-bold); cursor: pointer;
@@ -1032,7 +1056,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   height: var(--btn-h-lg); border-radius: var(--btn-r); flex-shrink: 0;
 }
 .bp-share:disabled { opacity: .75; }
-}
 
 /* Review modal */
 .modal-backdrop {
@@ -1815,23 +1838,29 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
     </div>
   </div>
   <div class="modal-backdrop" id="backup-modal" style="display:none;">
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="backup-title">
-      <div class="backup-title" id="backup-title">Backup</div>
-
-      <div class="backup-label">Export code</div>
-      <div class="backup-line">Carries your streak, Brainprint and today's result to another device.</div>
-      <button class="btn-secondary" id="backup-gen" type="button">Generate code</button>
-      <textarea class="backup-code" id="backup-code" readonly rows="3" placeholder="Your code appears here"></textarea>
-      <button class="btn-secondary" id="backup-copy" type="button" disabled>Copy</button>
-
-      <div class="backup-label">Restore</div>
-      <div class="backup-line">Paste a code to merge it in. Higher numbers win, nothing is added twice.</div>
-      <textarea class="backup-code" id="backup-input" rows="3" placeholder="Paste a backup code"></textarea>
-      <div class="backup-hint" id="backup-hint"></div>
-
-      <div class="modal-cta">
-        <button class="btn-primary" id="backup-restore" type="button">Restore</button>
-        <button class="link-home" id="backup-close" type="button">Close</button>
+    <div class="modal-card bk-card" role="dialog" aria-modal="true" aria-labelledby="backup-title">
+      <div class="bk-head">
+        <div class="backup-title" id="backup-title">Backup</div>
+        <button class="bk-close" id="backup-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="bk-body">
+        <section class="bk-group">
+          <div class="bk-label">Export</div>
+          <p class="bk-line">Carries your streak, Brainprint and today's result to another device.</p>
+          <div class="bk-row">
+            <button class="btn-secondary" id="backup-gen" type="button">Generate code</button>
+            <button class="btn-secondary" id="backup-copy" type="button" disabled>Copy</button>
+          </div>
+          <textarea class="backup-code" id="backup-code" readonly rows="2" placeholder="Your code appears here"></textarea>
+        </section>
+        <div class="bk-div"></div>
+        <section class="bk-group">
+          <div class="bk-label">Restore</div>
+          <p class="bk-line">Paste a code to merge it in. Higher numbers win, nothing is added twice.</p>
+          <textarea class="backup-code" id="backup-input" rows="2" placeholder="Paste a backup code"></textarea>
+          <div class="backup-hint" id="backup-hint"></div>
+          <button class="btn-primary bk-restore" id="backup-restore" type="button">Restore</button>
+        </section>
       </div>
     </div>
   </div>
