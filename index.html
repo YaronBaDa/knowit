@@ -1639,6 +1639,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
         <button class="backup-link" id="btn-backup" type="button">Move to a new phone</button>
         <span class="lf-dot" id="lf-dot" hidden>·</span>
         <button class="backup-link" id="btn-signin" type="button" hidden>Sign in</button>
+        <span class="lf-dot" id="lf-dot-sound">·</span>
+        <button class="backup-link" id="btn-sound" type="button" aria-pressed="false">Sound on</button>
       </div>
     </div>
   </div>
@@ -6938,8 +6940,24 @@ $('duel-justplay').onclick = () => { audio.click(); startDuelFromModal(true); };
 document.addEventListener('pointerdown', () => audio.unlock(), { once: true });
 
 // ---- Sound toggle (persisted) ----
-// The header volume toggle is gone for now; the stored mute preference still applies.
+// The header volume button is gone, but the preference still exists and players need a way back
+// from it - a muted device with no control is a dead end. It lives in the landing footer now.
 audio.enabled = !state.muted;
+function renderSoundLink() {
+  const btn = $('btn-sound');
+  if (!btn) return;
+  btn.textContent = state.muted ? 'Sound off' : 'Sound on';
+  btn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+}
+function toggleSound() {
+  state.muted = !state.muted;
+  audio.setMuted(state.muted);
+  saveMuted(state.muted);
+  if (!state.muted) { try { audio.click(); } catch (e) {} }
+  renderSoundLink();   // the label is the feedback; a toast here would cover the link itself
+}
+$('btn-sound').onclick = () => toggleSound();
+renderSoundLink();
 (function guardLegacyMuteRefs() {
   const legacy = document.getElementById('btn-mute');
   if (legacy) legacy.remove();          // stale markup from a cached build
