@@ -714,15 +714,13 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .q-timer-text.t-crimson { color: var(--accent-incorrect); animation: microshake 0.28s linear infinite; }
 .q-timer-wrap { position: relative; }
 
-.pace-pill {
-  position: absolute; left: 50%; top: 20px; transform: translateX(-50%) translateY(-4px);
-  padding: 4px 12px; border-radius: 9999px; background: rgba(224, 168, 85, 0.14);
-  border: 1px solid rgba(224, 168, 85, 0.45); color: var(--accent-bet);
-  font-family: var(--font-sans); font-size: 14px; font-weight: var(--fw-regular);
-  letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
-  opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; z-index: 30;
+/* Endless speeds the clock up at Q6 and Q11. That is said by the clock itself - the text
+   flashes amber twice - instead of a floating label drawn over the question. */
+.q-timer-text.pace-flash { animation: paceFlash .6s ease 2; }
+@keyframes paceFlash {
+  0%, 100% { color: var(--text-secondary); }
+  50% { color: var(--accent-bet); }
 }
-.pace-pill.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 #hurt-vignette {
   position: fixed; inset: 0; pointer-events: none; z-index: 120;
@@ -1672,7 +1670,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
         <div class="q-timer-bar"><div class="q-timer-fill" id="q-timer-fill"></div></div>
         <div class="q-timer-text" id="q-timer-text">00:00.0</div>
       </div>
-      <div class="pace-pill" id="pace-pill"></div>
     </div>
 
     <!-- Progress strip (daily only) -->
@@ -4925,14 +4922,15 @@ function renderQuestion() {
   $('header-meta').textContent = state.mode === 'daily'
     ? (state.replayDay ? `REPLAY #${state.replayDay}` : `Daily #${getDailyNum()}`)
     : `ENDLESS · Q${String(state.currentQ+1).padStart(2,'0')}`;
-  // Endless pace ramp: announce the faster tiers as they start
-  const pacePill = $('pace-pill');
+  // Endless speeds the clock up at Q6 and Q11: flash the readout instead of covering the question
+  const timerText = $('q-timer-text');
   if (state.mode === 'endless' && (state.currentQ === 5 || state.currentQ === 10)) {
-    pacePill.textContent = `PACE UP · ${endlessTimeLimit(state.currentQ) / 1000}s`;
-    pacePill.classList.add('show');
-    setTimeout(() => pacePill.classList.remove('show'), 1800);
+    timerText.classList.remove('pace-flash');
+    void timerText.offsetWidth;
+    timerText.classList.add('pace-flash');
+    setTimeout(() => timerText.classList.remove('pace-flash'), 1800);
   } else {
-    pacePill.classList.remove('show');
+    timerText.classList.remove('pace-flash');
   }
   // Category pill sits ABOVE the question, tight to it (Gestalt proximity)
   const catSlot = $('q-cat');
@@ -5266,12 +5264,16 @@ function startQTimer(offsetMs = 0) {
     const pct = Math.max(0, 100 - (elapsed / max) * 100);
     const remain = Math.max(0, (max - elapsed) / 1000);
     bar.style.width = pct + '%';
-    // Escalation: pink → amber at 3.0s → crimson at 1.5s
-    const tier = remain <= 1.5 ? ' t-crimson' : remain <= 3 ? ' t-amber' : '';
-    bar.className = 'q-timer-fill' + tier;
+    // Escalation: pink → amber at 3.0s → crimson at 1.5s.
+    // Class toggles, not a className rewrite: the tick runs every frame, so assigning
+    // className here used to wipe any other class on the readout (the pace flash included).
+    const amber = remain <= 3 && remain > 1.5;
+    const crimson = remain <= 1.5;
+    bar.className = 'q-timer-fill' + (crimson ? ' t-crimson' : amber ? ' t-amber' : '');
     if (txt) {
       txt.textContent = fmtClock(sec);
-      txt.className = 'q-timer-text' + tier;
+      txt.classList.toggle('t-amber', amber);
+      txt.classList.toggle('t-crimson', crimson);
     }
     if (elapsed >= max) { handleTimeout(); return; }
     state.timerId = requestAnimationFrame(tick);
