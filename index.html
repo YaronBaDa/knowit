@@ -103,6 +103,7 @@
   --lh-icon: 1;
   --lh-heading: 1.2;
   --lh-body: 1.4;
+  --lh-question: 1.5;   /* question stems: 150% of the text size, so 20px reads on a 30px row */
   /* Weights — the only two in the app */
   --fw-regular: 400;
   --fw-bold: 700;
@@ -1109,7 +1110,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 .modal-cta { padding-bottom: 16px; }
 .modal-cta .btn-secondary { width: 100%; max-width: none; }
-.modal-card .mq { font-size: 16px; font-weight: var(--fw-bold); line-height: var(--lh-body); margin-bottom: 16px; }
+.modal-card .mq { font-size: 16px; font-weight: var(--fw-bold); line-height: var(--lh-question); margin-bottom: 16px; }
 .modal-card .mrow { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; font-size: 16px; }
 .modal-card .mlabel { font-family: var(--font-mono); font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-dim); flex-shrink: 0; width: 76px; padding-top: 4px; }
 .modal-card .mdyk { font-size: 14px; color: var(--text-muted); font-style: italic; line-height: var(--lh-body); border-top: 1px solid var(--border); padding-top: 12px; margin-top: 8px; }
@@ -1439,6 +1440,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .game-header h1, .et-title, .modal-card .mq {
   font-family: var(--font-sans); font-size: var(--fs-20); font-weight: var(--fw-bold); line-height: var(--lh-heading); letter-spacing: -0.01em;
 }
+/* A question is read, not scanned: same 150% leading wherever one is shown */
+.modal-card .mq { line-height: var(--lh-question); }
 .tc-score-fallback { font-family: var(--font-sans); font-size: var(--fs-20); font-weight: var(--fw-bold); line-height: var(--lh-heading); color: var(--text-primary); }
 
 /* Results verdict: the emotional headline of the screen */
@@ -1447,7 +1450,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 /* .type-question — one step above the 16px answer cards */
 .question-text {
   font-family: var(--font-sans); font-size: var(--fs-20); font-weight: var(--fw-bold);
-  line-height: var(--lh-heading); letter-spacing: 0; text-wrap: balance;
+  line-height: var(--lh-question); letter-spacing: 0; text-wrap: balance;
 }
 
 /* .type-subtitle — answer cards, buttons, verdict line */
@@ -1483,7 +1486,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 
 /* Short viewports keep the question on screen without scrolling */
 @media (max-height: 600px) {
-  .question-text { font-size: 20px; line-height: var(--lh-heading); }
+  .question-text { font-size: 20px; line-height: var(--lh-question); }
   /* Extra-short phones: keep the pill tight to the question but reclaim clearance for the 505-question sweep */
   .progress-strip { margin-bottom: 12px; }
   .cat-row { margin-bottom: 8px; }
