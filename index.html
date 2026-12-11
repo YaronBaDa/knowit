@@ -158,7 +158,10 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
    slot, one 16px glyph and one 4px gap. The chip to their right is identical in both modes:
    a 20px figure over a 14px label. */
 .header-lives { display: flex; align-items: center; gap: 4px; position: relative; color: var(--accent-incorrect); flex-shrink: 0; }
-.header-lives .life { display: inline-flex; }
+.header-lives .life { display: inline-flex; transition: opacity .3s, filter .3s, transform .3s; }
+/* A spent heart stays spent for the rest of the run. This rule went missing when the old HUD row
+   was folded into the header, which is why a lost heart came back to life on the next question. */
+.header-lives .life.lost { opacity: .25; filter: grayscale(1); transform: scale(0.85); }
 .header-lives .life svg { width: 16px; height: 16px; display: block; }
 .run-block { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; width: 64px; flex-shrink: 0; }
 #endless-streak {
