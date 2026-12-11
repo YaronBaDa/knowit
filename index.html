@@ -938,19 +938,15 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .er-tile.bad:active { transform: scale(0.94); }
 .er-tile svg { width: 12px; height: 12px; display: block; }
 .er-meta { font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular); line-height: var(--lh-body); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.er-actions { display: flex; gap: 8px; width: 100%; }
-.er-btn {
-  flex: 1 1 0; height: var(--btn-h-lg); min-height: var(--btn-h-lg); border-radius: 12px; padding: var(--btn-pad-md);
-  background-color: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14);
-  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold); color: #F3F4F6;
-  display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
-}
-.er-bridge { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
-.er-bridge-label { font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular); line-height: var(--lh-body); color: var(--text-secondary); min-width: 0; }
-.er-bridge .er-btn { flex: 0 0 auto; height: var(--btn-h-sm); min-height: var(--btn-h-sm); padding: var(--btn-pad-sm); }
-.er-dock { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: auto; }
-.er-dock #er-again { width: 100%; height: var(--btn-h-lg); min-height: var(--btn-h-lg); border-radius: var(--btn-r); font-size: var(--fs-16); font-weight: var(--fw-bold); }
-.er-dock #er-home { flex: 0 0 auto; width: 100%; }
+.er-meta-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; }
+.er-review { flex-shrink: 0; background: none; border: 0; padding: 0; cursor: pointer; }
+
+.er-card { margin-top: auto; }
+#screen-results.is-endless .bp-bridge { margin-bottom: auto; }
+.er-dock { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; margin-top: 0; }
+/* Full width, every action: the dock is the thumb zone and nothing in it is optional to reach */
+.er-dock > .btn-primary, .er-dock > .btn-secondary { width: 100%; max-width: none; }
+.er-dock > .link-home { align-self: center; margin-top: 4px; }
 
 /* Share text stays constructed but hidden from UI */
 .share-text { display: none; }
@@ -1745,20 +1741,20 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
           </div>
           <div class="er-group body">
             <div class="er-tiles" id="er-tiles"></div>
-            <div class="er-meta" id="er-meta"></div>
-          </div>
-          <div class="er-actions">
-            <button class="er-btn" id="er-review" type="button">Review answers</button>
-            <button class="er-btn" id="er-share" type="button">Share</button>
+            <div class="er-meta-row">
+              <span class="er-meta" id="er-meta"></span>
+              <button class="er-review tc-inline-link" id="er-review" type="button">Review answers</button>
+            </div>
           </div>
         </div>
-        <div class="er-bridge">
-          <span class="er-bridge-label" id="er-bridge-label">Top: —</span>
-          <button class="er-btn" id="er-bridge" type="button">Brainprint ↗</button>
-        </div>
+        <button class="bp-bridge" id="er-bridge" type="button">
+          <span class="bp-bridge-label" id="er-bridge-label">Best subject: —</span>
+          <span class="bp-bridge-cta tc-inline-link">Brainprint ↗</span>
+        </button>
         <div class="er-dock">
           <button class="btn-primary" id="er-again" type="button">Play Again</button>
-          <button class="er-btn" id="er-home" type="button">Home</button>
+          <button class="btn-secondary" id="er-share" type="button">Share result</button>
+          <button class="link-home" id="er-home" type="button">Home</button>
         </div>
       </div>
       <!-- Hero score -->
@@ -3569,6 +3565,13 @@ function getCategoryStats() {
 const BP_MIN_PER_CAT = 5;      // answers in a category before it plots or ranks
 const BP_MIN_ANSWERED = 30;    // total answers before the Brainprint unlocks
 const BP_MIN_CATEGORIES = 3;   // categories at BP_MIN_PER_CAT before it unlocks
+// What the locked Brainprint bar says. Past 30 answers the blocker is breadth, not volume,
+// so the old "70/30 answers" copy is retired.
+function brainprintLockCopy(d) {
+  const need = Math.max(0, BP_MIN_ANSWERED - d.totalAnswered);
+  return need > 0 ? `${d.totalAnswered}/${BP_MIN_ANSWERED} answers`
+                  : `${d.eligible.length}/${BP_MIN_CATEGORIES} subjects`;
+}
 
 function brainprintData() {
   const all = getCategoryStats();
@@ -3809,10 +3812,10 @@ function renderBrainprintTrigger(host, opts = {}) {
     if (opts.compact) {
       btn.className = 'bp-hub-row';
       btn.innerHTML = `<span class="bp-hub-left"><span>Brainprint</span></span>`
-                    + `<span class="bp-hub-cta">${d.totalAnswered}/${BP_MIN_ANSWERED} answers</span>`;
+                    + `<span class="bp-hub-cta">${brainprintLockCopy(d)}</span>`;
     } else {
       btn.className = 'bp-trigger-locked';
-      btn.textContent = `Brainprint · ${d.totalAnswered} of ${BP_MIN_ANSWERED} answers`;
+      btn.textContent = 'Brainprint · ' + brainprintLockCopy(d);
     }
     btn.addEventListener('click', open);
     host.appendChild(btn);
@@ -4503,7 +4506,7 @@ function renderHub() {
   } else {
     // Same progress copy the locked trigger uses elsewhere
     bLabel.textContent = 'Brainprint';
-    bCta.textContent = `${bp.totalAnswered}/${BP_MIN_ANSWERED} answers`;
+    bCta.textContent = brainprintLockCopy(bp);
   }
 
   // Zone 4 — Endless stage: redeem a losing day, otherwise the usual invitation
@@ -5756,7 +5759,7 @@ function renderEndlessSummary(o) {
     }
     host.appendChild(tile);
   });
-  $('er-meta').textContent = `${fmtTimeSec(o.totalTimeSec)} · Tap a heart to review`;
+  $('er-meta').textContent = fmtTimeSec(o.totalTimeSec);   // the hero already states the score
 
   // Bridge: best subject of this run
   const cats = {};
@@ -5766,11 +5769,15 @@ function renderEndlessSummary(o) {
     cats[u].total++;
     if (a.correct) cats[u].correct++;
   });
-  const best = Object.entries(cats).sort((a, b) =>
-    (b[1].correct / b[1].total) - (a[1].correct / a[1].total) || b[1].total - a[1].total)[0];
-  $('er-bridge-label').textContent = best
-    ? `Top: ${best[0]} (${Math.round(100 * best[1].correct / best[1].total)}%)`
-    : 'Top: —';
+  const career = brainprintData();
+  const erLabel = $('er-bridge-label');
+  if (career.unlocked && career.strongest) {
+    erLabel.innerHTML = `Best subject: <span class="bp-subject">${escapeHtml(career.strongest.category)} ${career.strongest.accuracy}%</span>`;
+  } else {
+    erLabel.textContent = 'Brainprint';
+    const cta = document.querySelector('#er-bridge .bp-bridge-cta');
+    if (cta) cta.textContent = brainprintLockCopy(career);
+  }
 }
 
 function finishGame(opts = {}) {
@@ -6789,7 +6796,7 @@ $('btn-endless-result').innerHTML = `${ICONS.heart}<span class="btn-label">Play 
 $('er-again').onclick = () => { audio.click(); startEndless(); };
 $('er-home').onclick = () => { audio.click(); showScreen('landing'); renderLanding(); };
 $('er-review').onclick = () => { audio.click(); openReviewCarousel(0); };
-$('er-share').onclick = () => { audio.click(); track('share_tap', { type: 'endless' }); copyText(state.shareFull || state.shareClean, $('er-share'), 'Share'); };
+$('er-share').onclick = () => { audio.click(); track('share_tap', { type: 'endless' }); copyText(state.shareFull || state.shareClean, $('er-share'), 'Share result'); };
 $('er-bridge').onclick = () => { audio.click(); openBrainprint(); };
 $('er-tiles').addEventListener('click', (e) => {
   const t = e.target.closest('.er-tile.bad[data-idx]');
