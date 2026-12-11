@@ -663,7 +663,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .options-grid {
   display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
   background: var(--bg); padding: 12px 0 max(20px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--border);
   margin: 0 -16px; padding-left: 16px; padding-right: 16px;
 }
 .option-btn {
@@ -693,10 +692,14 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .opt-badge.pos { color: var(--accent-correct); }
 .opt-badge.neg { color: var(--accent-incorrect); }
 .opt-badge.is-check svg { width: 16px; height: 16px; }
+/* Option letter: a 28px circular badge, outlined rather than filled, so the card reads as one
+   surface and the letter behaves like an index instead of a button. */
 .option-btn .key-hint {
-  width: 28px; height: 28px; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--border-subtle);
-  display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: var(--fw-bold); letter-spacing: 0; color: var(--ink-faint); flex-shrink: 0;
-  font-family: var(--font-mono);
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle);
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold);
+  line-height: var(--lh-icon); letter-spacing: 0; color: var(--text-secondary);
 }
 .option-btn .bet-reveal {
   position: absolute; left: 0; top: 0; bottom: 0; width: 160px; z-index: 1;
@@ -743,7 +746,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 #screen-playing.is-answered .bet-toggle { display: none !important; }
 /* The answer dock's full-bleed hairline would run on under the explanation card; in the
    answered state the card's own border is the only line. */
-#screen-playing.is-answered .options-grid { border-top-color: transparent; }
 .q-timer-bar { flex: 1; height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
 .q-timer-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width .1s linear; }
 .q-timer-fill.urgent { background: var(--warning); }
