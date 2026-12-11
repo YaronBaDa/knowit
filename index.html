@@ -137,16 +137,23 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .game-header h1 { margin: 0; }
 .game-header .meta { color: var(--ink-faint); }
 .daily-rating {
-  display: inline-flex; align-items: center; gap: 6px;
-  margin-left: auto; margin-right: 8px; flex-shrink: 0;
+  display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px;
+  margin-left: auto; margin-right: 12px; flex-shrink: 0;
 }
+.dr-value { display: inline-flex; align-items: baseline; gap: 4px; }
+/* The number the whole run feeds: big enough to read at a glance, fixed width so a ±10 flash
+   never nudges it, and stacked over a quiet label so 90 is not just another status string. */
 #daily-live-score {
-  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold);
+  font-family: var(--font-sans); font-size: var(--fs-24); font-weight: var(--fw-bold);
   line-height: var(--lh-icon); font-variant-numeric: tabular-nums;
-  min-width: 3ch; text-align: right; color: #F3F4F6;
+  min-width: 3ch; text-align: right; color: var(--text-primary);
+}
+.dr-label {
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
+  line-height: var(--lh-icon); letter-spacing: 0.04em; color: var(--text-secondary);
 }
 #daily-score-delta {
-  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold);
+  font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold);
   line-height: var(--lh-icon); font-variant-numeric: tabular-nums;
   min-width: 3ch; text-align: left; opacity: 0; transition: opacity .2s ease;
 }
@@ -1666,7 +1673,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
       </div>
       <div class="header-actions">
         <div class="daily-rating" id="daily-rating" style="display:none;">
-          <span id="daily-live-score">100</span><span id="daily-score-delta" aria-hidden="true"></span>
+          <span class="dr-value"><span id="daily-live-score">100</span><span id="daily-score-delta" aria-hidden="true"></span></span>
+          <span class="dr-label">RATING</span>
         </div>
         <button class="icon-btn" id="btn-close" aria-label="Quit">✕</button>
       </div>
