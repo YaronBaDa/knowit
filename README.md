@@ -36,6 +36,20 @@ puzzles use — and breaks every old challenge link, replay and saved result tha
   stored ids — that is your signal that a bank edit has drifted a published puzzle.
 
 
+## Settings, Untimed mode
+
+The gear at the top-right of the home screen opens a bottom sheet with three rows: **Countdown
+Timer**, **Sound Effects**, **Backup & Restore**.
+
+- Settings live in `stats.settings = { timerEnabled, soundEnabled }` inside `knowit_stats_v3`, so
+  the backup code carries them and a restore applies the sender's choices.
+- **Untimed** hides the clock and its bar for the whole session, never times a question out, and
+  records `untimed: true` on the Daily result. Untimed runs show an `UNTIMED` tag on the receipt,
+  label the CTA **Share Score**, and their share text omits the time and never carries a `?vs=`
+  duel payload - an untimed run cannot enter a timed head-to-head.
+- The Countdown Timer switch is locked while a Daily set is mid-run (`knowit_progress_v1` holds
+  today's puzzle with answers but fewer than ten), so the rules cannot change under a run.
+
 ## Accounts (email sign-in)
 
 Optional. Signed out, none of it runs. Signed in, the same JSON the backup code carries is kept

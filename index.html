@@ -327,7 +327,55 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   font-family: var(--font-sans); font-size: var(--fs-14); color: var(--accent-incorrect-text); text-decoration: underline;
   text-underline-offset: 4px;
 }
+/* Home tools: gear + the Untimed pill, pinned to the top-right of whichever home is showing */
+#screen-landing { position: relative; }
+/* top: 22px centres this 40px control on the 24px brand mark beside it (optical, not a layout dimension) */
+.home-tools { position: absolute; top: 22px; right: 16px; display: flex; align-items: center; gap: 8px; z-index: 6; }
+.untimed-pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
+  border-radius: 999px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
+  color: var(--text-secondary); white-space: nowrap; cursor: pointer;
+}
+.untimed-pill[hidden] { display: none; }
+
+/* Settings sheet: bottom drawer, same card language as Backup */
+/* id + class: the generic .modal-backdrop rule later in the file must not re-centre it */
+#modal-settings.sheet-backdrop { align-items: flex-end; padding: 0; background: rgba(10, 7, 9, 0.72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.sheet {
+  width: 100%; max-width: 480px; margin: 0 auto; background: #1F181C;
+  border-top-left-radius: 20px; border-top-right-radius: 20px; border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px 20px max(24px, env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45);
+  animation: sheetUp .24s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+@keyframes sheetUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+.sheet-handle { width: 36px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.18); margin: 0 auto 12px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.sheet-body { display: flex; flex-direction: column; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.set-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.set-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; text-align: left; }
+.set-title { font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold); line-height: var(--lh-heading); color: var(--text-primary); }
+.set-sub { font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular); line-height: var(--lh-body); color: var(--text-secondary); }
+.set-row-btn { width: 100%; background: transparent; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); cursor: pointer; font: inherit; }
+.set-chevron { color: var(--text-secondary); flex-shrink: 0; }
+.switch {
+  width: 48px; height: 28px; border-radius: 999px; flex-shrink: 0; padding: 0; position: relative;
+  background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.12); cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+}
+.switch .switch-thumb {
+  position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%;
+  background: #F3F4F6; transition: transform .18s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.switch.on { background: #F454B0; border-color: #F454B0; }
+.switch.on .switch-thumb { transform: translateX(20px); }
+.switch.locked, .switch:disabled { opacity: 0.45; pointer-events: none; }
+
 .lf-links { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; }
+.lf-links:empty { display: none; }
 .lf-links .backup-link { margin-top: 0; }
 .lf-dot { font-family: var(--font-sans); font-size: var(--fs-14); color: var(--text-secondary); opacity: .5; }
 [hidden] { display: none !important; }
@@ -717,6 +765,9 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 /* Endless speeds the clock up at Q6 and Q11. That is said by the clock itself - the text
    flashes amber twice - instead of a floating label drawn over the question. */
 .q-timer-text.pace-flash { animation: paceFlash .6s ease 2; }
+/* Untimed: the clock and its bar leave, and the question gets the space */
+#screen-playing.is-untimed .q-timer-wrap { display: none; }
+#screen-playing.is-untimed .question-stage { padding-top: 8px; }
 @keyframes paceFlash {
   0%, 100% { color: var(--text-secondary); }
   50% { color: var(--accent-bet); }
@@ -1533,6 +1584,16 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 
   <!-- LANDING -->
   <div id="screen-landing" class="screen active">
+    <div class="home-tools" id="home-tools">
+      <button class="untimed-pill" id="header-untimed-pill" type="button" hidden>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+        <span>Untimed</span>
+      </button>
+      <button class="icon-btn" id="btn-settings" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.35.42.63.77.77.3.12.62.19.94.19H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+
     <div class="landing-body">
       <!-- completed-day header row: brand only -->
       <div class="hub-head" id="hub-head">
@@ -1635,12 +1696,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
         <div class="lf-sub" id="landing-puzzle"></div>
       </div>
       <button class="btn-primary" id="btn-daily">Play Today's Set</button>
-      <div class="lf-links">
-        <button class="backup-link" id="btn-backup" type="button">Move to a new phone</button>
-        <span class="lf-dot" id="lf-dot" hidden>·</span>
+      <div class="lf-links" id="lf-links">
         <button class="backup-link" id="btn-signin" type="button" hidden>Sign in</button>
-        <span class="lf-dot" id="lf-dot-sound">·</span>
-        <button class="backup-link" id="btn-sound" type="button" aria-pressed="false">Sound on</button>
       </div>
     </div>
   </div>
@@ -1894,6 +1951,41 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
       </div>
     </div>
   </div>
+  <div class="modal-backdrop sheet-backdrop" id="modal-settings" style="display:none;">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div class="backup-title" id="settings-title">Settings</div>
+        <button class="bk-close" id="settings-close" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="set-row">
+          <div class="set-text">
+            <div class="set-title">Countdown Timer</div>
+            <div class="set-sub" id="set-timer-sub">Off gives unlimited reading time · Daily runs show an Untimed badge</div>
+          </div>
+          <button class="switch" id="switch-timer" type="button" role="switch" aria-checked="true" aria-label="Countdown timer"><span class="switch-thumb"></span></button>
+        </div>
+
+        <div class="set-row">
+          <div class="set-text">
+            <div class="set-title">Sound Effects</div>
+            <div class="set-sub">Tactile taps, bet chimes, and feedback audio</div>
+          </div>
+          <button class="switch" id="switch-sound" type="button" role="switch" aria-checked="true" aria-label="Sound effects"><span class="switch-thumb"></span></button>
+        </div>
+
+        <button class="set-row set-row-btn" id="set-backup" type="button">
+          <div class="set-text">
+            <div class="set-title">Backup &amp; Restore</div>
+            <div class="set-sub">Export or import your streak and Brainprint stats</div>
+          </div>
+          <svg class="set-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
   <div class="modal-backdrop" id="auth-modal" style="display:none;">
     <div class="modal-card bk-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
       <div class="bk-head">
@@ -2088,6 +2180,51 @@ function loadMuted() {
 }
 function saveMuted(muted) {
   try { localStorage.setItem('knowit_muted', muted ? '1' : '0'); } catch (e) {}
+}
+
+// ---- Settings (persisted inside knowit_stats_v3, so Backup & Restore carries them) ----
+function settings() {
+  if (!stats.settings || typeof stats.settings !== 'object') stats.settings = {};
+  const st = stats.settings;
+  if (typeof st.timerEnabled !== 'boolean') st.timerEnabled = true;
+  // Migration: devices that muted before there was a settings sheet keep their preference
+  if (typeof st.soundEnabled !== 'boolean') st.soundEnabled = !loadMuted();
+  return st;
+}
+function timerEnabled() { return settings().timerEnabled !== false; }
+function soundEnabled() { return settings().soundEnabled !== false; }
+function setSetting(key, value) {
+  settings()[key] = !!value;
+  if (key === 'soundEnabled') { state.muted = !value; audio.setMuted(!value); saveMuted(!value); }
+  saveStats();
+  applySettings();
+}
+// A Daily set that has started but not finished cannot change its rules mid-run.
+function dailyRunInProgress() {
+  const p = loadProgress();
+  return !!(p && p.date === getToday() && p.puzzle === getDailyNum()
+    && Array.isArray(p.answers) && p.answers.length > 0 && p.answers.length < 10);
+}
+function applySettings() {
+  const tOn = timerEnabled(), sOn = soundEnabled();
+  if (audio.enabled !== sOn) { state.muted = !sOn; audio.setMuted(!sOn); }
+  const pill = $('header-untimed-pill');
+  if (pill) pill.hidden = tOn;
+  const swT = $('switch-timer'), swS = $('switch-sound');
+  if (swT) {
+    const locked = dailyRunInProgress();
+    swT.classList.toggle('on', tOn);
+    swT.setAttribute('aria-checked', String(tOn));
+    swT.classList.toggle('locked', locked);
+    swT.disabled = locked;
+  }
+  if (swS) { swS.classList.toggle('on', sOn); swS.setAttribute('aria-checked', String(sOn)); }
+  const sub = $('set-timer-sub');
+  if (sub) sub.textContent = dailyRunInProgress()
+    ? "Locked while today's Daily set is in progress"
+    : "Off gives unlimited reading time · Daily runs show an Untimed badge";
+  const playing = $('screen-playing');
+  if (playing) playing.classList.toggle('is-untimed', !tOn);
 }
 
 // ---- Deterministic PRNG ----
@@ -4145,6 +4282,7 @@ function saveResult() {
       duel: state.duel || null,
       // Elapsed run time, persisted so the receipt reads correctly after a reload
       durationSec: Math.round(cappedSeconds(state.answers, state.mode)),
+      untimed: state.mode === 'daily' ? !timerEnabled() : undefined,
       completedAt: Date.now(),
     }));
   } catch(e){}
@@ -4438,7 +4576,13 @@ function renderHub() {
   $('hub-next').textContent = nextSetIn();
 
   // TODAY'S SET receipt
-  $('trophy-eyebrow').textContent = `TODAY'S SET · #${getDailyNum()}`;
+  const savedRes0 = loadResult();
+  const untimedReceipt = !!(savedRes0 && savedRes0.date === getToday() && savedRes0.untimed === true);
+  const hubCta = $('btn-hub-challenge');
+  if (hubCta) hubCta.innerHTML = `${ICONS.swords}<span class="btn-label">${shareCtaLabel()}</span>`;
+  $('trophy-eyebrow').textContent = untimedReceipt
+    ? `TODAY'S SET · #${getDailyNum()} · UNTIMED`
+    : `TODAY'S SET · #${getDailyNum()}`;
   const savedRes = loadResult();
   const hasRes = !!(savedRes && savedRes.date === getToday() && Array.isArray(savedRes.answers));
   const scoreEl = $('hub-points'), subEl = $('hub-subline');
@@ -5242,19 +5386,31 @@ function questionTimeLimit() {
   return answerLimitMs(state.currentQ, state.mode);
 }
 function capQuestionTime(ms) {
-  const cap = questionTimeLimit();
   const v = Number(ms);
-  return Math.min(Number.isFinite(v) && v > 0 ? v : 0, cap);
+  const safe = Number.isFinite(v) && v > 0 ? v : 0;
+  if (!timerEnabled()) return safe;          // untimed: the real elapsed time, uncapped
+  return Math.min(safe, questionTimeLimit());
 }
 // Display-only clamp: stored results are never rewritten, they are just read through this.
-function cappedTotalMs(answers, mode) {
+function cappedTotalMs(answers, mode, untimed) {
   const list = Array.isArray(answers) ? answers : [];
-  return list.reduce((sum, a, i) => sum + Math.min(Math.max(0, Number(a.time) || 0), answerLimitMs(i, mode)), 0);
+  const noCap = untimed === undefined ? !timerEnabled() : !!untimed;
+  return list.reduce((sum, a, i) =>
+    sum + (noCap ? Math.max(0, Number(a.time) || 0) : Math.min(Math.max(0, Number(a.time) || 0), answerLimitMs(i, mode))), 0);
 }
-function cappedSeconds(answers, mode) {
-  return cappedTotalMs(answers, mode) / 1000;
+function cappedSeconds(answers, mode, untimed) {
+  return cappedTotalMs(answers, mode, untimed) / 1000;
 }
 function startQTimer(offsetMs = 0) {
+  // Untimed: no countdown is started, so nothing can ever time out
+  if (!timerEnabled()) {
+    if (state.timerId) { cancelAnimationFrame(state.timerId); state.timerId = null; }
+    const t = $('q-timer-text');
+    if (t) t.textContent = '00:00.0';
+    const f = $('q-timer-fill');
+    if (f) f.style.width = '100%';
+    return;
+  }
   const bar = $('q-timer-fill');
   const txt = $('q-timer-text');
   const start = performance.now() - offsetMs;
@@ -5326,7 +5482,7 @@ function startDaily() {
       const away = (saved.qShownIndex === state.answers.length && typeof saved.qShownAt === 'number')
         ? Math.max(0, Date.now() - saved.qShownAt)
         : 0;
-      state.resumeOffsetMs = Math.min(away, questionTimeLimit());
+      state.resumeOffsetMs = timerEnabled() ? Math.min(away, questionTimeLimit()) : away;
     } else {
       clearProgress();
     }
@@ -5672,7 +5828,7 @@ function renderAggregates(d, puzzleNum, lineEl) {
     line.style.display = 'block';
     // The percentile only exists now, so refresh the share head (visual grid is unchanged)
     if (!lineEl && copy.top && state.mode === 'daily' && !state.replayDay) {
-      const payload = buildDailySharePayload(state.answers, puzzleNum, stats.streak, undefined, copy.top);
+      const payload = buildDailySharePayload(state.answers, puzzleNum, stats.streak, undefined, copy.top, !timerEnabled());
       state.shareClean = payload.shareClean;
       state.shareFull = payload.shareFull;
       $('share-text').textContent = state.shareFull;
@@ -5706,7 +5862,7 @@ function shareBlindspot(answers) {
   missed.sort((a, b) => (a[1].correct / a[1].total) - (b[1].correct / b[1].total));
   return missed.length ? missed[0][0] : null;
 }
-function buildDailySharePayload(answers, puzzleNum, streak, channel, topPct) {
+function buildDailySharePayload(answers, puzzleNum, streak, channel, topPct, untimed) {
   const src = channel || 'g';
   const { row1, row2 } = shareRows(answers);
   const totalPoints = sumPoints(answers);
@@ -5719,13 +5875,21 @@ function buildDailySharePayload(answers, puzzleNum, streak, channel, topPct) {
   const arch = getArchetype(correct, total, totalTimeSec, betUsed, betHit, rating);
   const blindspot = shareBlindspot(answers);
   const topTag = (typeof topPct === 'number' && isFinite(topPct) && topPct > 0) ? ` · Top ${Math.round(topPct)}%` : '';
-  const head = `KNOWIT #${puzzleNum} · ${rating} (Avg: 100)`;
+  const head = untimed
+    ? `KNOWIT #${puzzleNum} · ${rating} (Avg: 100 · Untimed)`
+    : `KNOWIT #${puzzleNum} · ${rating} (Avg: 100)`;
   const grid = `${row1}${row2 ? '\n' + row2 : ''}`;
-  const tail = `${arch.name} (${correct}/${total}) · ${fmtTimeSec(totalTimeSec)}`;
+  // An untimed run carries no clock, so it quotes no time - and it never becomes a timed duel.
+  const tail = untimed
+    ? `${arch.name} (${correct}/${total})`
+    : `${arch.name} (${correct}/${total}) · ${fmtTimeSec(totalTimeSec)}`;
+  const clean = `${head}\n${grid}\n${tail}\n${SITE_URL}?s=c`;
   return {
-    head, row1, row2, totalPoints: rating, correct, total, totalTimeSec, arch, blindspot,
-    shareClean: `${head}\n${grid}\n${tail}\n${SITE_URL}?s=c`,
-    shareFull: `${head}\n${grid}\n${tail}${blindspot ? ` · Blindspot: ${blindspot}` : ''}\n${getDuelUrl(rating, totalTimeSec)}&s=${src}`,
+    head, row1, row2, totalPoints: rating, correct, total, totalTimeSec, arch, blindspot, untimed: !!untimed,
+    shareClean: clean,
+    shareFull: untimed
+      ? clean
+      : `${head}\n${grid}\n${tail}${blindspot ? ` · Blindspot: ${blindspot}` : ''}\n${getDuelUrl(rating, totalTimeSec)}&s=${src}`,
   };
 }
 function renderEndlessSummary(o) {
@@ -5987,7 +6151,7 @@ function finishGame(opts = {}) {
   const dailyNum = getDailyNum();
   const challengeUrl = getDuelUrl(totalPoints, totalTimeSec) + '&s=g';
   if (state.mode === 'daily') {
-    const payload = buildDailySharePayload(state.answers, dailyNum, stats.streak);
+    const payload = buildDailySharePayload(state.answers, dailyNum, stats.streak, undefined, undefined, !timerEnabled());
     state.shareClean = payload.shareClean;
     state.shareFull = payload.shareFull;
   } else {
@@ -6129,6 +6293,7 @@ function backupPayload() {
       betsUsed: stats.betsUsed, betsHit: stats.betsHit,
       freezes: stats.freezes, freezeUsedOn: stats.freezeUsedOn,
       categories: stats.categories,
+      settings: { timerEnabled: timerEnabled(), soundEnabled: soundEnabled() },
     },
     result: (r && r.date === getToday()) ? r : null,   // today only, never history
   };
@@ -6149,6 +6314,7 @@ function parseBackupCode(code) {
     if (typeof st[k] !== 'number' || !isFinite(st[k])) throw new Error('Backup stats are malformed (' + k + ').');
   }
   if (!st.categories || typeof st.categories !== 'object' || Array.isArray(st.categories)) throw new Error('Backup categories are malformed.');
+  if (st.settings !== undefined && (typeof st.settings !== 'object' || Array.isArray(st.settings))) throw new Error('Backup settings are malformed.');
   if (obj.result !== null && obj.result !== undefined) {
     if (typeof obj.result !== 'object' || !Array.isArray(obj.result.answers)) throw new Error('Backup result is malformed.');
   }
@@ -6175,11 +6341,21 @@ function mergeBackup(obj) {
     const a = stats.categories[key];
     if (!a || (Number(b.answered) || 0) > (Number(a.answered) || 0)) stats.categories[key] = { ...b };
   });
+  // Settings: the incoming device is the one you are moving to, so its choices win
+  if (inc.settings && typeof inc.settings === 'object') {
+    const cur = settings();
+    if (typeof inc.settings.timerEnabled === 'boolean') cur.timerEnabled = inc.settings.timerEnabled;
+    if (typeof inc.settings.soundEnabled === 'boolean') {
+      cur.soundEnabled = inc.settings.soundEnabled;
+      audio.setMuted(!cur.soundEnabled); saveMuted(!cur.soundEnabled);
+    }
+  }
   // Freezes: best of each, skipped dates unioned
   stats.freezes = Math.min(FREEZE_MAX, Math.max(Number(stats.freezes) || 0, Number(inc.freezes) || 0));
   const used = new Set([].concat(Array.isArray(stats.freezeUsedOn) ? stats.freezeUsedOn : [], Array.isArray(inc.freezeUsedOn) ? inc.freezeUsedOn : []));
   stats.freezeUsedOn = [...used].slice(-20);
   saveStats();
+  applySettings();
   // Today's result only, and only if this device has none yet
   const local = loadResult();
   if (obj.result && obj.result.date === getToday() && !(local && local.date === getToday())) {
@@ -6299,12 +6475,10 @@ async function authPush() {
 // The footer link only appears when the worker actually has the accounts database.
 function renderAuthLink(ok) {
   const btn = $('btn-signin');
-  const dot = $('lf-dot');
   if (!btn) return;
   const signedIn = !!authToken();
   const show = ok || signedIn;
   btn.hidden = !show;
-  if (dot) dot.hidden = !show;
   btn.textContent = signedIn ? 'Account' : 'Sign in';
 }
 async function authHealthCheck() {
@@ -6744,10 +6918,18 @@ function currentSharePayload() {
   if (state.shareFull && state.shareClean) return { shareClean: state.shareClean, shareFull: state.shareFull };
   const r = loadResult();
   if (r && r.date === getToday() && Array.isArray(r.answers)) {
-    return buildDailySharePayload(r.answers, r.puzzle || getDailyNum(), stats.streak);
+    return buildDailySharePayload(r.answers, r.puzzle || getDailyNum(), stats.streak, undefined, undefined, r.untimed === true);
   }
   return { shareClean: '', shareFull: '' };
 }
+// Untimed runs never become timed duels: no ?vs= link and the CTA stops promising one.
+function isUntimedResult() {
+  if (state.mode === 'daily' && !timerEnabled()) return true;
+  const r = loadResult();
+  return !!(r && r.date === getToday() && r.untimed === true);
+}
+function shareCtaLabel() { return isUntimedResult() ? 'Share Score' : 'Challenge a Friend'; }
+
 // Challenge a Friend — duel payload (native share sheet when available). Shared button logic.
 function shareChallenge(btn) {
   audio.click();
@@ -6757,10 +6939,10 @@ function shareChallenge(btn) {
   if (!text) return;
   if (navigator.share) {
     navigator.share({ title: 'KNOWIT', text }).then(()=>{
-      setBtnLabel(btn, 'Shared! ✓'); setTimeout(()=>setBtnLabel(btn, 'Challenge a Friend'), 1500);
+      setBtnLabel(btn, 'Shared! ✓'); setTimeout(()=>setBtnLabel(btn, shareCtaLabel()), 1500);
     }).catch(()=>{});
   } else {
-    copyText(text, btn, 'Challenge a Friend');
+    copyText(text, btn, shareCtaLabel());
   }
 }
 $('btn-challenge').onclick = ()=> shareChallenge($('btn-challenge'));
@@ -6792,9 +6974,9 @@ function copyResult(btn) {
 }
 $('btn-copy').onclick = ()=> copyResult($('btn-copy'));
 // Inject inline SVG icons into action buttons (monochrome, matches core UI)
-$('btn-challenge').innerHTML = `${ICONS.swords}<span class="btn-label">Challenge a Friend</span>`;
+$('btn-challenge').innerHTML = `${ICONS.swords}<span class="btn-label">${shareCtaLabel()}</span>`;
 $('btn-copy').innerHTML = ICONS.copy;
-$('btn-hub-challenge').innerHTML = `${ICONS.swords}<span class="btn-label">Challenge a Friend</span>`;
+$('btn-hub-challenge').innerHTML = `${ICONS.swords}<span class="btn-label">${shareCtaLabel()}</span>`;
 $('btn-endless-result').innerHTML = `${ICONS.heart}<span class="btn-label">Play Endless</span>`;
 // ---- Endless summary panel actions ----
 $('er-again').onclick = () => { audio.click(); startEndless(); };
@@ -6825,7 +7007,6 @@ $('rm-close').onclick = closeReview;
 $('review-modal').addEventListener('click', e => { if (e.target === $('review-modal')) closeReview(); });
 
 // Brainprint modal wiring
-$('btn-backup').onclick = () => { audio.click(); openBackup(); };
 $('btn-signin').onclick = () => { audio.click(); openAuth(); };
 $('auth-close').onclick = () => { audio.click(); closeAuth(); };
 $('auth-modal').addEventListener('click', e => { if (e.target === $('auth-modal')) closeAuth(); });
@@ -6883,6 +7064,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('brainprint-modal').style.display === 'flex') closeBrainprint();
   if (e.key === 'Escape' && $('backup-modal').style.display === 'flex') closeBackup();
   if (e.key === 'Escape' && $('auth-modal').style.display === 'flex') closeAuth();
+  if (e.key === 'Escape' && $('modal-settings').style.display === 'flex') closeSettings();
 });
 $('btn-home').onclick = ()=>{ audio.click(); state.replayDay = null; showScreen('landing'); renderLanding(); };
 
@@ -6939,25 +7121,31 @@ $('duel-justplay').onclick = () => { audio.click(); startDuelFromModal(true); };
 // Lazy audio init + unlock on the first gesture (Web Audio needs one)
 document.addEventListener('pointerdown', () => audio.unlock(), { once: true });
 
-// ---- Sound toggle (persisted) ----
-// The header volume button is gone, but the preference still exists and players need a way back
-// from it - a muted device with no control is a dead end. It lives in the landing footer now.
+// ---- Settings sheet ----
+state.muted = !soundEnabled();     // stats.settings is the source of truth; knowit_muted is kept in step
 audio.enabled = !state.muted;
-function renderSoundLink() {
-  const btn = $('btn-sound');
-  if (!btn) return;
-  btn.textContent = state.muted ? 'Sound off' : 'Sound on';
-  btn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+saveMuted(state.muted);
+function openSettings() {
+  applySettings();
+  $('modal-settings').style.display = 'flex';
 }
-function toggleSound() {
-  state.muted = !state.muted;
-  audio.setMuted(state.muted);
-  saveMuted(state.muted);
-  if (!state.muted) { try { audio.click(); } catch (e) {} }
-  renderSoundLink();   // the label is the feedback; a toast here would cover the link itself
-}
-$('btn-sound').onclick = () => toggleSound();
-renderSoundLink();
+function closeSettings() { $('modal-settings').style.display = 'none'; }
+$('btn-settings').onclick = () => { audio.click(); openSettings(); };
+$('header-untimed-pill').onclick = () => { audio.click(); openSettings(); };
+$('settings-close').onclick = () => { audio.click(); closeSettings(); };
+$('modal-settings').addEventListener('click', e => { if (e.target === $('modal-settings')) closeSettings(); });
+$('switch-timer').onclick = () => {
+  if (dailyRunInProgress()) return;
+  audio.click();
+  setSetting('timerEnabled', !timerEnabled());
+};
+$('switch-sound').onclick = () => {
+  const next = !soundEnabled();
+  setSetting('soundEnabled', next);
+  if (next) { try { audio.click(); } catch (e) {} }
+};
+$('set-backup').onclick = () => { audio.click(); closeSettings(); openBackup(); };
+applySettings();
 (function guardLegacyMuteRefs() {
   const legacy = document.getElementById('btn-mute');
   if (legacy) legacy.remove();          // stale markup from a cached build
