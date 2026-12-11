@@ -137,22 +137,22 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .game-header .brand { display: flex; align-items: center; gap: 8px; }
 .game-header h1 { margin: 0; }
 .game-header .meta { color: var(--ink-faint); }
-.daily-rating {
-  display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
-  width: 64px; flex-shrink: 0;   /* fixed column: the caption swap can never resize it */
+/* One score chip for both modes, on one baseline with everything else in the header:
+   caption (14/400, tracked, secondary) + numeral (16/700, tabular). The caption owns a fixed
+   60px slot so the ±10 flash can replace the word without moving the number or the close button. */
+.game-score-chip {
+  display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 8px;
+  margin-left: auto; margin-right: 12px; flex-shrink: 0; white-space: nowrap;
 }
-.dr-value { display: inline-flex; align-items: baseline; gap: 4px; justify-content: flex-end; }
-/* The number the whole run feeds: big enough to read at a glance, fixed width so a ±10 flash
-   never nudges it, and stacked over a quiet label so 90 is not just another status string. */
-#daily-live-score {
-  font-family: var(--font-sans); font-size: var(--fs-20); font-weight: var(--fw-bold);
-  line-height: var(--lh-icon); font-variant-numeric: tabular-nums;
-  min-width: 3ch; text-align: center; color: var(--text-primary);
-}
-.dr-label {
+.game-score-label {
   font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
   line-height: var(--lh-icon); letter-spacing: 0.04em; color: var(--text-secondary);
-  max-width: 100%; white-space: nowrap; overflow: hidden;
+  min-width: 60px; text-align: right; white-space: nowrap;
+}
+.game-score-value {
+  font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold);
+  line-height: var(--lh-icon); font-variant-numeric: tabular-nums;
+  min-width: 3ch; text-align: right; color: var(--text-primary);
 }
 /* Bets and hearts are the same kind of thing - a small stock of consumables - so they share one
    slot, one 16px glyph and one 4px gap. The chip to their right is identical in both modes:
@@ -163,20 +163,14 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
    was folded into the header, which is why a lost heart came back to life on the next question. */
 .header-lives .life.lost { opacity: .25; filter: grayscale(1); transform: scale(0.85); }
 .header-lives .life svg { width: 16px; height: 16px; display: block; }
-.run-block { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; width: 64px; flex-shrink: 0; }
-#endless-streak {
-  font-family: var(--font-sans); font-size: var(--fs-20); font-weight: var(--fw-bold);
-  line-height: var(--lh-icon); font-variant-numeric: tabular-nums;
-  min-width: 3ch; text-align: center; color: var(--text-primary);
-}
 #endless-streak.tier-2 { color: var(--accent-bet); }
 #endless-streak.tier-3 { color: var(--accent-brand); }
 /* The caption line shows RATING at rest and the delta for 1.2s after an answer, so the chip
    never changes width and the number never shifts. */
-#daily-score-delta { font-variant-numeric: tabular-nums; transition: color .2s ease; }
+#daily-score-delta { transition: color .2s ease; }
 #daily-score-delta.pos { color: var(--accent-correct); }
 #daily-score-delta.neg { color: var(--accent-incorrect-text); }
-.header-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.header-actions { display: flex; align-items: center; gap: 0; margin-left: auto; }   /* spacing owned by the chip's margin-right */
 .icon-btn {
   width: var(--btn-h-sm); height: var(--btn-h-sm); border-radius: var(--btn-r); border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.04); color: var(--ink); font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold); cursor: pointer;
@@ -1714,13 +1708,13 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
         <div class="header-lives" id="endless-lives" role="img" aria-label="3 lives" style="display:none;"></div>
       </div>
       <div class="header-actions">
-        <div class="daily-rating" id="daily-rating" style="display:none;">
-          <span class="dr-value"><span id="daily-live-score">100</span></span>
-          <span class="dr-label" id="daily-score-delta" aria-hidden="true">RATING</span>
+        <div class="game-score-chip" id="daily-rating" style="display:none;">
+          <span class="game-score-label" id="daily-score-delta" aria-hidden="true">RATING</span>
+          <span class="game-score-value" id="daily-live-score">100</span>
         </div>
-        <div class="run-block" id="endless-score" style="display:none;">
-          <span class="dr-value"><span id="endless-streak">00</span></span>
-          <span class="dr-label">RUN</span>
+        <div class="game-score-chip" id="endless-score" style="display:none;">
+          <span class="game-score-label">RUN</span>
+          <span class="game-score-value" id="endless-streak">00</span>
         </div>
         <button class="icon-btn" id="btn-close" aria-label="Quit">✕</button>
       </div>

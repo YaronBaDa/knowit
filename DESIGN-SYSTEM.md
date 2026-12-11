@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v69 (`knowit-v69`, commit `76755fd`).
+Last updated: v71 (`knowit-v71`) — score chip flattened to one baseline.
 
 ---
 
@@ -111,7 +111,7 @@ the wordmark is correct on first paint and offline.
 |---|---|---|
 | `--fs-14` | 14px | **Floor.** Labels, metadata, captions, chips, buttons in dense rows |
 | `--fs-16` | 16px | Body copy, button labels, settings rows |
-| `--fs-20` | 20px | Section titles, question stems, score chips (in-game) |
+| `--fs-20` | 20px | Section titles, question stems, category rows |
 | `--fs-24` | 24px | Sub-display (rare) |
 | `--fs-28` | 28px | Results hero title |
 | `--fs-32` | 32px | Largest token — hero numerals on results |
@@ -236,9 +236,13 @@ Single 60px row, two clusters:
 ```
 
 - Left cluster: 8px gaps. Inventory = bet bolts (daily) or hearts (endless), **16px glyphs**, 4px gap.
-- Right cluster: 12px gaps. Score chip = 20/700 figure centred over a 14/400 caption in a **fixed
-  64px column**, so the value and its `±10` flash never resize it.
-- `RATING` / `RUN` are the same component with a different caption.
+- Right cluster: **one inline score chip**, then 12px, then the 40px close button.
+- The chip is a single row on one baseline: **14/400 caption** (`RATING` / `RUN`, `0.04em`
+  tracking, `--text-secondary`) + **8px gap** + **16/700 numeral** (`tabular-nums`,
+  `min-width: 3ch`, right-aligned, `--text-primary`). No stacking, no fixed column.
+- The caption owns a fixed **60px slot** (the width of `RATING` at 14px). The `±10` delta flash
+  swaps the caption's text - mint for positive, `--accent-incorrect-text` for negative - so the
+  numeral, the close button and the left cluster never move when it appears.
 
 ### 7.8 Rubric tiles
 
@@ -299,7 +303,6 @@ here with a reason.
 |---|---|---|
 | Receipt hero numeral `.tc-score` | 48px / 1.1 / −0.01em | The one number the whole run feeds; anchors the completed card |
 | Endless result numeral `.er-score` | 40px | One step below the receipt hero, same role |
-| Rating chip figure `#daily-live-score` | 20px over a 14px caption | Reads at a glance without competing with the question |
 | Untimed pill / gear offset | `top: 22px` | Optical centring of a 40px control on the 24px brand mark |
 | Question stems | 1.5 line-height | Reading text; everything else caps at 1.4 |
 | `.bk-close` / `.icon-btn` | 40px | Utility target, not a "button" in the CTA scale |
