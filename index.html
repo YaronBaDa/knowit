@@ -498,8 +498,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   flex: 1 1 auto; width: auto; max-width: none; height:var(--btn-h-lg); padding:var(--btn-pad-lg); border-radius: 12px;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap;
 }
-.tc-cta-row .copy-btn { flex: 0 0 48px; width: 48px; height: 48px; padding: 0; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
-.tc-cta-row .copy-btn svg { width: 16px; height: 16px; display: block; }
 
 /* Zone 3 — career Brainprint bridge bar */
 .bp-bridge {
@@ -1591,7 +1589,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
           </div>
           <div class="tc-cta-row">
             <button class="btn-primary" id="btn-hub-challenge">Challenge a Friend</button>
-            <button class="btn-secondary copy-btn" id="btn-hub-copy" aria-label="Copy result"></button>
           </div>
         </div>
 
@@ -6780,12 +6777,10 @@ function copyResult(btn) {
   copyGridOnly(btn);
 }
 $('btn-copy').onclick = ()=> copyResult($('btn-copy'));
-$('btn-hub-copy').onclick = ()=> copyResult($('btn-hub-copy'));
 // Inject inline SVG icons into action buttons (monochrome, matches core UI)
 $('btn-challenge').innerHTML = `${ICONS.swords}<span class="btn-label">Challenge a Friend</span>`;
 $('btn-copy').innerHTML = ICONS.copy;
 $('btn-hub-challenge').innerHTML = `${ICONS.swords}<span class="btn-label">Challenge a Friend</span>`;
-$('btn-hub-copy').innerHTML = ICONS.copy;
 $('btn-endless-result').innerHTML = `${ICONS.heart}<span class="btn-label">Play Endless</span>`;
 // ---- Endless summary panel actions ----
 $('er-again').onclick = () => { audio.click(); startEndless(); };
