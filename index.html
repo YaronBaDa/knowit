@@ -354,6 +354,11 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .set-title { font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold); line-height: var(--lh-heading); color: var(--text-primary); }
 .set-sub { font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular); line-height: var(--lh-body); color: var(--text-secondary); }
 .set-row-btn { width: 100%; background: transparent; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); cursor: pointer; font: inherit; }
+/* A toggle row is the tap target, not just the 48x28 pill: the title, the sub-line and the empty
+   space between them all flip the switch. No text selection on a double tap. */
+.set-row-toggle { cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.set-row-toggle.is-locked { cursor: default; opacity: 0.45; pointer-events: none; }
+.set-row-toggle.is-locked .switch { opacity: 1; }   /* opacity is the row's, don't multiply it */
 .set-chevron { color: var(--text-secondary); flex-shrink: 0; }
 .switch {
   width: 48px; height: 28px; border-radius: 999px; flex-shrink: 0; padding: 0; position: relative;
@@ -1958,7 +1963,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
       </div>
 
       <div class="sheet-body">
-        <div class="set-row">
+        <div class="set-row set-row-toggle" id="row-timer">
           <div class="set-text">
             <div class="set-title">Countdown Timer</div>
             <div class="set-sub" id="set-timer-sub">Off gives unlimited reading time · Daily runs show an Untimed badge</div>
@@ -1966,7 +1971,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
           <button class="switch" id="switch-timer" type="button" role="switch" aria-checked="true" aria-label="Countdown timer"><span class="switch-thumb"></span></button>
         </div>
 
-        <div class="set-row">
+        <div class="set-row set-row-toggle" id="row-sound">
           <div class="set-text">
             <div class="set-title">Sound Effects</div>
             <div class="set-sub">Tactile taps, bet chimes, and feedback audio</div>
@@ -1974,7 +1979,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
           <button class="switch" id="switch-sound" type="button" role="switch" aria-checked="true" aria-label="Sound effects"><span class="switch-thumb"></span></button>
         </div>
 
-        <div class="set-row" id="row-reminders" style="display:none;">
+        <div class="set-row set-row-toggle" id="row-reminders" style="display:none;">
           <div class="set-text">
             <div class="set-title">Reminders</div>
             <div class="set-sub" id="set-reminders-sub">One nudge when the new set lands, and one if your streak is about to end</div>
@@ -2223,6 +2228,8 @@ function applySettings() {
     swT.setAttribute('aria-checked', String(tOn));
     swT.classList.toggle('locked', locked);
     swT.disabled = locked;
+    const rowT = $('row-timer');
+    if (rowT) rowT.classList.toggle('is-locked', locked);
   }
   if (swS) { swS.classList.toggle('on', sOn); swS.setAttribute('aria-checked', String(sOn)); }
   const sub = $('set-timer-sub');
@@ -7213,6 +7220,7 @@ function setSwitchVisual(el, on) {
 function lockRemindersRow(text) {
   const row = $('row-reminders'), sw = $('switch-reminders');
   row.style.display = 'flex';
+  row.classList.add('is-locked');
   sw.classList.add('locked');
   sw.setAttribute('aria-disabled', 'true');
   setSwitchVisual(sw, false);
@@ -7232,6 +7240,7 @@ async function refreshRemindersRow() {
   const live = await liveSubscription();
   const sw = $('switch-reminders');
   row.style.display = 'flex';
+  row.classList.remove('is-locked');
   sw.classList.remove('locked');
   sw.removeAttribute('aria-disabled');
   setSwitchVisual(sw, !!live);
@@ -7315,22 +7324,28 @@ document.addEventListener('visibilitychange', () => {
   await refreshRemindersRow();
   if (stats.pendingPushSync) flushPendingPushSync();
 })();
-$('switch-reminders').addEventListener('click', async () => {
+// One handler per row. The pill is inside the row, so its clicks bubble here - there is no
+// separate switch listener to double-fire, and a tap on the label does exactly the same thing.
+async function toggleReminders() {
   const sw = $('switch-reminders');
-  if (sw.classList.contains('locked')) return;
+  if ($('row-reminders').classList.contains('is-locked')) return;
   if (sw.getAttribute('aria-checked') === 'true') { await disableReminders(); }
   else { setSwitchVisual(sw, true); const ok = await enableReminders(); if (!ok) setSwitchVisual(sw, false); }
-});
-$('switch-timer').onclick = () => {
-  if (dailyRunInProgress()) return;
+}
+function toggleTimer() {
+  if ($('row-timer').classList.contains('is-locked') || dailyRunInProgress()) return;
   audio.click();
   setSetting('timerEnabled', !timerEnabled());
-};
-$('switch-sound').onclick = () => {
+}
+function toggleSound() {
+  if ($('row-sound').classList.contains('is-locked')) return;
   const next = !soundEnabled();
   setSetting('soundEnabled', next);
   if (next) { try { audio.click(); } catch (e) {} }
-};
+}
+$('row-timer').addEventListener('click', toggleTimer);
+$('row-sound').addEventListener('click', toggleSound);
+$('row-reminders').addEventListener('click', toggleReminders);
 $('set-backup').onclick = () => { audio.click(); closeSettings(); openBackup(); };
 applySettings();
 (function guardLegacyMuteRefs() {
