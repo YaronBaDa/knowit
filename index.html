@@ -7204,12 +7204,18 @@ async function liveSubscription() {
   if (!reg) return null;
   try { return await reg.pushManager.getSubscription(); } catch (e) { return null; }
 }
+// The .on class is what paints the pink track and slides the thumb (same rule the timer and sound
+// switches use); aria-checked alone is invisible. Always set both together.
+function setSwitchVisual(el, on) {
+  el.classList.toggle('on', !!on);
+  el.setAttribute('aria-checked', on ? 'true' : 'false');
+}
 function lockRemindersRow(text) {
   const row = $('row-reminders'), sw = $('switch-reminders');
   row.style.display = 'flex';
   sw.classList.add('locked');
   sw.setAttribute('aria-disabled', 'true');
-  sw.setAttribute('aria-checked', 'false');
+  setSwitchVisual(sw, false);
   $('set-reminders-sub').textContent = text;
 }
 async function refreshRemindersRow() {
@@ -7228,7 +7234,7 @@ async function refreshRemindersRow() {
   row.style.display = 'flex';
   sw.classList.remove('locked');
   sw.removeAttribute('aria-disabled');
-  sw.setAttribute('aria-checked', live ? 'true' : 'false');
+  setSwitchVisual(sw, !!live);
   $('set-reminders-sub').textContent = live ? REMINDERS_SUB_ON : REMINDERS_SUB_DEFAULT;
   // getSubscription() is the truth; a restored blob can say "on" on a device that never subscribed
   if (!!live !== remindersOn()) { settings().reminders = !!live; saveStats(); }
@@ -7313,7 +7319,7 @@ $('switch-reminders').addEventListener('click', async () => {
   const sw = $('switch-reminders');
   if (sw.classList.contains('locked')) return;
   if (sw.getAttribute('aria-checked') === 'true') { await disableReminders(); }
-  else { sw.setAttribute('aria-checked', 'true'); const ok = await enableReminders(); if (!ok) sw.setAttribute('aria-checked', 'false'); }
+  else { setSwitchVisual(sw, true); const ok = await enableReminders(); if (!ok) setSwitchVisual(sw, false); }
 });
 $('switch-timer').onclick = () => {
   if (dailyRunInProgress()) return;
