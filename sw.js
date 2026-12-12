@@ -3,7 +3,7 @@
 // - Icons / manifest / og-image: cache-first, they never change between releases.
 // - Cross-origin requests (analytics, fonts, API) are left to the browser entirely.
 // BUMP `CACHE` ON EVERY RELEASE: activate deletes every cache that isn't this one.
-const CACHE = 'knowit-v72';
+const CACHE = 'knowit-v73';
 
 const SHELL = [
   './',
@@ -98,4 +98,40 @@ self.addEventListener('fetch', event => {
   })().catch(() => new Response('', { status: 504, statusText: 'Offline' }));
 
   event.respondWith(work);
+});
+
+// ---------------------------------------------------------------- Web Push
+// Two kinds of nudge, both written by the worker: today's set is ready, and your streak ends
+// tonight. The payload is a small JSON object; anything else is treated as an empty nudge.
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = {}; }
+  const title = data.title || 'KNOWIT';
+  const body = data.body || 'Your set is ready.';
+  event.waitUntil((async () => {
+    try {
+      await self.registration.showNotification(title, {
+        body,
+        icon: './icon-192.png',
+        badge: './icon-192.png',
+        tag: data.tag || 'knowit',
+        renotify: false,
+        data: { url: data.url || './' },
+      });
+    } catch (e) { /* notifications blocked: nothing to show */ }
+  })());
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil((async () => {
+    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of list) {
+      if ('focus' in client) {
+        try { await client.focus(); if ('navigate' in client) await client.navigate(target); return; } catch (e) {}
+      }
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(target);
+  })());
 });

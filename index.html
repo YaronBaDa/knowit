@@ -1974,6 +1974,14 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
           <button class="switch" id="switch-sound" type="button" role="switch" aria-checked="true" aria-label="Sound effects"><span class="switch-thumb"></span></button>
         </div>
 
+        <div class="set-row" id="row-reminders" style="display:none;">
+          <div class="set-text">
+            <div class="set-title">Reminders</div>
+            <div class="set-sub" id="set-reminders-sub">One nudge when the new set lands, and one if your streak is about to end</div>
+          </div>
+          <button class="switch" id="switch-reminders" type="button" role="switch" aria-checked="false" aria-label="Reminders"><span class="switch-thumb"></span></button>
+        </div>
+
         <button class="set-row set-row-btn" id="set-backup" type="button">
           <div class="set-text">
             <div class="set-title">Backup &amp; Restore</div>
@@ -5973,6 +5981,8 @@ function finishGame(opts = {}) {
       stats.completedDaily = today;
       // Every 7th consecutive day banks a freeze, up to the cap
       if (stats.streak > 0 && stats.streak % FREEZE_EVERY === 0 && grantFreeze()) _freezeEarned = true;
+      // Keep the push record honest: the server decides tonight whether a streak warning is true
+      setTimeout(() => { syncReminders(); }, 800);
     } else {
       wasBestRun = run > stats.bestEndless && run > 0;
       stats.bestEndless = Math.max(stats.bestEndless, run);
@@ -7132,6 +7142,110 @@ $('btn-settings').onclick = () => { audio.click(); openSettings(); };
 $('header-untimed-pill').onclick = () => { audio.click(); openSettings(); };
 $('settings-close').onclick = () => { audio.click(); closeSettings(); };
 $('modal-settings').addEventListener('click', e => { if (e.target === $('modal-settings')) closeSettings(); });
+
+// ---------------------------------------------------------------- Reminders (Web Push)
+// The switch only appears when the worker reports VAPID keys and a KV binding, so a half-set-up
+// backend can never show a control that fails. Subscriptions are anonymous: the endpoint is the
+// identity, no account needed.
+const VAPID_PUBLIC_KEY = 'BCdPmt-uvyPqajM2PxCqkrRt2K8oYZeoUP3GrrZM8UWmY4OY1bkJ1G0S65tBfQExlzZ95zge7xSGFMpcHzCdKws';
+const PUSH_ENABLED_KEY = 'knowit_push_enabled_v1';
+
+function pushSupported() {
+  return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+}
+function pushUrlB64(s) {
+  const pad = '='.repeat((4 - (s.length % 4)) % 4);
+  const b = (s + pad).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(b);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+function remindersOn() { return settings().reminders === true; }
+function setRemindersRow(on, sub) {
+  const row = $('row-reminders');
+  if (!row) return;
+  row.style.display = 'flex';
+  const sw = $('switch-reminders');
+  sw.setAttribute('aria-checked', on ? 'true' : 'false');
+  if (sub) $('set-reminders-sub').textContent = sub;
+}
+async function pushRegistration() {
+  if (!pushSupported()) return null;
+  try { return await navigator.serviceWorker.ready; } catch (e) { return null; }
+}
+async function pushHealth() {
+  try {
+    const res = await fetch(AUTH_BASE + '/push/health', { cache: 'no-store' });
+    const data = await res.json();
+    return !!(data && data.ok);
+  } catch (e) { return false; }
+}
+async function pushPost(path, body) {
+  const res = await fetch(AUTH_BASE + path, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+  });
+  return res.ok;
+}
+function pushMeta() {
+  return { tz: -new Date().getTimezoneOffset(), streak: stats.streak || 0, lastDate: stats.lastDate || '' };
+}
+async function enableReminders() {
+  if (!pushSupported()) return false;
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') {
+    setRemindersRow(false, 'Notifications are blocked for this site in your browser settings');
+    return false;
+  }
+  const reg = await pushRegistration();
+  if (!reg) return false;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushUrlB64(VAPID_PUBLIC_KEY) });
+  }
+  const ok = await pushPost('/push/subscribe', Object.assign({ subscription: sub.toJSON() }, pushMeta()));
+  if (!ok) return false;
+  settings().reminders = true;
+  try { localStorage.setItem(PUSH_ENABLED_KEY, '1'); } catch (e) {}
+  saveStats();
+  setRemindersRow(true);
+  return true;
+}
+async function disableReminders() {
+  const reg = await pushRegistration();
+  const sub = reg ? await reg.pushManager.getSubscription() : null;
+  if (sub) {
+    pushPost('/push/unsubscribe', { endpoint: sub.endpoint });
+    try { await sub.unsubscribe(); } catch (e) {}
+  }
+  settings().reminders = false;
+  try { localStorage.removeItem(PUSH_ENABLED_KEY); } catch (e) {}
+  saveStats();
+  setRemindersRow(false);
+}
+// Re-send streak/lastDate whenever the day's result lands, so the server can decide whether a
+// streak warning is honest.
+async function syncReminders() {
+  if (!pushSupported() || !remindersOn()) return;
+  const reg = await pushRegistration();
+  if (!reg) return;
+  const sub = await reg.pushManager.getSubscription();
+  if (!sub) return;
+  pushPost('/push/sync', Object.assign({ endpoint: sub.endpoint }, pushMeta()));
+}
+(async function initReminders() {
+  if (!pushSupported()) return;
+  if (!(await pushHealth())) return;
+  const reg = await pushRegistration();
+  const sub = reg ? await reg.pushManager.getSubscription() : null;
+  if (sub) { setRemindersRow(true); if (!remindersOn()) { settings().reminders = true; saveStats(); } }
+  else setRemindersRow(remindersOn());
+})();
+$('switch-reminders').addEventListener('click', async () => {
+  const sw = $('switch-reminders');
+  if (sw.getAttribute('aria-checked') === 'true') { await disableReminders(); }
+  else { sw.setAttribute('aria-checked', 'true'); const ok = await enableReminders(); if (!ok) sw.setAttribute('aria-checked', 'false'); }
+});
 $('switch-timer').onclick = () => {
   if (dailyRunInProgress()) return;
   audio.click();

@@ -29,6 +29,20 @@ binding = "DB"
 database_name = "knowit-users"
 database_id = "PASTE_D1_DATABASE_ID"
 
+# ---------------------------------------------------------------- reminders (Web Push)
+# VAPID is the key pair that signs push messages. The public half is also in index.html
+# (VAPID_PUBLIC_KEY) — it is public by design, never rotate it without shipping a new client,
+# because existing subscriptions are bound to it.
+#
+#   npx wrangler secret put VAPID_PRIVATE    # base64url P-256 scalar (32 bytes)
+#   npx wrangler secret put VAPID_SUBJECT    # mailto:login@fadeagain.com
+#
+# Until VAPID_PUBLIC + VAPID_PRIVATE are set, /push/health reports { ok: false } and the game
+# hides the Reminders row — same pattern as the accounts group.
+[triggers]
+crons = ["*/15 * * * *"]   # each subscriber is only nudged in their own 08:00 / 19:00 hour
+
 [vars]
+VAPID_PUBLIC = "BCdPmt-uvyPqajM2PxCqkrRt2K8oYZeoUP3GrrZM8UWmY4OY1bkJ1G0S65tBfQExlzZ95zge7xSGFMpcHzCdKws"
 SITE_URL = "https://yaronbada.github.io/knowit/"
 MAIL_FROM = "KNOWIT <login@fadeagain.com>"

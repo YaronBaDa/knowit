@@ -221,6 +221,10 @@ the left, `Brainprint ↗` 14/700 primary on the right, 8px gap, label ellipsise
 
 ### 7.6 Sheets & modals
 
+- **Settings rows**: 16px vertical padding, 1px divider between rows (the last row drops it), title
+  16/700 over sub 14/400, switch on the right. The **Reminders** row (a third switch) is only
+  rendered when the worker answers `/push/health` with `ok`; permission is requested on tap, never
+  on load. Reminders are anonymous - the push endpoint is the identity, no account behind it.
 - **Bottom sheet** (Settings): anchored bottom, full width to 480px, top radius 20, 1px top border,
   padding `12px 20px max(24px, env(safe-area-inset-bottom))`, 36×4 drag handle, title row
   (20/700 + 40px ✕), then rows of `16px 0` with `rgba(255,255,255,.08)` dividers.

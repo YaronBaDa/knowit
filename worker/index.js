@@ -300,6 +300,12 @@ export default {
       return handleAuth(request, env, url, origin);
     }
 
+    // Web Push needs the STATS KV only; it must also be reachable before the binding guard so
+    // /push/health can answer "not configured" instead of a 500.
+    if (url.pathname.startsWith('/push/')) {
+      return handlePush(request, env, url, origin, json);
+    }
+
     // Config drift guard: a deploy whose wrangler.toml still carries the placeholder id, or a
     // binding dropped by hand, would throw on the first KV call and answer an opaque CF 500.
     // Fail loudly-but-cleanly instead; the client already ignores any non-ok response.
@@ -374,4 +380,248 @@ export default {
 
     return json({ error: 'not_found' }, 404, origin);
   },
+
+  // Cron: every 15 minutes, see pushScheduled().
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(pushScheduled(env));
+  },
 };
+
+// ---------------------------------------------------------------- Web Push
+//
+// Three requests and one cron:
+//   POST /push/subscribe    { subscription, tz, streak, lastDate }
+//   POST /push/sync         { endpoint, streak, lastDate }
+//   POST /push/unsubscribe  { endpoint }
+//   GET  /push/health       → { ok, configured }
+//   scheduled()             → at 08:00 local: "today's set is ready" (if not played)
+//                             at 19:00 local: "your streak ends tonight" (if streak alive, not played)
+//
+// Encryption is RFC 8291 (aes128gcm) with VAPID, done with WebCrypto so the worker stays a single
+// file with no dependencies. Secrets: VAPID_PUBLIC, VAPID_PRIVATE (base64url, P-256),
+// VAPID_SUBJECT (mailto:).
+
+const PUSH_PREFIX = 'push:sub:';
+const PUSH_SENT_PREFIX = 'push:sent:';
+const PUSH_DAILY_HOUR = 8;
+const PUSH_STREAK_HOUR = 19;
+
+function b64uToBytes(s) {
+  const b = String(s).replace(/-/g, '+').replace(/_/g, '/');
+  const pad = b.length % 4 ? '='.repeat(4 - (b.length % 4)) : '';
+  const bin = atob(b + pad);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function bytesToB64u(bytes) {
+  let bin = '';
+  const arr = new Uint8Array(bytes);
+  for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function concatBytes(...parts) {
+  const total = parts.reduce((n, p) => n + p.length, 0);
+  const out = new Uint8Array(total);
+  let at = 0;
+  parts.forEach(p => { out.set(p, at); at += p.length; });
+  return out;
+}
+async function hkdf(salt, ikm, info, len) {
+  const key = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, key, len * 8);
+  return new Uint8Array(bits);
+}
+async function sha256hexBytes(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function pushConfigured(env) {
+  return !!(env && env.VAPID_PUBLIC && env.VAPID_PRIVATE && env.STATS);
+}
+
+// VAPID JWT: ES256 over {aud, exp, sub}, signed with the private half of the key pair.
+async function vapidToken(env, endpoint) {
+  const pub = b64uToBytes(env.VAPID_PUBLIC);
+  const jwk = {
+    kty: 'EC', crv: 'P-256',
+    x: bytesToB64u(pub.slice(1, 33)),
+    y: bytesToB64u(pub.slice(33, 65)),
+    d: bytesToB64u(b64uToBytes(env.VAPID_PRIVATE)),
+  };
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const header = bytesToB64u(new TextEncoder().encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const claims = bytesToB64u(new TextEncoder().encode(JSON.stringify({
+    aud: new URL(endpoint).origin,
+    exp: Math.floor(Date.now() / 1000) + 12 * 3600,
+    sub: env.VAPID_SUBJECT || 'mailto:login@fadeagain.com',
+  })));
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key,
+    new TextEncoder().encode(header + '.' + claims)));
+  return header + '.' + claims + '.' + bytesToB64u(sig);
+}
+
+// RFC 8291 aes128gcm single record.
+async function encryptPush(subscription, payloadText) {
+  const uaPub = b64uToBytes(subscription.keys.p256dh);      // 65 bytes, uncompressed
+  const authSecret = b64uToBytes(subscription.keys.auth);   // 16 bytes
+  const eph = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const ephPub = new Uint8Array(await crypto.subtle.exportKey('raw', eph.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', uaPub, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, eph.privateKey, 256));
+
+  const authInfo = concatBytes(new TextEncoder().encode('WebPush: info\0'), uaPub, ephPub);
+  const ikm = await hkdf(authSecret, shared, authInfo, 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, new TextEncoder().encode('Content-Encoding: aes128gcm\0'), 16);
+  const nonce = await hkdf(salt, ikm, new TextEncoder().encode('Content-Encoding: nonce\0'), 12);
+
+  const plaintext = concatBytes(new TextEncoder().encode(payloadText), new Uint8Array([2]));
+  const header = concatBytes(
+    salt,
+    new Uint8Array([0, 0, 16, 0]),   // record size 4096
+    new Uint8Array([ephPub.length]),
+    ephPub,
+  );
+  const aes = await crypto.subtle.importKey('raw', cek, { name: 'AES-GCM' }, false, ['encrypt']);
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce, additionalData: header, tagLength: 128 }, aes, plaintext));
+  return concatBytes(header, cipher);
+}
+
+async function sendPush(env, sub, message) {
+  if (!pushConfigured(env)) return { ok: false, status: 0 };
+  const body = await encryptPush(sub, JSON.stringify(message));
+  const jwt = await vapidToken(env, sub.endpoint);
+  try {
+    const res = await fetch(sub.endpoint, {
+      method: 'POST',
+      headers: {
+        'content-encoding': 'aes128gcm',
+        'content-type': 'application/octet-stream',
+        ttl: '86400',
+        urgency: 'normal',
+        authorization: 'vapid t=' + jwt + ', k=' + env.VAPID_PUBLIC,
+      },
+      body,
+    });
+    return { ok: res.ok, status: res.status };
+  } catch (e) {
+    return { ok: false, status: 0 };
+  }
+}
+
+function localParts(record, nowMs) {
+  const tz = Number(record.tz) || 0;                     // minutes east of UTC
+  const local = new Date(nowMs + tz * 60000);
+  return {
+    hour: local.getUTCHours(),
+    date: local.toISOString().slice(0, 10),
+    yesterday: new Date(nowMs + tz * 60000 - 86400000).toISOString().slice(0, 10),
+  };
+}
+
+async function pushRecord(env, endpoint) {
+  const key = PUSH_PREFIX + await sha256hexBytes(endpoint);
+  const raw = await env.STATS.get(key, 'json');
+  return raw ? { key, record: raw } : { key, record: null };
+}
+
+async function handlePush(request, env, url, origin, json) {
+  if (request.method === 'GET' && url.pathname === '/push/health') {
+    return json({ ok: pushConfigured(env), configured: pushConfigured(env) }, 200, origin);
+  }
+  if (!pushConfigured(env)) return json({ error: 'not_configured' }, 503, origin);
+
+  if (request.method === 'POST' && url.pathname === '/push/subscribe') {
+    let body;
+    try { body = await request.json(); } catch (e) { return json({ error: 'bad_json' }, 400, origin); }
+    const sub = body && body.subscription;
+    if (!sub || typeof sub.endpoint !== 'string' || !/^https:\/\//.test(sub.endpoint)) return json({ error: 'bad_subscription' }, 400, origin);
+    if (!sub.keys || typeof sub.keys.p256dh !== 'string' || typeof sub.keys.auth !== 'string') return json({ error: 'bad_keys' }, 400, origin);
+    if (sub.keys.p256dh.length > 200 || sub.keys.auth.length > 100) return json({ error: 'bad_keys' }, 400, origin);
+    const record = {
+      endpoint: sub.endpoint,
+      keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth },
+      tz: Number.isFinite(body.tz) ? Math.max(-840, Math.min(840, Math.round(body.tz))) : 0,
+      streak: Math.max(0, Math.round(Number(body.streak) || 0)),
+      lastDate: typeof body.lastDate === 'string' && body.lastDate.length === 10 ? body.lastDate : '',
+      created: Date.now(),
+    };
+    await env.STATS.put(PUSH_PREFIX + await sha256hexBytes(sub.endpoint), JSON.stringify(record));
+    return json({ ok: true }, 200, origin);
+  }
+
+  if (request.method === 'POST' && url.pathname === '/push/sync') {
+    let body;
+    try { body = await request.json(); } catch (e) { return json({ error: 'bad_json' }, 400, origin); }
+    if (!body || typeof body.endpoint !== 'string') return json({ error: 'bad_endpoint' }, 400, origin);
+    const found = await pushRecord(env, body.endpoint);
+    if (!found.record) return json({ ok: true, stored: false }, 200, origin);
+    found.record.streak = Math.max(0, Math.round(Number(body.streak) || 0));
+    if (typeof body.lastDate === 'string' && body.lastDate.length === 10) found.record.lastDate = body.lastDate;
+    if (Number.isFinite(body.tz)) found.record.tz = Math.max(-840, Math.min(840, Math.round(body.tz)));
+    await env.STATS.put(found.key, JSON.stringify(found.record));
+    return json({ ok: true, stored: true }, 200, origin);
+  }
+
+  if (request.method === 'POST' && url.pathname === '/push/unsubscribe') {
+    let body;
+    try { body = await request.json(); } catch (e) { return json({ error: 'bad_json' }, 400, origin); }
+    if (!body || typeof body.endpoint !== 'string') return json({ error: 'bad_endpoint' }, 400, origin);
+    await env.STATS.delete(PUSH_PREFIX + await sha256hexBytes(body.endpoint));
+    return json({ ok: true }, 200, origin);
+  }
+
+  return json({ error: 'not_found' }, 404, origin);
+}
+
+// Cron entry point. Runs every 15 minutes; each subscription is only acted on in its own local
+// hour, and at most once per day per kind.
+async function pushScheduled(env) {
+  if (!pushConfigured(env)) return { sent: 0, skipped: 'not_configured' };
+  const list = await env.STATS.list({ prefix: PUSH_PREFIX, limit: 1000 });
+  const now = Date.now();
+  let sent = 0, pruned = 0;
+
+  for (const entry of list.keys || []) {
+    const record = await env.STATS.get(entry.name, 'json');
+    if (!record || !record.endpoint) continue;
+    const { hour, date, yesterday } = localParts(record, now);
+    // The app's day boundary is UTC (sets unlock at 00:00 UTC) but the nudge fires on the
+    // player's local clock, so accept either calendar: if lastDate matches the UTC date or the
+    // local date, they have played today and get silence.
+    const utcToday = new Date(now).toISOString().slice(0, 10);
+    const utcYesterday = new Date(now - 86400000).toISOString().slice(0, 10);
+    const playedToday = record.lastDate === date || record.lastDate === utcToday;
+    const playedYesterday = record.lastDate === yesterday || record.lastDate === utcYesterday;
+
+    let message = null, kind = null;
+    if (hour === PUSH_DAILY_HOUR && !playedToday) {
+      kind = 'daily';
+      message = { title: 'Today\u2019s set is ready', body: 'Ten questions, same set for everyone.', tag: 'knowit-daily', url: './' };
+    } else if (hour === PUSH_STREAK_HOUR && !playedToday && Number(record.streak) > 0 && playedYesterday) {
+      kind = 'streak';
+      const n = Number(record.streak);
+      message = {
+        title: `Your ${n}-day streak ends tonight`,
+        body: 'One set keeps it alive.',
+        tag: 'knowit-streak',
+        url: './',
+      };
+    }
+    if (!message) continue;
+
+    const dedupeKey = PUSH_SENT_PREFIX + entry.name.slice(PUSH_PREFIX.length) + ':' + date + ':' + kind;
+    if (await env.STATS.get(dedupeKey)) continue;
+
+    const result = await sendPush(env, record, message);
+    if (result.ok) {
+      sent++;
+      await env.STATS.put(dedupeKey, '1', { expirationTtl: 172800 });
+    } else if (result.status === 404 || result.status === 410) {
+      await env.STATS.delete(entry.name);      // endpoint is gone for good
+      pruned++;
+    }
+  }
+  return { sent, pruned, subs: (list.keys || []).length };
+}
