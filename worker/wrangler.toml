@@ -17,7 +17,7 @@ compatibility_date = "2026-11-01"
 # KV is eventually consistent; a lost increment just nudges a percentage. Fine here.
 [[kv_namespaces]]
 binding = "STATS"
-id = "PASTE_KV_NAMESPACE_ID"   # 32 hex chars, from `node kv-id.mjs` — NOT the account id
+id = "7a605d20cc234bba88809f93e3c5faa9"   # 32 hex chars, from `node kv-id.mjs` — NOT the account id
 
 # ---------------------------------------------------------------- accounts (email sign-in)
 # One-time: npx wrangler d1 create knowit-users   -> paste the id below
@@ -27,7 +27,7 @@ id = "PASTE_KV_NAMESPACE_ID"   # 32 hex chars, from `node kv-id.mjs` — NOT the
 [[d1_databases]]
 binding = "DB"
 database_name = "knowit-users"
-database_id = "PASTE_D1_DATABASE_ID"
+database_id = "36b4ff78-89c9-454f-9259-ad52767ef810"
 
 # ---------------------------------------------------------------- reminders (Web Push)
 # VAPID is the key pair that signs push messages. The public half is also in index.html
