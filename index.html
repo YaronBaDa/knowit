@@ -141,14 +141,14 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
    caption (14/400, tracked, secondary) + numeral (16/700, tabular). The caption owns a fixed
    60px slot so the ±10 flash can replace the word without moving the number or the close button. */
 .game-score-chip {
-  display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 8px;
-  margin-left: auto; margin-right: 12px; flex-shrink: 0; white-space: nowrap;
+  display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 4px;
+  margin-left: auto; margin-right: 8px; flex-shrink: 0; white-space: nowrap;
 }
 .game-score-label {
   font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
-  line-height: var(--lh-icon); letter-spacing: 0.04em; color: var(--text-secondary);
-  min-width: 60px; text-align: right; white-space: nowrap;
+  line-height: var(--lh-icon); letter-spacing: 0.04em; color: var(--text-secondary); white-space: nowrap;
 }
+#daily-rating .game-score-label { min-width: 60px; text-align: right; }
 .game-score-value {
   font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold);
   line-height: var(--lh-icon); font-variant-numeric: tabular-nums;
@@ -157,12 +157,12 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 /* Bets and hearts are the same kind of thing - a small stock of consumables - so they share one
    slot, one 16px glyph and one 4px gap. The chip to their right is identical in both modes:
    a 20px figure over a 14px label. */
-.header-lives { display: flex; align-items: center; gap: 4px; position: relative; color: var(--accent-incorrect); flex-shrink: 0; }
-.header-lives .life { display: inline-flex; transition: opacity .3s, filter .3s, transform .3s; }
+.header-lives { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; position: relative; color: var(--accent-incorrect); flex-shrink: 0; }
+.header-lives .life { display: inline-flex; transition: color .3s, transform .3s; }
 /* A spent heart stays spent for the rest of the run. This rule went missing when the old HUD row
    was folded into the header, which is why a lost heart came back to life on the next question. */
-.header-lives .life.lost { opacity: .25; filter: grayscale(1); transform: scale(0.85); }
-.header-lives .life svg { width: 16px; height: 16px; display: block; }
+.header-lives .life.lost { color: rgba(255, 255, 255, 0.16); opacity: 1; filter: none; transform: scale(0.85); }
+.header-lives .life svg { width: 14px; height: 14px; display: block; }
 #endless-streak.tier-2 { color: var(--accent-bet); }
 #endless-streak.tier-3 { color: var(--accent-brand); }
 /* The caption line shows RATING at rest and the delta for 1.2s after an answer, so the chip
@@ -789,10 +789,10 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .header-lives .life { color: var(--accent-incorrect); }
 .header-lives .life.pop { animation: heartPop 0.5s ease forwards; }
 @keyframes heartPop {
-  0% { transform: scale(1); opacity: 1; }
-  35% { transform: scale(1.35); opacity: 1; }
-  65% { transform: scale(1.1); opacity: .7; }
-  100% { transform: scale(0.85); opacity: .25; filter: grayscale(1); }
+  0% { transform: scale(1); }
+  35% { transform: scale(1.35); }
+  65% { transform: scale(1.1); }
+  100% { transform: scale(0.85); }
 }
 .header-lives .life.last-heart { color: var(--accent-incorrect); animation: lastHeartPulse 1.2s ease-in-out infinite; transform-origin: center; }
 @keyframes lastHeartPulse {
@@ -1205,20 +1205,22 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .btn-copied { background: var(--correct) !important; border-color: var(--correct) !important; color: var(--bg) !important; }
 
 /* Header bet pips */
-.header-status { display: flex; flex-direction: row; align-items: center; gap: 8px; min-width: 0; }
-.header-status .meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.header-status { display: flex; flex-direction: row; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; }
+/* The label is short by design ("ENDLESS · Q12"); it never needs an ellipsis, and hiding overflow
+   is what used to clip it while there was still room in the row. */
+.header-status .meta { white-space: nowrap; overflow: visible; text-overflow: clip; }
 .hdr-mark { width: 24px; height: 24px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
 .hdr-mark svg { width: 24px; height: 24px; display: block; }
 .header-pips {
-  display: flex; align-items: center; gap: 4px;
+  display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; flex-shrink: 0;
   background: none; border: 0; border-radius: 0; padding: 0;
 }
 .bet-token-bolt { display: inline-flex; color: var(--accent-bet); }
 .bet-token-bolt svg { width: 12px; height: 12px; }
 /* three bolts: one per remaining bet */
-.header-pip { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; color: var(--accent-bet); filter: drop-shadow(0 0 4px rgba(224, 168, 85, 0.55)); transition: color .2s, filter .2s, opacity .2s; }
-.header-pip svg { width: 16px; height: 16px; display: block; }
-.header-pip.spent { color: rgba(255, 255, 255, 0.22); opacity: 1; filter: none; animation: pipSpent .35s ease; }
+.header-pip { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; color: var(--accent-bet); transition: color .2s, opacity .2s; }
+.header-pip svg { width: 14px; height: 14px; display: block; }
+.header-pip.spent { color: rgba(255, 255, 255, 0.16); opacity: 1; animation: pipSpent .35s ease; }
 @keyframes pipSpent { 0% { transform: scale(1.5); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 
 /* Swipe-to-bet day-1 tip */
@@ -4392,7 +4394,7 @@ function clearDuelParam() {
 function $(id){ return document.getElementById(id); }
 // ---- Inline monochrome icons (Lucide-style, 1.5px stroke) ----
 const ICONS = {
-  lightning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg>',
+  lightning: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg>',
   bolt12: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg>',
   heart12: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
   check16: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg>',
@@ -4413,7 +4415,7 @@ const ICONS = {
   chess: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="2.2"/><path d="M12 8.5c-1.6 0-2.7 1.1-2.7 2.6S10.4 13.5 12 13.5s2.7-1.1 2.7-2.4-1.1-2.6-2.7-2.6z"/><path d="M9 16h6l-1 3H10z"/><path d="M10.5 19h3"/></svg>',
   dice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="8.5" r="1.2"/><circle cx="8.5" cy="15.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/></svg>',
   heartFill: '<svg width="12" height="12" viewBox="0 0 24 24" fill="#E8675E" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
-  heart: '<svg class="ic-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+  heart: '<svg class="ic-heart" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
   snowflake: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
   speakerOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg>',

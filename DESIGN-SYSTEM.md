@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v71 (`knowit-v71`) — score chip flattened to one baseline.
+Last updated: v72 (`knowit-v72`) — header legs tightened, inventory glyphs 14px solid.
 
 ---
 
@@ -235,14 +235,25 @@ Single 60px row, two clusters:
 [logo 24] [mode label 14] [inventory]        [score chip] [close 40]
 ```
 
-- Left cluster: 8px gaps. Inventory = bet bolts (daily) or hearts (endless), **16px glyphs**, 4px gap.
-- Right cluster: **one inline score chip**, then 12px, then the 40px close button.
+- Left cluster: **4px gaps**, `flex: 1 1 auto; min-width: 0`. The mode label is `14/400`,
+  `nowrap`, `overflow: visible` — it must never ellipsise while the row still has room.
+- Inventory sits 4px after the label (`margin-left: 4px`), `inline-flex`, 4px gap, and is the only
+  thing that shrinks if the row ever runs out: it does not (see below).
+- Inventory glyphs are **14px, solid-filled**: bet bolts in `--accent-bet`, hearts in
+  `--accent-incorrect`; spent bolts and lost hearts are the same solid silhouette in
+  `rgba(255,255,255,0.16)` — never an outline.
+- Right cluster: **one inline score chip** (4px internal gap), then **8px**, then the 40px close
+  button.
 - The chip is a single row on one baseline: **14/400 caption** (`RATING` / `RUN`, `0.04em`
   tracking, `--text-secondary`) + **8px gap** + **16/700 numeral** (`tabular-nums`,
   `min-width: 3ch`, right-aligned, `--text-primary`). No stacking, no fixed column.
-- The caption owns a fixed **60px slot** (the width of `RATING` at 14px). The `±10` delta flash
-  swaps the caption's text - mint for positive, `--accent-incorrect-text` for negative - so the
-  numeral, the close button and the left cluster never move when it appears.
+- The daily caption owns a fixed **60px slot** (the width of `RATING` at 14px). The `±10` delta
+  flash swaps the caption's text - mint for positive, `--accent-incorrect-text` for negative - so
+  the numeral, the close button and the left cluster never move when it appears. `RUN` never
+  swaps, so the endless chip keeps its natural width.
+
+Width budget at 360px (328px of content): logo 24 + 4 + label ≈105 (`ENDLESS · Q12`) + 4 + bolts
+or hearts 50 + chip ≈97 + 8 + close 40.
 
 ### 7.8 Rubric tiles
 
@@ -260,8 +271,9 @@ amber), 16/700 verdict plus 14/400 insight line.
 ## 8. Iconography
 
 - Inline SVG only, `stroke-width: 2`, `currentColor` so colour comes from the text token.
-- Optical sizes: **12px** (inside 24px pills), **14px** (inline with 14px labels), **16px**
-  (score-adjacent chips, hearts, bolts), **20px** (buttons, chevrons), **24px** (brand marks).
+- Optical sizes: **12px** (inside 24px pills), **14px** (inline with 14px labels, **including the
+  header inventory hearts and bolts**), **16px** (inline status glyphs), **20px** (buttons,
+  chevrons), **24px** (brand marks).
 - Hearts are filled; bolts are filled; everything else is stroked.
 
 ---
@@ -304,6 +316,7 @@ here with a reason.
 | Receipt hero numeral `.tc-score` | 48px / 1.1 / −0.01em | The one number the whole run feeds; anchors the completed card |
 | Endless result numeral `.er-score` | 40px | One step below the receipt hero, same role |
 | Untimed pill / gear offset | `top: 22px` | Optical centring of a 40px control on the 24px brand mark |
+| Header inventory glyphs | 14px, solid, 4px gaps | Fits `ENDLESS · Q12` + 3 glyphs + score + close in 328px |
 | Question stems | 1.5 line-height | Reading text; everything else caps at 1.4 |
 | `.bk-close` / `.icon-btn` | 40px | Utility target, not a "button" in the CTA scale |
 | Legacy aliases §3.5 | — | Backwards compatibility; do not add more |
