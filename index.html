@@ -7136,6 +7136,7 @@ saveMuted(state.muted);
 function openSettings() {
   applySettings();
   $('modal-settings').style.display = 'flex';
+  refreshRemindersRow();
 }
 function closeSettings() { $('modal-settings').style.display = 'none'; }
 $('btn-settings').onclick = () => { audio.click(); openSettings(); };
@@ -7144,11 +7145,17 @@ $('settings-close').onclick = () => { audio.click(); closeSettings(); };
 $('modal-settings').addEventListener('click', e => { if (e.target === $('modal-settings')) closeSettings(); });
 
 // ---------------------------------------------------------------- Reminders (Web Push)
-// The switch only appears when the worker reports VAPID keys and a KV binding, so a half-set-up
-// backend can never show a control that fails. Subscriptions are anonymous: the endpoint is the
-// identity, no account needed.
+// The switch shows what this device can actually do, not what the last backup said:
+//   live PushSubscription + granted permission  → on
+//   no subscription (new device, after a Restore) → off, and the tap is how you opt in here
+//   iOS in a Safari tab                          → visible but locked, "Add to Home Screen"
+//   permission denied                            → visible but locked, "Blocked in browser settings"
+// Subscriptions are anonymous: the endpoint is the identity, no account needed.
 const VAPID_PUBLIC_KEY = 'BCdPmt-uvyPqajM2PxCqkrRt2K8oYZeoUP3GrrZM8UWmY4OY1bkJ1G0S65tBfQExlzZ95zge7xSGFMpcHzCdKws';
 const PUSH_ENABLED_KEY = 'knowit_push_enabled_v1';
+const REMINDERS_SUB_DEFAULT = 'One nudge when the new set lands, and one if your streak is about to end';
+const REMINDERS_SUB_ON = 'On for this device · 08:00 new set, 19:00 streak save';
+let pushHealthCache = null;
 
 function pushSupported() {
   return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -7161,59 +7168,106 @@ function pushUrlB64(s) {
   for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
   return out;
 }
+function isIosDevice() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function isStandalone() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+}
 function remindersOn() { return settings().reminders === true; }
-function setRemindersRow(on, sub) {
-  const row = $('row-reminders');
-  if (!row) return;
-  row.style.display = 'flex';
-  const sw = $('switch-reminders');
-  sw.setAttribute('aria-checked', on ? 'true' : 'false');
-  if (sub) $('set-reminders-sub').textContent = sub;
+function pushMeta() {
+  return { tz: -new Date().getTimezoneOffset(), streak: stats.streak || 0, lastDate: stats.lastDate || '' };
 }
 async function pushRegistration() {
   if (!pushSupported()) return null;
   try { return await navigator.serviceWorker.ready; } catch (e) { return null; }
 }
 async function pushHealth() {
+  if (pushHealthCache !== null) return pushHealthCache;
   try {
     const res = await fetch(AUTH_BASE + '/push/health', { cache: 'no-store' });
     const data = await res.json();
-    return !!(data && data.ok);
-  } catch (e) { return false; }
+    pushHealthCache = !!(data && data.ok);
+  } catch (e) { pushHealthCache = false; }
+  return pushHealthCache;
 }
 async function pushPost(path, body) {
-  const res = await fetch(AUTH_BASE + path, {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
-  });
-  return res.ok;
+  try {
+    const res = await fetch(AUTH_BASE + path, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+    });
+    return res.ok;
+  } catch (e) { return false; }   // offline: the caller queues instead
 }
-function pushMeta() {
-  return { tz: -new Date().getTimezoneOffset(), streak: stats.streak || 0, lastDate: stats.lastDate || '' };
+async function liveSubscription() {
+  const reg = await pushRegistration();
+  if (!reg) return null;
+  try { return await reg.pushManager.getSubscription(); } catch (e) { return null; }
+}
+function lockRemindersRow(text) {
+  const row = $('row-reminders'), sw = $('switch-reminders');
+  row.style.display = 'flex';
+  sw.classList.add('locked');
+  sw.setAttribute('aria-disabled', 'true');
+  sw.setAttribute('aria-checked', 'false');
+  $('set-reminders-sub').textContent = text;
+}
+async function refreshRemindersRow() {
+  const row = $('row-reminders');
+  if (!row) return;
+  if (!(await pushHealth())) { row.style.display = 'none'; return; }
+  if (!pushSupported()) {
+    // iOS only delivers Web Push to an installed PWA, so the row stays, locked, with the reason.
+    if (isIosDevice() && !isStandalone()) return lockRemindersRow('Add to Home Screen first to enable reminders');
+    row.style.display = 'none';
+    return;
+  }
+  if (Notification.permission === 'denied') return lockRemindersRow('Blocked in browser settings');
+  const live = await liveSubscription();
+  const sw = $('switch-reminders');
+  row.style.display = 'flex';
+  sw.classList.remove('locked');
+  sw.removeAttribute('aria-disabled');
+  sw.setAttribute('aria-checked', live ? 'true' : 'false');
+  $('set-reminders-sub').textContent = live ? REMINDERS_SUB_ON : REMINDERS_SUB_DEFAULT;
+  // getSubscription() is the truth; a restored blob can say "on" on a device that never subscribed
+  if (!!live !== remindersOn()) { settings().reminders = !!live; saveStats(); }
+  if (live && stats.pendingPushSync) flushPendingPushSync();
 }
 async function enableReminders() {
   if (!pushSupported()) return false;
-  const perm = await Notification.requestPermission();
+  let perm = Notification.permission;
+  if (perm !== 'granted') perm = await Notification.requestPermission();
   if (perm !== 'granted') {
-    setRemindersRow(false, 'Notifications are blocked for this site in your browser settings');
+    lockRemindersRow(perm === 'denied' ? 'Blocked in browser settings' : 'Notifications were not allowed');
     return false;
   }
   const reg = await pushRegistration();
   if (!reg) return false;
-  let sub = await reg.pushManager.getSubscription();
+  let sub = await liveSubscription();
   if (!sub) {
-    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushUrlB64(VAPID_PUBLIC_KEY) });
+    try {
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushUrlB64(VAPID_PUBLIC_KEY) });
+    } catch (e) { lockRemindersRow('Could not enable reminders on this device'); return false; }
   }
   const ok = await pushPost('/push/subscribe', Object.assign({ subscription: sub.toJSON() }, pushMeta()));
-  if (!ok) return false;
+  if (!ok) {
+    // offline or worker down: keep the local choice, the retry hooks will push it when it can
+    stats.pendingPushSync = pushMeta();
+    saveStats();
+    settings().reminders = true;
+    saveStats();
+    await refreshRemindersRow();
+    return true;
+  }
   settings().reminders = true;
   try { localStorage.setItem(PUSH_ENABLED_KEY, '1'); } catch (e) {}
   saveStats();
-  setRemindersRow(true);
+  await refreshRemindersRow();
   return true;
 }
 async function disableReminders() {
-  const reg = await pushRegistration();
-  const sub = reg ? await reg.pushManager.getSubscription() : null;
+  const sub = await liveSubscription();
   if (sub) {
     pushPost('/push/unsubscribe', { endpoint: sub.endpoint });
     try { await sub.unsubscribe(); } catch (e) {}
@@ -7221,28 +7275,43 @@ async function disableReminders() {
   settings().reminders = false;
   try { localStorage.removeItem(PUSH_ENABLED_KEY); } catch (e) {}
   saveStats();
-  setRemindersRow(false);
+  await refreshRemindersRow();
 }
-// Re-send streak/lastDate whenever the day's result lands, so the server can decide whether a
-// streak warning is honest.
+// One sync path for both the happy case and the offline queue: whatever happens to the request,
+// the stats object ends up either in step with the worker or holding a pendingPushSync.
 async function syncReminders() {
-  if (!pushSupported() || !remindersOn()) return;
-  const reg = await pushRegistration();
-  if (!reg) return;
-  const sub = await reg.pushManager.getSubscription();
-  if (!sub) return;
-  pushPost('/push/sync', Object.assign({ endpoint: sub.endpoint }, pushMeta()));
+  const sub = await liveSubscription();
+  if (!sub) return false;
+  const payload = Object.assign({ endpoint: sub.endpoint }, stats.pendingPushSync || pushMeta());
+  const ok = await pushPost('/push/sync', payload);
+  if (ok) {
+    if (stats.pendingPushSync) { delete stats.pendingPushSync; saveStats(); }
+  } else {
+    stats.pendingPushSync = pushMeta();
+    saveStats();
+  }
+  return ok;
 }
+let pushFlushing = false;
+async function flushPendingPushSync() {
+  if (pushFlushing || !stats.pendingPushSync) return false;
+  if (!settings().reminders) return false;
+  pushFlushing = true;
+  const ok = await syncReminders();
+  pushFlushing = false;
+  return ok;
+}
+window.addEventListener('online', () => { flushPendingPushSync(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') flushPendingPushSync();
+});
 (async function initReminders() {
-  if (!pushSupported()) return;
-  if (!(await pushHealth())) return;
-  const reg = await pushRegistration();
-  const sub = reg ? await reg.pushManager.getSubscription() : null;
-  if (sub) { setRemindersRow(true); if (!remindersOn()) { settings().reminders = true; saveStats(); } }
-  else setRemindersRow(remindersOn());
+  await refreshRemindersRow();
+  if (stats.pendingPushSync) flushPendingPushSync();
 })();
 $('switch-reminders').addEventListener('click', async () => {
   const sw = $('switch-reminders');
+  if (sw.classList.contains('locked')) return;
   if (sw.getAttribute('aria-checked') === 'true') { await disableReminders(); }
   else { sw.setAttribute('aria-checked', 'true'); const ok = await enableReminders(); if (!ok) sw.setAttribute('aria-checked', 'false'); }
 });

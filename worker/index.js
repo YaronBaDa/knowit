@@ -539,15 +539,17 @@ async function handlePush(request, env, url, origin, json) {
     if (!sub || typeof sub.endpoint !== 'string' || !/^https:\/\//.test(sub.endpoint)) return json({ error: 'bad_subscription' }, 400, origin);
     if (!sub.keys || typeof sub.keys.p256dh !== 'string' || typeof sub.keys.auth !== 'string') return json({ error: 'bad_keys' }, 400, origin);
     if (sub.keys.p256dh.length > 200 || sub.keys.auth.length > 100) return json({ error: 'bad_keys' }, 400, origin);
-    const record = {
-      endpoint: sub.endpoint,
-      keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth },
+    const meta = {
       tz: Number.isFinite(body.tz) ? Math.max(-840, Math.min(840, Math.round(body.tz))) : 0,
       streak: Math.max(0, Math.round(Number(body.streak) || 0)),
       lastDate: typeof body.lastDate === 'string' && body.lastDate.length === 10 ? body.lastDate : '',
-      created: Date.now(),
+      sentDailyDate: '',
+      sentStreakDate: '',
     };
-    await env.STATS.put(PUSH_PREFIX + await sha256hexBytes(sub.endpoint), JSON.stringify(record));
+    const value = { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth }, created: Date.now() };
+    // The subscription lives in the value; everything the cron needs to decide lives in metadata,
+    // so one list() (1 subrequest per 1,000 keys) replaces a get() per subscriber.
+    await env.STATS.put(PUSH_PREFIX + await sha256hexBytes(sub.endpoint), JSON.stringify(value), { metadata: meta });
     return json({ ok: true }, 200, origin);
   }
 
@@ -555,12 +557,16 @@ async function handlePush(request, env, url, origin, json) {
     let body;
     try { body = await request.json(); } catch (e) { return json({ error: 'bad_json' }, 400, origin); }
     if (!body || typeof body.endpoint !== 'string') return json({ error: 'bad_endpoint' }, 400, origin);
-    const found = await pushRecord(env, body.endpoint);
-    if (!found.record) return json({ ok: true, stored: false }, 200, origin);
-    found.record.streak = Math.max(0, Math.round(Number(body.streak) || 0));
-    if (typeof body.lastDate === 'string' && body.lastDate.length === 10) found.record.lastDate = body.lastDate;
-    if (Number.isFinite(body.tz)) found.record.tz = Math.max(-840, Math.min(840, Math.round(body.tz)));
-    await env.STATS.put(found.key, JSON.stringify(found.record));
+    const key = PUSH_PREFIX + await sha256hexBytes(body.endpoint);
+    const got = await env.STATS.getWithMetadata(key, 'json');
+    if (!got || !got.value) return json({ ok: true, stored: false }, 200, origin);
+    const meta = Object.assign({}, got.metadata || {});
+    meta.streak = Math.max(0, Math.round(Number(body.streak) || 0));
+    if (typeof body.lastDate === 'string' && body.lastDate.length === 10) meta.lastDate = body.lastDate;
+    if (Number.isFinite(body.tz)) meta.tz = Math.max(-840, Math.min(840, Math.round(body.tz)));
+    if (!meta.sentDailyDate) meta.sentDailyDate = '';
+    if (!meta.sentStreakDate) meta.sentStreakDate = '';
+    await env.STATS.put(key, JSON.stringify(got.value), { metadata: meta });
     return json({ ok: true, stored: true }, 200, origin);
   }
 
@@ -575,53 +581,58 @@ async function handlePush(request, env, url, origin, json) {
   return json({ error: 'not_found' }, 404, origin);
 }
 
-// Cron entry point. Runs every 15 minutes; each subscription is only acted on in its own local
-// hour, and at most once per day per kind.
+// Cron entry point. Every 15 minutes:
+//   - list() returns up to 1,000 keys per call WITH their metadata, so the decision costs one
+//     subrequest per 1,000 subscribers instead of one get() each (the free plan allows 50);
+//   - only subscribers whose local hour is 08 or 19 are candidates, and each kind fires at most
+//     once per local date, so repeated ticks and DST hour-shifts cannot double-send;
+//   - sends are capped per tick, so a large list simply finishes on the next tick of the same hour.
+const MAX_SENDS_PER_TICK = 12;
+
 async function pushScheduled(env) {
   if (!pushConfigured(env)) return { sent: 0, skipped: 'not_configured' };
-  const list = await env.STATS.list({ prefix: PUSH_PREFIX, limit: 1000 });
   const now = Date.now();
-  let sent = 0, pruned = 0;
+  const utcToday = new Date(now).toISOString().slice(0, 10);
+  const utcYesterday = new Date(now - 86400000).toISOString().slice(0, 10);
+  let cursor, scanned = 0, sent = 0, pruned = 0, deferred = false;
 
-  for (const entry of list.keys || []) {
-    const record = await env.STATS.get(entry.name, 'json');
-    if (!record || !record.endpoint) continue;
-    const { hour, date, yesterday } = localParts(record, now);
-    // The app's day boundary is UTC (sets unlock at 00:00 UTC) but the nudge fires on the
-    // player's local clock, so accept either calendar: if lastDate matches the UTC date or the
-    // local date, they have played today and get silence.
-    const utcToday = new Date(now).toISOString().slice(0, 10);
-    const utcYesterday = new Date(now - 86400000).toISOString().slice(0, 10);
-    const playedToday = record.lastDate === date || record.lastDate === utcToday;
-    const playedYesterday = record.lastDate === yesterday || record.lastDate === utcYesterday;
+  do {
+    const page = await env.STATS.list({ prefix: PUSH_PREFIX, limit: 1000, cursor });
+    cursor = page.cursor;
+    for (const entry of page.keys || []) {
+      scanned++;
+      const meta = entry.metadata || {};
+      const { hour, date, yesterday } = localParts({ tz: meta.tz }, now);
+      const playedToday = meta.lastDate === date || meta.lastDate === utcToday;
+      const playedYesterday = meta.lastDate === yesterday || meta.lastDate === utcYesterday;
 
-    let message = null, kind = null;
-    if (hour === PUSH_DAILY_HOUR && !playedToday) {
-      kind = 'daily';
-      message = { title: 'Today\u2019s set is ready', body: 'Ten questions, same set for everyone.', tag: 'knowit-daily', url: './' };
-    } else if (hour === PUSH_STREAK_HOUR && !playedToday && Number(record.streak) > 0 && playedYesterday) {
-      kind = 'streak';
-      const n = Number(record.streak);
-      message = {
-        title: `Your ${n}-day streak ends tonight`,
-        body: 'One set keeps it alive.',
-        tag: 'knowit-streak',
-        url: './',
-      };
+      let kind = null, message = null;
+      if (hour === PUSH_DAILY_HOUR && !playedToday && meta.sentDailyDate !== date) {
+        kind = 'daily';
+        message = { title: 'Today\u2019s set is ready', body: 'Ten questions, same set for everyone.', tag: 'knowit-daily', url: './' };
+      } else if (hour === PUSH_STREAK_HOUR && !playedToday && Number(meta.streak) > 0 && playedYesterday && meta.sentStreakDate !== date) {
+        kind = 'streak';
+        const n = Number(meta.streak);
+        message = { title: `Your ${n}-day streak ends tonight`, body: 'One set keeps it alive.', tag: 'knowit-streak', url: './' };
+      }
+      if (!kind) continue;
+      if (sent >= MAX_SENDS_PER_TICK) { deferred = true; break; }
+
+      const got = await env.STATS.getWithMetadata(entry.name, 'json');
+      if (!got || !got.value || !got.value.endpoint) continue;
+      const result = await sendPush(env, got.value, message);
+      if (result.ok) {
+        const next = Object.assign({}, got.metadata || meta);
+        if (kind === 'daily') next.sentDailyDate = date; else next.sentStreakDate = date;
+        await env.STATS.put(entry.name, JSON.stringify(got.value), { metadata: next });
+        sent++;
+      } else if (result.status === 404 || result.status === 410) {
+        await env.STATS.delete(entry.name);   // endpoint is gone for good
+        pruned++;
+      }
     }
-    if (!message) continue;
+    if (deferred) break;
+  } while (cursor);
 
-    const dedupeKey = PUSH_SENT_PREFIX + entry.name.slice(PUSH_PREFIX.length) + ':' + date + ':' + kind;
-    if (await env.STATS.get(dedupeKey)) continue;
-
-    const result = await sendPush(env, record, message);
-    if (result.ok) {
-      sent++;
-      await env.STATS.put(dedupeKey, '1', { expirationTtl: 172800 });
-    } else if (result.status === 404 || result.status === 410) {
-      await env.STATS.delete(entry.name);      // endpoint is gone for good
-      pruned++;
-    }
-  }
-  return { sent, pruned, subs: (list.keys || []).length };
+  return { sent, pruned, scanned, deferred };
 }

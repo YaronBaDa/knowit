@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v72 (`knowit-v72`) — header legs tightened, inventory glyphs 14px solid.
+Last updated: v74 (`knowit-v74`) — settings drawer states, push metadata cron, offline sync queue.
 
 ---
 
@@ -221,10 +221,21 @@ the left, `Brainprint ↗` 14/700 primary on the right, 8px gap, label ellipsise
 
 ### 7.6 Sheets & modals
 
-- **Settings rows**: 16px vertical padding, 1px divider between rows (the last row drops it), title
-  16/700 over sub 14/400, switch on the right. The **Reminders** row (a third switch) is only
-  rendered when the worker answers `/push/health` with `ok`; permission is requested on tap, never
-  on load. Reminders are anonymous - the push endpoint is the identity, no account behind it.
+- **Settings drawer, four rows**: Countdown Timer (switch), Sound Effects (switch), Daily Reminders
+  (switch), Backup & Restore (chevron). 16px vertical padding, 1px divider between rows (the last
+  row drops it), title 16/700 over sub 14/400, switch on the right. One row is one decision; no
+  grouping headers, no nested settings.
+- **Daily Reminders** is the only conditional row, and it is driven by device truth, not by a stored
+  flag: a live `PushSubscription` plus granted permission means on; anything else means off.
+  Three states, all 14px `--text-secondary` subtext:
+  - live subscription - switch on, subtext states the two moments (`08:00 new set, 19:00 streak save`);
+  - no subscription (new device, after a Restore) - switch off, so the tap is how that device opts in;
+  - not possible - switch locked (§7.2: opacity 0.45, `pointer-events: none`), subtext names the
+    reason: `Add to Home Screen first to enable reminders` on iOS in a Safari tab, `Blocked in
+    browser settings` when permission is denied. Rows are hidden entirely only when the browser has
+    no `PushManager` and there is nothing useful to say.
+- The row is hidden when the worker answers `/push/health` without `ok`; permission is requested from
+  the tap, never on load. Reminders are anonymous - the push endpoint is the identity.
 - **Bottom sheet** (Settings): anchored bottom, full width to 480px, top radius 20, 1px top border,
   padding `12px 20px max(24px, env(safe-area-inset-bottom))`, 36×4 drag handle, title row
   (20/700 + 40px ✕), then rows of `16px 0` with `rgba(255,255,255,.08)` dividers.
