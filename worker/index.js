@@ -570,6 +570,19 @@ async function handlePush(request, env, url, origin, json) {
     return json({ ok: true, stored: true }, 200, origin);
   }
 
+  // Lets the client check that its device is actually registered (a switch that says on while the
+  // server has no record is worse than no switch at all).
+  if (request.method === 'POST' && url.pathname === '/push/status') {
+    let body;
+    try { body = await request.json(); } catch (e) { return json({ error: 'bad_json' }, 400, origin); }
+    if (!body || typeof body.endpoint !== 'string') return json({ error: 'bad_endpoint' }, 400, origin);
+    const key = PUSH_PREFIX + await sha256hexBytes(body.endpoint);
+    const got = await env.STATS.getWithMetadata(key, 'json');
+    if (!got || !got.value) return json({ stored: false }, 200, origin);
+    const m = got.metadata || {};
+    return json({ stored: true, tz: m.tz, streak: m.streak, lastDate: m.lastDate, sentDailyDate: m.sentDailyDate, sentStreakDate: m.sentStreakDate }, 200, origin);
+  }
+
   if (request.method === 'POST' && url.pathname === '/push/unsubscribe') {
     let body;
     try { body = await request.json(); } catch (e) { return json({ error: 'bad_json' }, 400, origin); }

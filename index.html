@@ -7206,6 +7206,28 @@ async function pushPost(path, body) {
     return res.ok;
   } catch (e) { return false; }   // offline: the caller queues instead
 }
+// Is this device's subscription actually in the worker's KV? null = could not tell (offline).
+async function pushStatus(endpoint) {
+  try {
+    const res = await fetch(AUTH_BASE + '/push/status', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint }),
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) { return null; }
+}
+// The switch promises deliveries, so it has to mean "registered", not "a subscription object
+// exists locally". If the worker lost the record (toggle tapped before deploy, a wiped KV, a
+// failed POST), re-register silently; if that fails, report it instead of pretending.
+async function ensureReminderRegistration(sub) {
+  const live = sub || await liveSubscription();
+  if (!live) return false;
+  const st = await pushStatus(live.endpoint);
+  if (st && st.stored) return true;
+  const ok = await pushPost('/push/subscribe', Object.assign({ subscription: live.toJSON() }, pushMeta()));
+  if (ok && stats.pendingPushSync) { delete stats.pendingPushSync; saveStats(); }
+  return ok;
+}
 async function liveSubscription() {
   const reg = await pushRegistration();
   if (!reg) return null;
@@ -7237,14 +7259,23 @@ async function refreshRemindersRow() {
     return;
   }
   if (Notification.permission === 'denied') return lockRemindersRow('Blocked in browser settings');
-  const live = await liveSubscription();
   const sw = $('switch-reminders');
   row.style.display = 'flex';
   row.classList.remove('is-locked');
   sw.classList.remove('locked');
   sw.removeAttribute('aria-disabled');
+  let live = await liveSubscription();
+  let subText = live ? REMINDERS_SUB_ON : REMINDERS_SUB_DEFAULT;
+  if (live) {
+    const st = await pushStatus(live.endpoint);
+    if (st && !st.stored) {
+      // the local subscription outlived the server's record: repair it, and only claim on if it worked
+      const repaired = await ensureReminderRegistration(live);
+      if (!repaired) { live = null; subText = 'Not connected to the reminder service — tap to try again'; }
+    }
+  }
   setSwitchVisual(sw, !!live);
-  $('set-reminders-sub').textContent = live ? REMINDERS_SUB_ON : REMINDERS_SUB_DEFAULT;
+  $('set-reminders-sub').textContent = subText;
   // getSubscription() is the truth; a restored blob can say "on" on a device that never subscribed
   if (!!live !== remindersOn()) { settings().reminders = !!live; saveStats(); }
   if (live && stats.pendingPushSync) flushPendingPushSync();
@@ -7265,15 +7296,22 @@ async function enableReminders() {
       sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushUrlB64(VAPID_PUBLIC_KEY) });
     } catch (e) { lockRemindersRow('Could not enable reminders on this device'); return false; }
   }
-  const ok = await pushPost('/push/subscribe', Object.assign({ subscription: sub.toJSON() }, pushMeta()));
+  const ok = await ensureReminderRegistration(sub);
   if (!ok) {
-    // offline or worker down: keep the local choice, the retry hooks will push it when it can
-    stats.pendingPushSync = pushMeta();
+    // A failed POST is only acceptable while genuinely offline - then keep the local choice and let
+    // the retry hooks register it. Online, it is the worker refusing, and claiming "on" would lie.
+    if (navigator.onLine === false) {
+      stats.pendingPushSync = pushMeta();
+      settings().reminders = true;
+      saveStats();
+      await refreshRemindersRow();
+      return true;
+    }
+    setSwitchVisual($('switch-reminders'), false);
+    settings().reminders = false;
     saveStats();
-    settings().reminders = true;
-    saveStats();
-    await refreshRemindersRow();
-    return true;
+    $('set-reminders-sub').textContent = 'Could not register reminders — try again in a moment';
+    return false;
   }
   settings().reminders = true;
   try { localStorage.setItem(PUSH_ENABLED_KEY, '1'); } catch (e) {}
@@ -7316,7 +7354,7 @@ async function flushPendingPushSync() {
   pushFlushing = false;
   return ok;
 }
-window.addEventListener('online', () => { flushPendingPushSync(); });
+window.addEventListener('online', () => { flushPendingPushSync(); ensureReminderRegistration().then(ok => { if (ok) refreshRemindersRow(); }); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') flushPendingPushSync();
 });
