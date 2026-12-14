@@ -1,5 +1,8 @@
 # KNOWIT
 
+> **Starting here? Read [`KNOWIT_HANDOFF.md`](KNOWIT_HANDOFF.md)** — architecture, deploys, data model,
+> push, accounts, open items and the runbook. `DESIGN-SYSTEM.md` is normative for any UI change.
+
 A daily 10-question trivia game. One self-contained `index.html` (inline CSS + JS, no build step,
 no dependencies), hosted on GitHub Pages: <https://yaronbada.github.io/knowit/>.
 
@@ -14,7 +17,11 @@ sw.js                   service worker (app-shell cache)
 ## Puzzle numbering
 
 Puzzle **#1 = 2026-11-18 (UTC)**; each puzzle runs from 00:00 UTC and everyone gets the same ten
-questions in the same order. Daily score range is −13 … +13 (standard ±1, bet ±2, timeout −1 / −2).
+questions in the same order. There are **1,105 questions** and **150 frozen days** (through
+2027-04-16).
+
+Daily play feeds a **KNOWIT Rating**, anchored at 100: ±5 per answer, ±10 with a bet placed, clamped
+to 35–165. Legacy ±1 / ±2 records are lifted ×5 for display only.
 
 ## Why schedule.json exists
 
