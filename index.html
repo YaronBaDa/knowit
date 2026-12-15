@@ -4766,6 +4766,11 @@ function renderHub() {
         ? `${Number(stats.lastCorrect) || 0}/${Number(stats.lastTotal)}`
         : 'Last score';
       if (homeAnimPending) popVerdict(rankEl);
+    } else if (completedToday) {
+      // Legacy gap: the day is complete but this device never stored a score (the field is new).
+      // Show the documented baseline rather than a bar that reads as a broken value, and say so.
+      scoreEl.textContent = String(DAILY_BASE_RATING);
+      subEl.textContent = 'Baseline · no saved breakdown';
     } else {
       scoreEl.textContent = '—';
       subEl.textContent = '—';
@@ -4774,10 +4779,10 @@ function renderHub() {
     const rvBtn = $('btn-view-results');
     if (rvBtn) rvBtn.style.display = 'none';   // nothing to review either
     // Fill the space with the reason instead of leaving it blank
-    nudgeEl.textContent = hasSavedScore
+    nudgeEl.textContent = completedToday
       ? 'The question-by-question review for this set is not on this device.'
       : 'No bets placed. A bet on a sure answer scores double.';
-    nudgeEl.style.display = hasSavedScore ? 'block' : 'none';
+    nudgeEl.style.display = completedToday ? 'block' : 'none';
     rankEl.textContent = "Today's set complete.";
     if (voiceEl) { voiceEl.style.display = 'none'; voiceEl.textContent = ''; }
     $('hub-agg').style.display = 'none';
