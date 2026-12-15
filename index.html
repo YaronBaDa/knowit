@@ -846,6 +846,35 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .option-btn { transition: transform .08s ease, border-color .2s, box-shadow .2s, opacity .18s ease; }
 .option-btn.dimmed { opacity: 0.42; }
 
+/* ---- Motion: card deal, winning pop + sheen, tile stamp -------------------
+   Entry uses translateY(8px) (4px grid). Everything here is one-shot and is stripped
+   after it runs, so it can never fight swiping / bet-locked / correct / wrong / dimmed. */
+@keyframes dealIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.question-stage.deal-in { animation: dealIn 140ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.option-btn.deal-in { animation: dealIn 140ms cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: calc(var(--deal-i, 0) * 25ms); }
+@keyframes winPop { 0% { transform: scale(1); } 45% { transform: scale(1.02); } 100% { transform: scale(1); } }
+.option-btn.correct { animation: winPop 240ms cubic-bezier(0.22, 0.61, 0.36, 1); }
+.option-btn.correct .option-body::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: linear-gradient(110deg, transparent 20%, rgba(92, 203, 157, 0.24) 50%, transparent 80%);
+  transform: translateX(-110%); animation: sheenSweep 320ms ease-out;
+}
+@keyframes sheenSweep { to { transform: translateX(110%); } }
+@keyframes tileStamp { 0% { transform: scale(1.28); } 55% { transform: scale(0.96); } 100% { transform: scale(1); } }
+@keyframes tileStampBet {
+  0% { transform: scale(1.28); box-shadow: 0 0 0 2px var(--accent-bet); }
+  55% { transform: scale(0.96); box-shadow: 0 0 0 2px var(--accent-bet); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
+}
+.rubric-tile.tile-stamp { animation: tileStamp 240ms cubic-bezier(0.22, 0.61, 0.36, 1); }
+.rubric-tile.tile-stamp.rubric-correct-bet, .rubric-tile.tile-stamp.rubric-incorrect-bet { animation: tileStampBet 240ms cubic-bezier(0.22, 0.61, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .question-stage.deal-in, .option-btn.deal-in, .option-btn.correct,
+  .rubric-tile.tile-stamp, .rubric-tile.tile-stamp.rubric-correct-bet,
+  .rubric-tile.tile-stamp.rubric-incorrect-bet { animation: none !important; }
+  .option-btn.correct .option-body::after { display: none; }
+}
+
 /* Feedback strip */
 /* Feedback strip — floats over the bottom of the question area; takes no space when hidden */
 .mid-slot { position: relative; flex-shrink: 0; margin-top: auto; }
@@ -5117,6 +5146,7 @@ function renderQuestion() {
     grid.appendChild(btn);
   });
   $('feedback-strip').className = 'feedback-strip';
+  dealInQuestion();
   maybePeekBet();
   const off = state.resumeOffsetMs || 0;
   state.resumeOffsetMs = 0;
@@ -5328,7 +5358,7 @@ function updateBetUI() {
   tg.innerHTML = ICONS.lightning + `<span>${copy}</span>`;
   tg.setAttribute('aria-label', copy);
 }
-function renderProgressStrip() {
+function renderProgressStrip(stampIdx) {
   const el = $('progress-strip');
   el.innerHTML = '';
   for (let i=0; i<10; i++) {
@@ -5337,6 +5367,11 @@ function renderProgressStrip() {
       ? rubricStateFor(state.answers[i], false)
       : (i === state.currentQ ? 'current' : 'upcoming');
     applyRubricTile(seg, st);
+    // only the tile that just resolved stamps in; tiles restored on resume never animate
+    if (i === stampIdx) {
+      seg.classList.add('tile-stamp');
+      setTimeout(() => seg.classList.remove('tile-stamp'), 320);
+    }
     el.appendChild(seg);
   }
 }
@@ -5363,8 +5398,16 @@ function renderEndlessHUD() {
   const correctSoFar = state.answers.filter(a => a.correct).length;
   const run = correctSoFar > 0 ? state.answers.length : 0;
   const streakEl = $('endless-streak');
-  streakEl.textContent = String(run).padStart(2, '0');
   streakEl.className = (run >= 10 ? 'tier-3' : run >= 5 ? 'tier-2' : '');
+  const prevRun = Number(streakEl.dataset.val !== undefined ? streakEl.dataset.val : streakEl.textContent);
+  if (run === 0) {
+    // a new run resets to 00 immediately - rolling backwards would look like lost progress
+    if (streakEl._scoreRAF) { cancelAnimationFrame(streakEl._scoreRAF); streakEl._scoreRAF = null; }
+    streakEl.textContent = '00';
+    streakEl.dataset.val = '0';
+  } else {
+    animateScoreRoll(streakEl, prevRun, run, { pad: 2 });
+  }
 }
 
 // Crimson vignette + question shake + haptics when a heart is lost
@@ -5726,7 +5769,7 @@ function handleAnswer(idx) {
     if (state.mode === 'daily') {
       updateBetUI();
       dismissBetIntro();
-      renderProgressStrip();
+      renderProgressStrip(state.answers.length - 1);
     }
     if (state.mode === 'endless') {
       if (!correct) {
@@ -6611,6 +6654,72 @@ function getArchetype(correct, total, totalTimeSec, betUsed, betHit, points) {
   return { name: 'Stumped.', icon: 'skull', sub: 'Come back tomorrow. Quietly.' };
 }
 /* Live KNOWIT Rating in the daily header, with a 1200ms semantic delta flash. */
+// ---- Gameplay motion helpers ----
+function prefersReducedMotion() {
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+// Numeric roll driven by rAF. One roll per element: a new call cancels the old frame, so two fast
+// answers cannot interleave. tabular-nums + min-width: 3ch keep the digits from shifting the header.
+function animateScoreRoll(el, fromVal, toVal, options) {
+  if (!el) return;
+  const opts = options || {};
+  const pad = opts.pad || 0;
+  const fmt = v => {
+    const n = String(Math.round(v));
+    return pad ? n.padStart(pad, '0') : n;
+  };
+  if (el._scoreRAF) { cancelAnimationFrame(el._scoreRAF); el._scoreRAF = null; }
+  const from = Number(fromVal), to = Number(toVal);
+  if (!isFinite(from) || !isFinite(to) || from === to || prefersReducedMotion()) {
+    el.textContent = fmt(to);
+    el.dataset.val = String(Math.round(to));
+    return;
+  }
+  const dur = 260, t0 = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - t0) / dur);
+    const eased = 1 - Math.pow(1 - t, 3);          // ease-out cubic
+    el.textContent = fmt(from + (to - from) * eased);
+    if (t < 1) {
+      el._scoreRAF = requestAnimationFrame(step);
+    } else {
+      el._scoreRAF = null;
+      el.textContent = fmt(to);
+      el.dataset.val = String(Math.round(to));
+    }
+  };
+  el._scoreRAF = requestAnimationFrame(step);
+}
+// Staggered card deal. Classes are removed on a timer AND on the first pointerdown, so a fast tap
+// or swipe never waits for the animation to finish before it can move a card.
+function dealInQuestion() {
+  const stage = document.querySelector('.question-stage');
+  const grid = $('options-grid');
+  if (!stage || !grid) return;
+  clearTimeout(dealInQuestion._t);
+  if (prefersReducedMotion()) {
+    stage.classList.remove('deal-in');
+    grid.querySelectorAll('.option-btn.deal-in').forEach(b => b.classList.remove('deal-in'));
+    return;
+  }
+  stage.classList.remove('deal-in');
+  void stage.offsetWidth;
+  stage.classList.add('deal-in');
+  [...grid.children].forEach((btn, i) => {
+    btn.style.setProperty('--deal-i', String(i));
+    btn.classList.remove('deal-in');
+    void btn.offsetWidth;
+    btn.classList.add('deal-in');
+  });
+  dealInQuestion._t = setTimeout(stripDealIn, 420);
+}
+function stripDealIn() {
+  clearTimeout(dealInQuestion._t);
+  const stage = document.querySelector('.question-stage');
+  if (stage) stage.classList.remove('deal-in');
+  document.querySelectorAll('#options-grid .option-btn.deal-in').forEach(b => b.classList.remove('deal-in'));
+}
+
 function syncDailyRating(delta) {
   const wrap = $('daily-rating');
   if (!wrap) return;
@@ -6619,7 +6728,9 @@ function syncDailyRating(delta) {
   if (!show) return;
   const rating = ratingFromAnswers(state.answers);
   state.score = rating;
-  $('daily-live-score').textContent = String(rating);
+  const scoreEl = $('daily-live-score');
+  const prevRating = Number(scoreEl.dataset.val !== undefined ? scoreEl.dataset.val : scoreEl.textContent);
+  animateScoreRoll(scoreEl, prevRating, rating);
   const caption = $('daily-score-delta');
   if (!caption) return;
   if (typeof delta === 'number' && delta !== 0) {
@@ -7387,6 +7498,7 @@ $('row-timer').addEventListener('click', toggleTimer);
 $('row-sound').addEventListener('click', toggleSound);
 $('row-reminders').addEventListener('click', toggleReminders);
 $('set-backup').onclick = () => { audio.click(); closeSettings(); openBackup(); };
+$('options-grid').addEventListener('pointerdown', stripDealIn, true);
 applySettings();
 (function guardLegacyMuteRefs() {
   const legacy = document.getElementById('btn-mute');

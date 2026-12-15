@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v74 (`knowit-v74`) — settings drawer states, push metadata cron, offline sync queue.
+Last updated: v79 (`knowit-v79`) — gameplay motion: card deal, winning pop + sheen, score roll, tile stamp.
 
 ---
 
@@ -304,9 +304,23 @@ amber), 16/700 verdict plus 14/400 insight line.
 | Correct / wrong dwell | 1500ms / 3500ms | — |
 | Delta flash | shown 1200ms | `opacity .2s` |
 | Heart loss | 500ms pop | `ease` |
+| Card deal (question stem + 4 options) | 140ms, options staggered 0/25/50/75ms | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Winning card spring-pop | 240ms, `scale(1) → 1.02 → 1` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Winning card sheen | 320ms, one diagonal sweep | `ease-out` |
+| Score roll (RATING / RUN) | 260ms, ease-out cubic | rAF, `tabular-nums` |
+| Rubric tile stamp-in | 240ms, `scale(1.28) → .96 → 1` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+
+**Gameplay motion rules.** Entrances use the 8px step (`translateY(8px) → 0`); nothing on this
+screen travels further. Every class here is one-shot and is stripped when it finishes (or on the
+first pointer-down), so it can never fight `.swiping`, `.bet-locked`, `.correct`, `.wrong` or
+`.dimmed`. The winning card's sheen is a `::after` on `.option-body` — mint at 24% alpha, nothing
+else; the bet stamp adds a 2px `--accent-bet` ring during the bounce. The score roll cancels its
+own frame before starting another, and both counters keep `min-width: 3ch` + `tabular-nums` so
+digits cannot shift the header.
 
 Every entrance animation has a `prefers-reduced-motion: reduce` bypass that skips it (the sheet,
-the bet peek, the last-heart pulse).
+the bet peek, the last-heart pulse, the card deal, the winning pop and sheen, the tile stamp) — and
+the score roll snaps to its final value instead of rolling.
 
 ---
 
