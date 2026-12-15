@@ -117,8 +117,14 @@ Backup is the "Move to a new phone" sheet: a base64 code, no account needed. Mer
 - **Daily:** 10 questions, 20 s each, 1,500 ms feedback on correct / 3,500 ms on wrong.
 - **Rating:** starts at 100, ±5 standard, ±10 with a bet, range 35–165. Three bets per day, swipe to
   place them.
-- **Endless:** three hearts, three lives, per-question clock 12 s → 10 s → 8 s (amber flash at Q6 and
-  Q11). Missed questions return after 1/3/7 days; recovering one restores a heart.
+- **Endless:** a 100-anchored **rating run**, not a lives game. Start at 100, and the run ends the
+  moment the rating hits 0. Stakes follow the clock tiers: Q1–Q5 ±5 / ±10 with a bet, Q6–Q10 ±10 /
+  ±20, Q11+ ±15 / ±30. Three bet bolts to start, and **four consecutive correct answers restore one**
+  (max 3). Missed questions return after 1/3/7 days; recovering one (**REDEEM**) pays **+15** rating
+  on top of the question's points. `stats.bestEndless` tracks questions survived and
+  `stats.bestEndlessPeak` the best peak rating (both additive). The results card leads with
+  **Questions Survived**, then `Peak: N · c/t correct`, and its tiles are the same rubric tiles as
+  the daily strip, so bet hits and bet misses carry amber frames.
 - **Untimed mode** (Settings): hides the clock, disables timeout penalties, tags the result, and
   locks the toggle mid-run.
 - One number drives the header: `RATING` in daily, `RUN` in endless, both on one baseline.
@@ -234,7 +240,7 @@ a verified `MAIL_FROM`, or gate the link on `ok && mail`.
 - **Play-first landing.** Login comes after the first completed daily, never as a wall.
 - **Schedule by decks, not reshuffles.** The 3/4/3 mix needs more medium/hard slots than the bank has;
   fresh daily shuffles caused repeats within a week. Fixed seeded decks guarantee 82-day spacing.
-- **Endless recovery rewards a heart** (plus confetti and a badge), not cosmetics.
+- **Endless recovery pays rating** (+15 REDEEM) instead of a heart — the run is a score chase.
 - **Header: one anatomy both modes**, score chip inline on one baseline, caption doubles as the delta.
 - **Push gated on `/push/health`**, so a half-configured backend shows nothing rather than a switch
   that never delivers.

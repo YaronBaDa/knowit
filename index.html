@@ -163,6 +163,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
    was folded into the header, which is why a lost heart came back to life on the next question. */
 .header-lives .life.lost { color: rgba(255, 255, 255, 0.16); opacity: 1; filter: none; transform: scale(0.85); }
 .header-lives .life svg { width: 14px; height: 14px; display: block; }
+#daily-live-score.tier-2 { color: var(--accent-bet); }
+#daily-live-score.tier-3 { color: var(--accent-brand); }
 #endless-streak.tier-2 { color: var(--accent-bet); }
 #endless-streak.tier-3 { color: var(--accent-brand); }
 /* The caption line shows RATING at rest and the delta for 1.2s after an answer, so the chip
@@ -623,6 +625,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .rubric-upcoming { background: rgba(255, 255, 255, 0.06); border: none; }
 /* completed states — identical on every surface */
 .rubric-correct, .rubric-correct-bet, .rubric-endless-correct { background: var(--accent-correct); border: none; }
+/* bet-annotated tiles carry an amber frame on every surface */
+.rubric-correct-bet, .rubric-incorrect-bet { box-shadow: inset 0 0 0 2px var(--accent-bet); }
 .rubric-incorrect, .rubric-incorrect-bet, .rubric-endless-incorrect { background: var(--accent-incorrect); border: none; cursor: pointer; }
 /* the home strip is a summary, not a control */
 .tc-grid .rubric-tile { cursor: default; }
@@ -1057,6 +1061,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   display: flex; align-items: center; justify-content: center; background: none;
 }
 .er-tiles.wraps .er-tile { flex: 0 0 24px; }
+.er-tiles .rubric-tile { flex: 1 1 0; min-width: 0; }
+.er-tiles.wraps .rubric-tile { flex: 0 0 24px; }
 .er-tile.ok { background: var(--accent-correct); }
 .er-tile.bad { background: var(--accent-incorrect); cursor: pointer; }
 .er-tile.bad:active { transform: scale(0.94); }
@@ -1304,6 +1310,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .header-pip { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; color: var(--accent-bet); transition: color .2s, opacity .2s; }
 .header-pip svg { width: 14px; height: 14px; display: block; }
 .header-pip.spent { color: rgba(255, 255, 255, 0.16); opacity: 1; animation: pipSpent .35s ease; }
+.header-pip.pip-gain { animation: pipGain 220ms cubic-bezier(0.22, 0.61, 0.36, 1); }
+@keyframes pipGain { 0% { transform: scale(1); } 45% { transform: scale(1.35); } 100% { transform: scale(1); } }
 @keyframes pipSpent { 0% { transform: scale(1.5); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 
 /* Swipe-to-bet day-1 tip */
@@ -3518,6 +3526,19 @@ const FAST_TIME_SEC = 55;
 const FEEDBACK_MS_CORRECT = 1500;
 const FEEDBACK_MS_WRONG = 3500;
 const GAUNTLET_LIVES = 3;
+// Endless stakes follow the clock tiers: as the clock tightens, so does the risk.
+function getEndlessStakes(i) {
+  if (i < 5) return { std: 5, bet: 10 };
+  if (i < 10) return { std: 10, bet: 20 };
+  return { std: 15, bet: 30 };
+}
+function resetEndlessRun() {
+  state.endlessScore = 100;
+  state.endlessPeak = 100;
+  state.endlessConsecutive = 0;
+  state.questionsSurvived = 0;
+  state.endlessDead = false;
+}
 const FREEZE_MAX = 2;      // banked streak freezes — earned only, never bought
 const FREEZE_EVERY = 7;    // one freeze for every 7 consecutive days
 
@@ -3563,6 +3584,11 @@ let state = {
   timerId: null,
   endlessLives: GAUNTLET_LIVES,
   endlessStreak: 0,
+  // Endless is a 100-anchored rating now: the run ends when it hits 0.
+  endlessScore: 100,
+  endlessPeak: 100,
+  endlessConsecutive: 0,
+  questionsSurvived: 0,
   endlessBlock: null,    // ids of today's Daily set, excluded from every Endless draw
   lastLostHeart: null,   // index of the heart just lost (drives the pop + badge)
   lastHeartFrom: null,   // answer index that began the last-heart stretch
@@ -4560,17 +4586,20 @@ function applyRubricTile(el, stateName, idx) {
   return el;
 }
 // Right-aligned outcome badge on a revealed option card
-function applyOutcomeBadge(btn, kind) {
+function applyOutcomeBadge(btn, kind, value) {
   if (!btn) return;
   const body = btn.querySelector('.option-body') || btn;
   const old = body.querySelector('.opt-badge');
   if (old) old.remove();
   if (!kind) return;
+  const magnitude = Number.isFinite(Number(value)) ? Math.abs(Math.round(Number(value))) : null;
+  const plus = magnitude !== null ? `+${magnitude}` : '+5';
+  const minus = magnitude !== null ? `−${magnitude}` : '−5';
   const spec = {
-    correct:        { cls: 'pos', html: '+5' },
-    'correct-bet':  { cls: 'pos', html: ICONS.bolt12 + '+10' },
-    wrong:          { cls: 'neg', html: '−5' },
-    'wrong-bet':    { cls: 'neg', html: ICONS.bolt12 + '−10' },
+    correct:        { cls: 'pos', html: plus },
+    'correct-bet':  { cls: 'pos', html: ICONS.bolt12 + plus },
+    wrong:          { cls: 'neg', html: minus },
+    'wrong-bet':    { cls: 'neg', html: ICONS.bolt12 + minus },
     'reveal-correct': { cls: 'pos is-check', html: ICONS.check16 },
     'endless-wrong': { cls: 'neg', html: ICONS.heart12 + '−1' },
   }[kind];
@@ -5085,15 +5114,39 @@ function takeDueMiss(allowed) {
 // Celebration: confetti, a mint +1 ♥ floater, a toast, and the heart is really back.
 function redeemEndlessMiss(q) {
   clearEndlessMiss(q.id);
-  const before = state.endlessLives;
-  state.endlessLives = Math.min(GAUNTLET_LIVES, state.endlessLives + 1);
-  state.heartGain = state.endlessLives > before;
   state.endlessRecovered = (state.endlessRecovered || 0) + 1;
   try { launchConfetti(); } catch (e) {}
   try { if (navigator.vibrate) navigator.vibrate([12, 40, 18]); } catch (e) {}
-  toast(state.heartGain ? 'Redeemed · +1 ♥' : 'Redeemed');
-  renderEndlessHUD();
-  setTimeout(() => { if (state.heartGain) { state.heartGain = false; renderEndlessHUD(); } }, 1200);
+  toast('Redeemed · +15');
+}
+
+// One place that applies an Endless answer to the rating run.
+function applyEndlessOutcome(o) {
+  const before = state.endlessScore || 0;
+  state.endlessScore = Math.max(0, before + (o.points || 0));
+  let extra = '';
+  if (o.correct) {
+    state.questionsSurvived = (state.questionsSurvived || 0) + 1;
+    state.endlessConsecutive = (state.endlessConsecutive || 0) + 1;
+    if (o.q && o.q.isRedeem) {
+      state.endlessScore += 15;                       // rescue bonus on a recovered miss
+      extra = ' · +15 REDEEM';
+      redeemEndlessMiss(o.q);
+    }
+    const c = state.endlessConsecutive;
+    if (c > 0 && c % 4 === 0 && state.betsLeft < 3) {
+      state.betsLeft += 1;                            // 4 in a row buys a bolt back
+      state.betRecharged = true;
+      extra += ` · ${c} in a row, +1 ⚡`;
+    }
+  } else {
+    state.endlessConsecutive = 0;
+    heartLossFx();
+    if (o.q && o.q.id) noteEndlessMiss(o.q.id);
+  }
+  state.endlessPeak = Math.max(state.endlessPeak || 0, state.endlessScore);
+  if (state.endlessScore <= 0) state.endlessDead = true;
+  return extra;
 }
 
 // ---- Endless difficulty curve: early runs stay winnable, deep runs bite ----
@@ -5252,6 +5305,9 @@ function renderQuestion() {
     attachSwipe(btn, idx);
     grid.appendChild(btn);
   });
+  const stake = getEndlessStakes(state.currentQ);
+  const stakeUp = state.mode === 'daily' ? 10 : stake.bet;
+  grid.querySelectorAll('.br-label').forEach(el => { el.textContent = `BET · +${stakeUp} / −${stakeUp}`; });
   $('feedback-strip').className = 'feedback-strip';
   dealInQuestion();
   maybePeekBet();
@@ -5272,8 +5328,9 @@ function renderQuestion() {
     $('swipe-tip').style.display = 'none';
     $('bet-intro').style.display = 'none';
   } else {
-    $('header-pips').style.display = 'none';
+    $('header-pips').style.display = 'flex';   // Endless bets live in the same slot
     $('progress-strip').style.display = 'none';
+    updateBetUI();
     $('swipe-tip').style.display = 'none';
     $('bet-intro').style.display = 'none';
     $('bet-toggle').style.display = 'none';
@@ -5389,7 +5446,7 @@ function attachSwipe(btn, idx) {
 
   btn.addEventListener('touchstart', (e) => {
     if (state.waiting) return;
-    if (state.mode !== 'daily' || state.betsLeft <= 0) return; // let click handle the tap
+    if (state.betsLeft <= 0) return; // let click handle the tap
     const t = e.touches[0];
     startX = t.clientX; startY = t.clientY; dx = 0; dy = 0; active = true; isHorizontal = false;
   }, { passive: true });
@@ -5446,22 +5503,24 @@ function attachSwipe(btn, idx) {
 function updateBetUI() {
   const pips = $('header-pips');
   const n = state.betsLeft;
+  const gained = state.betRecharged ? n - 1 : -1;   // the bolt that just came back
+  state.betRecharged = false;
   pips.innerHTML = Array.from({length:3}, (_,i)=>
-    `<span class="header-pip ${i < n ? '' : 'spent'}">${ICONS.lightning}</span>`).join('');
+    `<span class="header-pip ${i < n ? '' : 'spent'}${i === gained ? ' pip-gain' : ''}">${ICONS.lightning}</span>`).join('');
   pips.setAttribute('aria-label', `${n} ${n === 1 ? 'bet' : 'bets'} left`);
-  // Visible bet toggle
+  // Visible bet toggle — same affordance in both modes, stakes follow the tier
   const tg = $('bet-toggle');
   const left = Math.max(0, state.betsLeft || 0);
-  const daily = state.mode === 'daily';
-  tg.style.display = daily ? 'flex' : 'none';
+  const st = getEndlessStakes(state.currentQ);
+  const up = state.mode === 'daily' ? 10 : st.bet;
+  tg.style.display = 'flex';
   tg.style.visibility = state.waiting ? 'hidden' : '';
   tg.classList.toggle('armed', !!state.armed);
   tg.classList.toggle('is-spent', !state.armed && left === 0);
   tg.setAttribute('aria-pressed', String(!!state.armed));
-  const copy = state.armed ? 'Bet armed · pick your answer'
-    : left === 0 ? '0 bets remaining'
-    : lifetimeBetsPlaced() === 0 ? 'Swipe an answer right to bet (+10 / −10)'
-    : `Swipe right to bet · +10 / −10 (${left} left)`;
+  const copy = state.armed ? `Bet armed · +${up} / −${up} on this one`
+    : left === 0 ? '0 bets remaining · 4 in a row restores one'
+    : `Swipe right to bet · +${up} / −${up} (${left} left)`;
   tg.innerHTML = ICONS.lightning + `<span>${copy}</span>`;
   tg.setAttribute('aria-label', copy);
 }
@@ -5485,11 +5544,18 @@ function renderProgressStrip(stampIdx) {
 // ---- Endless HUD ----
 // Hearts and RUN are header chips now, so the question starts at the same height in both modes.
 function showEndlessChips(on) {
-  $('endless-lives').style.display = on ? 'flex' : 'none';
-  $('endless-score').style.display = on ? 'inline-flex' : 'none';
+  // Hearts are retired: Endless is a rating run, so the header is the Daily header - bolts on the
+  // left, the same RATING chip on the right.
+  $('endless-lives').style.display = 'none';
+  $('endless-score').style.display = 'none';
+  $('header-pips').style.display = on ? 'flex' : 'none';
+  syncDailyRating();
 }
 function renderEndlessHUD() {
-  const lostIdx = state.lastLostHeart;
+  updateBetUI();
+  syncDailyRating();
+  return;
+  /* legacy heart HUD below is unreachable: hearts were replaced by the rating chip */
   const hearts = Array.from({length:GAUNTLET_LIVES},(_,i)=>{
     const lost = i >= state.endlessLives;
     const cls = 'life' + (lost ? ' lost' : '')
@@ -5629,6 +5695,7 @@ function startDaily() {
   state.waiting = false;
   state.endlessLives = GAUNTLET_LIVES;
   state.endlessStreak = 0;
+  resetEndlessRun();
   state.endlessRedeems = 0;
   state.endlessRecovered = 0;
   state.heartGain = false;
@@ -5687,6 +5754,7 @@ function startDailyReplay(dayNum, duel) {
   state.waiting = false;
   state.endlessLives = GAUNTLET_LIVES;
   state.endlessStreak = 0;
+  resetEndlessRun();
   state.betsLeft = 3;
   state.armed = false;
   state.resumeOffsetMs = 0;
@@ -5713,9 +5781,11 @@ function startEndless() {
   state.waiting = false;
   state.endlessLives = GAUNTLET_LIVES;
   state.endlessStreak = 0;
+  resetEndlessRun();
   state.lastLostHeart = null;
   state.lastHeartFrom = null;
-  state.betsLeft = 0;
+  resetEndlessRun();
+  state.betsLeft = 3;
   state.armed = false;
   state.duel = null;
   resetCategoryRunGuard();
@@ -5752,7 +5822,7 @@ function advanceAfterFeedback() {
   cancelFeedback();
   const fb = $('feedback-strip');
   fb.classList.remove('show');
-  if (state.mode === 'endless' && state.endlessLives <= 0) { finishGame(); return; }
+  if (state.mode === 'endless' && (state.endlessDead || state.endlessScore <= 0)) { finishGame(); return; }
   state.currentQ++;
   if (state.mode === 'daily' && state.currentQ >= state.questions.length) { finishGame(); return; }
   if (state.mode === 'endless' && state.currentQ >= state.questions.length) {
@@ -5778,8 +5848,9 @@ function handleTimeout() {
   const q = state.questions[state.currentQ];
   const time = capQuestionTime(performance.now() - state.qStartTime);
   // An armed bet is a commitment: timing out costs the full −2 and spends the bet
-  const wasArmed = state.mode === 'daily' && state.armed && state.betsLeft > 0;
-  const timeoutPoints = state.mode === 'daily' ? (wasArmed ? -10 : -5) : (wasArmed ? -2 : -1);
+  const wasArmed = state.armed && state.betsLeft > 0;
+  const st = getEndlessStakes(state.currentQ);
+  const timeoutPoints = state.mode === 'daily' ? (wasArmed ? -10 : -5) : -(wasArmed ? st.bet : st.std);
   state.answers.push({correct:false, time, category:q.category, q, picked:null, bet:wasArmed, points:timeoutPoints});
   syncDailyRating(timeoutPoints);
   if (wasArmed) { state.betsLeft--; stats.betsUsed++; }
@@ -5798,7 +5869,7 @@ function handleTimeout() {
 
   const fb = $('feedback-strip');
   $('screen-playing').classList.add('is-answered');
-  $('fb-result').textContent = wasArmed ? 'Too slow. −10' : 'Too slow. −5';
+  $('fb-result').textContent = `Too slow. −${Math.abs(timeoutPoints)}`;
   $('fb-result').style.color = 'var(--warning)';
   $('fb-insight').textContent = q.didYouKnow;
   fb.className = 'feedback-strip show timeout';
@@ -5806,10 +5877,7 @@ function handleTimeout() {
   if (state.mode === 'daily') updateBetUI();
 
   if (state.mode === 'endless') {
-    state.endlessLives--;
-    state.lastLostHeart = state.endlessLives;
-    if (state.endlessLives === 1) state.lastHeartFrom = state.answers.length;
-    heartLossFx();
+    applyEndlessOutcome({ correct: false, bet: wasArmed, q, points: timeoutPoints });
     renderEndlessHUD();
   }
 
@@ -5837,7 +5905,13 @@ function handleAnswer(idx) {
     if (btns[idx]) btns[idx].classList.remove('bet-locked');
 
     // Daily: KNOWIT Rating ±5 standard, ±10 on a bet. Endless keeps ±1.
-    let points = state.mode === 'daily' ? dailyDelta(correct, bet) : (correct ? 1 : -1);
+    let points;
+    if (state.mode === 'daily') points = dailyDelta(correct, bet);
+    else {
+      const st = getEndlessStakes(state.currentQ);
+      points = correct ? (bet ? st.bet : st.std) : -(bet ? st.bet : st.std);
+    }
+    const mag = Math.abs(points);
     state.answers.push({correct, time, category:q.category, q, picked:idx, bet, points});
     syncDailyRating(points);
 
@@ -5858,9 +5932,9 @@ function handleAnswer(idx) {
     if (bet) btns[idx].classList.add('bet');
     if (!correct) btns[q.correctIndex].classList.add('correct');
     // Badges: the picked card carries the delta, a missed card shows a check on the real answer
-    if (correct) applyOutcomeBadge(btns[idx], state.mode === 'endless' ? 'correct' : (bet ? 'correct-bet' : 'correct'));
+    if (correct) applyOutcomeBadge(btns[idx], bet ? 'correct-bet' : 'correct', mag);
     else {
-      applyOutcomeBadge(btns[idx], state.mode === 'endless' ? 'endless-wrong' : (bet ? 'wrong-bet' : 'wrong'));
+      applyOutcomeBadge(btns[idx], bet ? 'wrong-bet' : 'wrong', mag);
       applyOutcomeBadge(btns[q.correctIndex], 'reveal-correct');
     }
     btns.forEach((btn, i) => { if (i !== idx && i !== q.correctIndex) btn.classList.add('dimmed'); });
@@ -5871,10 +5945,10 @@ function handleAnswer(idx) {
 
     const fb = $('feedback-strip');
     if (bet) {
-      $('fb-result').textContent = correct ? 'Knew it. +10' : 'Overconfident. −10';
+      $('fb-result').textContent = correct ? `Knew it. +${mag}` : `Overconfident. −${mag}`;
       $('fb-result').style.color = correct ? 'var(--accent-bet)' : 'var(--accent-incorrect-text)';
     } else {
-      $('fb-result').textContent = correct ? 'Obviously. +5' : 'Bold guess. −5';
+      $('fb-result').textContent = correct ? `Obviously. +${mag}` : `Bold guess. −${mag}`;
       $('fb-result').style.color = correct ? 'var(--correct)' : 'var(--accent-incorrect-text)';
     }
     $('fb-insight').textContent = q.didYouKnow;
@@ -5887,19 +5961,9 @@ function handleAnswer(idx) {
       renderProgressStrip(state.answers.length - 1);
     }
     if (state.mode === 'endless') {
-      if (!correct) {
-        state.endlessLives--;
-        state.lastLostHeart = state.endlessLives;
-        if (state.endlessLives === 1) state.lastHeartFrom = state.answers.length;
-        heartLossFx();
-        noteEndlessMiss(q.id);
-      } else {
-        state.endlessStreak++;
-        if (q.isRedeem) {
-          redeemEndlessMiss(q);
-          $('fb-result').textContent = state.heartGain ? 'Redeemed. +1 ♥' : 'Redeemed.';
-        }
-      }
+      if (correct) state.endlessStreak++;
+      const extra = applyEndlessOutcome({ correct, bet, q, points });
+      if (extra) $('fb-result').textContent += extra;
       renderEndlessHUD();
     }
 
@@ -6066,12 +6130,13 @@ function buildDailySharePayload(answers, puzzleNum, streak, channel, topPct, unt
   };
 }
 function renderEndlessSummary(o) {
-  const runScore = o.correct;
-  $('er-best').textContent = `Best run: ${stats.bestEndless}`;
-  animateCountUp($('er-score'), runScore);
-  $('er-verdict').textContent = `${runScore}/${o.total} correct · ${o.verdict}`;
+  const survived = Number.isFinite(o.survived) ? o.survived : o.correct;
+  const peak = Number.isFinite(o.peak) ? o.peak : 0;
+  $('er-best').textContent = `Best run: ${stats.bestEndless} · Peak: ${Number(stats.bestEndlessPeak) || 0}`;
+  animateCountUp($('er-score'), survived);
+  $('er-verdict').textContent = `Peak: ${peak} · ${o.correct}/${o.total} correct`;
   popVerdict($('er-verdict'));
-  const diff = stats.bestEndless - runScore;
+  const diff = stats.bestEndless - survived;
   const near = $('er-near');
   const recovered = state.endlessRecovered || 0;
   if (recovered > 0) {
@@ -6090,10 +6155,11 @@ function renderEndlessSummary(o) {
   host.innerHTML = '';
   host.classList.toggle('wraps', state.answers.length > 10);
   state.answers.forEach((a, i) => {
+    // Same rubric tiles as the daily strip, so bet hits and bet misses carry amber frames here too
     const tile = document.createElement('div');
-    tile.className = 'er-tile ' + (a.correct ? 'ok' : 'bad');
+    const st = rubricStateFor(a, false);
+    applyRubricTile(tile, st, i);
     if (!a.correct) {
-      tile.innerHTML = ICONS.heartBroken;
       tile.dataset.idx = String(i);
       tile.setAttribute('role', 'button');
       tile.setAttribute('tabindex', '0');
@@ -6133,8 +6199,9 @@ function finishGame(opts = {}) {
   const totalTimeSec = totalTimeMs / 1000;
   const avgMs = total > 0 ? Math.round(totalTimeMs / total) : 0;
   const today = getToday();
-  // Endless RUN = total questions lasted across the 3 hearts; a 0-correct run reads 0
-  const run = state.mode === 'endless' ? (correct > 0 ? total : 0) : 0;
+  // Endless run = questions survived (a crash to 0 still records 0)
+  const run = state.mode === 'endless' ? (state.questionsSurvived || 0) : 0;
+  const peak = state.mode === 'endless' ? Math.max(state.endlessPeak || 0, 0) : 0;
   let wasBestRun = false; // endless only: did this run beat the stored best?
   const prevBestEndless = stats.bestEndless;   // before this run updates it — drives the near-miss line
 
@@ -6161,6 +6228,7 @@ function finishGame(opts = {}) {
     } else {
       wasBestRun = run > stats.bestEndless && run > 0;
       stats.bestEndless = Math.max(stats.bestEndless, run);
+      stats.bestEndlessPeak = Math.max(Number(stats.bestEndlessPeak) || 0, peak);
     }
     saveStats();
     if (_freezeUsedOn) { toast(`Freeze used — ${stats.freezes} left. Streak kept.`); _freezeUsedOn = null; }
@@ -6244,7 +6312,7 @@ function finishGame(opts = {}) {
       subEl.textContent = (wasBestRun ? 'NEW BEST RUN' : `BEST RUN: ${stats.bestEndless}`) + ` • Total ${fmtTimeSec(totalTimeSec)}`;
     }
     // Endless summary panel: hero is the CORRECT count, not questions attempted
-    renderEndlessSummary({ correct, total, totalTimeSec, verdict: eT[0] });
+    renderEndlessSummary({ correct, total, totalTimeSec, verdict: eT[0], survived: run, peak });
 
     // Near-miss: finished one or two questions short of the all-time best
     const nm = $('near-miss');
@@ -6339,10 +6407,10 @@ function finishGame(opts = {}) {
     state.shareClean = payload.shareClean;
     state.shareFull = payload.shareFull;
   } else {
-    const squares = state.answers.map(a => (a.correct ? '🟩' : '💔'));
+    const squares = state.answers.map(a => (a.correct ? (a.bet ? '✅⚡' : '✅') : (a.bet ? '❌⚡' : '❌')));
     const rows = [];
     for (let i = 0; i < squares.length; i += 5) rows.push(squares.slice(i, i + 5).join(''));
-    state.shareClean = `KNOWIT Endless · ${run} run (${correct}/${total})\n${rows.join('\n')}\n${SITE_URL}?s=c`;
+    state.shareClean = `KNOWIT Endless · Survived ${run} · Peak ${peak}\n${rows.join('\n')}\n${SITE_URL}?s=c`;
     state.shareFull = `${state.shareClean}\n\nBeat my run.\n${challengeUrl}`;
   }
   $('share-text').textContent = state.shareFull;
@@ -6909,14 +6977,17 @@ function slideOutQuestion(then) {
 function syncDailyRating(delta) {
   const wrap = $('daily-rating');
   if (!wrap) return;
-  const show = state.mode === 'daily' && state.screen === 'playing';
+  const show = (state.mode === 'daily' || state.mode === 'endless') && state.screen === 'playing';
   wrap.style.display = show ? 'inline-flex' : 'none';
   if (!show) return;
-  const rating = ratingFromAnswers(state.answers);
+  const rating = state.mode === 'daily' ? ratingFromAnswers(state.answers) : Math.max(0, state.endlessScore || 0);
   state.score = rating;
   const scoreEl = $('daily-live-score');
   const prevRating = Number(scoreEl.dataset.val !== undefined ? scoreEl.dataset.val : scoreEl.textContent);
   animateScoreRoll(scoreEl, prevRating, rating);
+  // Heat tiers only mean something in Endless, where the rating has no ceiling
+  scoreEl.classList.toggle('tier-2', state.mode === 'endless' && rating >= 120 && rating < 145);
+  scoreEl.classList.toggle('tier-3', state.mode === 'endless' && rating >= 145);
   const caption = $('daily-score-delta');
   if (!caption) return;
   if (typeof delta === 'number' && delta !== 0) {
@@ -7218,7 +7289,7 @@ $('a2hs-install').onclick = async () => {
   renderInstallHint();
 };
 $('bet-toggle').onclick = () => {
-  if (state.waiting || state.mode !== 'daily' || state.betsLeft <= 0) return;
+  if (state.waiting || state.betsLeft <= 0) return;
   state.armed = !state.armed;
   vibrate(10);
   if (state.armed) audio.armBet();
@@ -7352,14 +7423,14 @@ $('er-review').onclick = () => { audio.click(); openReviewCarousel(0); };
 $('er-share').onclick = () => { audio.click(); track('share_tap', { type: 'endless' }); copyText(state.shareFull || state.shareClean, $('er-share'), 'Share result'); };
 $('er-bridge').onclick = () => { audio.click(); openBrainprint(); };
 $('er-tiles').addEventListener('click', (e) => {
-  const t = e.target.closest('.er-tile.bad[data-idx]');
+  const t = e.target.closest('[data-idx]');
   if (!t) return;
   audio.click();
   openReviewCarousel(Number(t.dataset.idx));
 });
 $('er-tiles').addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
-  const t = e.target.closest('.er-tile.bad[data-idx]');
+  const t = e.target.closest('[data-idx]');
   if (!t) return;
   e.preventDefault();
   audio.click();

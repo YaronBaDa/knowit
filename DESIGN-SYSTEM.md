@@ -262,6 +262,9 @@ Single 60px row, two clusters:
 - The chip is a single row on one baseline: **14/400 caption** (`RATING` / `RUN`, `0.04em`
   tracking, `--text-secondary`) + **8px gap** + **16/700 numeral** (`tabular-nums`,
   `min-width: 3ch`, right-aligned, `--text-primary`). No stacking, no fixed column.
+- Both modes share the chip: Daily shows the 100-anchored set rating, Endless shows the live run
+  rating (also anchored at 100). In Endless the numeral takes a heat tint at **120** (`--accent-bet`)
+  and **145** (`--accent-brand`); the delta flash carries the active stake (±5/±10, ±10/±20, ±15/±30).
 - The daily caption owns a fixed **60px slot** (the width of `RATING` at 14px). The `±10` delta
   flash swaps the caption's text - mint for positive, `--accent-incorrect-text` for negative - so
   the numeral, the close button and the left cluster never move when it appears. `RUN` never
