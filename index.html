@@ -898,10 +898,18 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .rv-track.rv-bounce-left { animation: rvBounceLeft 200ms ease-out; }
 @keyframes btnPop { 0% { transform: scale(0.97); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
 .btn-pop { animation: btnPop 200ms cubic-bezier(0.22, 0.61, 0.36, 1); }
+/* ---- Momentum: receipt cascade, verdict pop, streak heat pulse ---- */
+@keyframes tileCascade { from { opacity: 0; transform: scale(0.76); } to { opacity: 1; transform: scale(1); } }
+.tile-cascade { animation: tileCascade 200ms cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 30ms); }
+@keyframes verdictIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.verdict-pop { animation: verdictIn 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: 180ms; }
+@keyframes streakPulse { 0% { transform: scale(1); } 45% { transform: scale(1.16); } 100% { transform: scale(1); } }
+#endless-streak.streak-pulse { animation: streakPulse 220ms cubic-bezier(0.22, 0.61, 0.36, 1); }
 @media (prefers-reduced-motion: reduce) {
   .screen.active, .bk-card, .modal-card, .sheet, #brainprint-modal,
   .bp-radar-poly, .bp-radar-dot, #bp-list .bp-list-row,
-  .rv-track.rv-bounce-right, .rv-track.rv-bounce-left, .btn-pop { animation: none !important; }
+  .rv-track.rv-bounce-right, .rv-track.rv-bounce-left, .btn-pop,
+  .tile-cascade, .verdict-pop, #endless-streak.streak-pulse { animation: none !important; }
 }
 
 /* Feedback strip */
@@ -1236,6 +1244,10 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   50% { transform: scale(1.08); }
   100% { transform: scale(1); }
 }
+/* The results hero also pops on entry: when the run is perfect both run, the flash after the entry.
+   Declared after perfect-flash so it wins the equal-specificity tie for .hero-title. */
+.hero-title.verdict-pop { animation: verdictIn 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both 180ms; }
+.hero-title.verdict-pop.perfect-flash { animation: verdictIn 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both 180ms, perfectPulse .6s ease 420ms; }
 
 /* Toasts */
 #toast-host { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 100; pointer-events: none; }
@@ -4552,7 +4564,9 @@ function rubricStateFor(answer, endless) {
   if (answer.correct) return endless ? 'endless-correct' : (answer.bet ? 'correct-bet' : 'correct');
   return endless ? 'endless-incorrect' : (answer.bet ? 'incorrect-bet' : 'incorrect');
 }
+let homeAnimPending = true;   // one-shot: the receipt cascades when the landing screen opens, not on re-renders
 function showScreen(name) {
+  if (name === 'landing') homeAnimPending = true;
   if (name !== 'playing') cancelFeedback();   // never let a reveal timer fire on another screen
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   $('screen-'+name).classList.add('active');
@@ -4689,7 +4703,8 @@ function renderHub() {
     // Hero numeral is the 100-anchored KNOWIT Rating (old saves are lifted on display)
     rating = resultRating(answers);
     const arch = getArchetype(correct, total, secs, betUsed, betHit, rating);
-    scoreEl.textContent = String(rating);
+    if (homeAnimPending) animateCountUp(scoreEl, rating, { negSign: true });
+    else scoreEl.textContent = String(rating);
     subEl.textContent = `${correct}/${total} · ${fmtDuration(secs)}` + (betUsed > 0 ? ` · ${betHit}/${betUsed} bets` : '');
     // Voice: band headline in place of the verdict, one caption under the points
     const puzzleNo = savedRes.puzzle || getDailyNum();
@@ -4708,8 +4723,10 @@ function renderHub() {
       const cell = document.createElement('div');
       const a = answers[i];
       applyRubricTile(cell, a ? rubricStateFor(a, false) : 'upcoming', i);
+      if (homeAnimPending && !prefersReducedMotion()) { cell.style.setProperty('--i', String(i)); cell.classList.add('tile-cascade'); }
       gridEl.appendChild(cell);
     }
+    if (homeAnimPending) popVerdict(rankEl);
 
     loadHubAggregate(savedRes.puzzle || getDailyNum(), rating);
   } else {
@@ -4721,6 +4738,8 @@ function renderHub() {
     $('hub-agg').style.display = 'none';
     $('hub-agg').textContent = '';
   }
+
+  homeAnimPending = false;
 
   // Zone 3 — career Brainprint bridge
   const bp = brainprintData();
@@ -5445,6 +5464,14 @@ function renderEndlessHUD() {
     streakEl.dataset.val = '0';
   } else {
     animateScoreRoll(streakEl, prevRun, run, { pad: 2 });
+    // heat tiers (5+ amber, 10+ pink) pulse on every consecutive hit
+    if (run > prevRun && run >= 5 && !prefersReducedMotion()) {
+      streakEl.classList.remove('streak-pulse');
+      void streakEl.offsetWidth;
+      streakEl.classList.add('streak-pulse');
+      clearTimeout(streakEl._pulseT);
+      streakEl._pulseT = setTimeout(() => streakEl.classList.remove('streak-pulse'), 260);
+    }
   }
 }
 
@@ -5991,8 +6018,9 @@ function buildDailySharePayload(answers, puzzleNum, streak, channel, topPct, unt
 function renderEndlessSummary(o) {
   const runScore = o.correct;
   $('er-best').textContent = `Best run: ${stats.bestEndless}`;
-  $('er-score').textContent = String(runScore);
+  animateCountUp($('er-score'), runScore);
   $('er-verdict').textContent = `${runScore}/${o.total} correct · ${o.verdict}`;
+  popVerdict($('er-verdict'));
   const diff = stats.bestEndless - runScore;
   const near = $('er-near');
   const recovered = state.endlessRecovered || 0;
@@ -6023,6 +6051,7 @@ function renderEndlessSummary(o) {
     }
     host.appendChild(tile);
   });
+  cascadeTiles(host);
   $('er-meta').textContent = fmtTimeSec(o.totalTimeSec);   // the hero already states the score
 
   // Bridge: best subject of this run
@@ -6128,7 +6157,7 @@ function finishGame(opts = {}) {
   // Hero
   if (state.mode === 'daily') {
     $('hero-score').textContent = String(dailyRating);
-    $('hero-title').className = 'hero-title' + (correct === total ? ' aurora perfect-flash' : '');
+    $('hero-title').className = 'hero-title' + (correct === total ? ' aurora perfect-flash' : '') + ' verdict-pop';
     $('hero-title').innerHTML = `${ICONS[dailyArch.icon]}<span>${dailyArch.name}</span>`;
     $('hero-sub').style.display = 'none';
     $('hero-sub').textContent = `${correct}/${total} correct • Total ${fmtTimeSec(totalTimeSec)} • ${dailyArch.sub}`;
@@ -6226,12 +6255,13 @@ function finishGame(opts = {}) {
     if (a && !a.correct) hasMiss = true;
     visualEl.appendChild(cell);
   }
+  cascadeTiles(visualEl);
   $('grid-hint').textContent = endlessRun ? 'Tap a heart to see what got you.' : 'Tap a miss to see what got you.';
   $('grid-hint').style.display = hasMiss ? 'block' : 'none';
 
   // Stat bar: points / correct / time / bets (placed, never a hard-coded cap)
   // Endless has no points — the primary number is the run instead of a permanent 0.
-  $('stat-pts').textContent = endlessRun ? run : String(dailyRating);
+  animateCountUp($('stat-pts'), endlessRun ? run : dailyRating);
   $('stat-pts-label').textContent = endlessRun ? 'RUN' : 'SCORE';
   $('stat-correct').textContent = `${correct}/${total}`;
   $('stat-time').textContent = fmtTimeSec(totalTimeSec);
@@ -6727,6 +6757,44 @@ function animateScoreRoll(el, fromVal, toVal, options) {
     }
   };
   el._scoreRAF = requestAnimationFrame(step);
+}
+// Post-game hero numbers count up from 0 over 420ms (ease-out cubic). One run per element: a new
+// call cancels the old frame. Negative ratings swap the sign for the drawn bar in .tc-score.
+function animateCountUp(el, targetVal, opts) {
+  if (!el) return;
+  const o = opts || {};
+  if (el._countRAF) { cancelAnimationFrame(el._countRAF); el._countRAF = null; }
+  const target = Math.round(Number(targetVal) || 0);
+  const neg = target < 0;
+  const absTarget = Math.abs(target);
+  const write = (n) => {
+    if (o.negSign) el.innerHTML = (neg ? '<span class="neg-sign">-</span>' : '') + String(n);
+    else el.textContent = String(n);
+  };
+  if (prefersReducedMotion() || absTarget === 0) { write(absTarget); return; }
+  const t0 = performance.now(), dur = 420;
+  const step = now => {
+    const t = Math.min(1, (now - t0) / dur);
+    write(Math.round(absTarget * (1 - Math.pow(1 - t, 3))));
+    if (t < 1) el._countRAF = requestAnimationFrame(step);
+    else { el._countRAF = null; write(absTarget); }
+  };
+  el._countRAF = requestAnimationFrame(step);
+}
+// One-shot helpers for the receipt / results reveal. Classes are set at render time and never
+// touched by tick(), so a countdown refresh cannot replay the cascade.
+function cascadeTiles(host) {
+  if (!host) return;
+  [...host.children].forEach((el, i) => {
+    el.style.setProperty('--i', String(i));
+    if (!prefersReducedMotion()) el.classList.add('tile-cascade');
+  });
+}
+function popVerdict(el) {
+  if (!el || prefersReducedMotion()) return;
+  el.classList.remove('verdict-pop');
+  void el.offsetWidth;
+  el.classList.add('verdict-pop');
 }
 // Staggered card deal. Classes are removed on a timer AND on the first pointerdown, so a fast tap
 // or swipe never waits for the animation to finish before it can move a card.

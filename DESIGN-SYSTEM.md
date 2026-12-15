@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v80 (`knowit-v80`) — screen/sheet/modal transitions, brainprint radar reveal, share payoff.
+Last updated: v81 (`knowit-v81`) — receipt cascade, hero count-up, streak heat pulse.
 
 ---
 
@@ -317,6 +317,10 @@ amber), 16/700 verdict plus 14/400 insight line.
 | Brainprint category rows | 180ms, 25ms per row | `ease-out` |
 | Review carousel boundary | 200ms, ±8px rubber band | `ease-out` |
 | Share / copy confirmation | 200ms, `scale(.97) → 1.02 → 1` + two-note chime | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Receipt tile cascade | 200ms, `scale(.76) → 1`, 30ms per tile | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Verdict headline | 220ms from `translateY(4px)`, 180ms after the tiles | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Hero count-up | 420ms ease-out cubic, rAF, `tabular-nums` | — |
+| Endless heat pulse | 220ms, `scale(1) → 1.16 → 1` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 
 **Gameplay motion rules.** Entrances use the 8px step (`translateY(8px) → 0`); nothing on this
 screen travels further. Every class here is one-shot and is stripped when it finishes (or on the
@@ -330,6 +334,12 @@ digits cannot shift the header.
 340×300 viewBox, `transform-box: view-box`) so an asymmetric polygon expands outward rather than
 sideways; each vertex dot scales about its own `(x, y)` and lands 160ms after the polygon, when the
 web is full size. Category rows follow at 25ms each.
+
+**Momentum reveals.** The receipt strips (home card, results scorecard, endless results) cascade
+left to right at 30ms per tile from `scale(.76)`; the verdict headline follows 180ms later. Hero
+numbers count from 0 over 420ms with the same `tabular-nums` and `3ch` guard as the header. All of
+it is one-shot: the 30-second countdown refresh repaints text only and never re-runs a cascade. The
+endless `RUN` numeral pulses on each consecutive hit once it is in a heat tier (amber 5+, pink 10+).
 
 **Boundary physics.** Sliding past the first or last review slide applies a single 8px rubber-band
 nudge — never `preventDefault`, never claiming the gesture; a vertical drag or a scroll inside
