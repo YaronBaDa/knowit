@@ -4748,12 +4748,36 @@ function renderHub() {
       gridEl.appendChild(cell);
     }
     if (homeAnimPending) popVerdict(rankEl);
+    gridEl.style.display = '';
+    const rvBtnOn = $('btn-view-results');
+    if (rvBtnOn) rvBtnOn.style.display = '';
 
     loadHubAggregate(savedRes.puzzle || getDailyNum(), rating);
   } else {
-    scoreEl.textContent = '—';
-    subEl.textContent = '—';
-    nudgeEl.style.display = 'none';
+    // No receipt on this device (restored stats, or the result key was lost). The most recent
+    // score must still be visible - never an empty hero.
+    const lastRating = Number(stats.lastRating);
+    const completedToday = stats.completedDaily === getToday();
+    const hasSavedScore = completedToday && Number.isFinite(lastRating) && lastRating > 0;
+    if (hasSavedScore) {
+      if (homeAnimPending) animateCountUp(scoreEl, lastRating, { negSign: true });
+      else scoreEl.textContent = String(lastRating);
+      subEl.textContent = Number(stats.lastTotal) > 0
+        ? `${Number(stats.lastCorrect) || 0}/${Number(stats.lastTotal)}`
+        : 'Last score';
+      if (homeAnimPending) popVerdict(rankEl);
+    } else {
+      scoreEl.textContent = '—';
+      subEl.textContent = '—';
+    }
+    gridEl.style.display = 'none';           // no tiles to show without a receipt
+    const rvBtn = $('btn-view-results');
+    if (rvBtn) rvBtn.style.display = 'none';   // nothing to review either
+    // Fill the space with the reason instead of leaving it blank
+    nudgeEl.textContent = hasSavedScore
+      ? 'The question-by-question review for this set is not on this device.'
+      : 'No bets placed. A bet on a sure answer scores double.';
+    nudgeEl.style.display = hasSavedScore ? 'block' : 'none';
     rankEl.textContent = "Today's set complete.";
     if (voiceEl) { voiceEl.style.display = 'none'; voiceEl.textContent = ''; }
     $('hub-agg').style.display = 'none';
@@ -6119,6 +6143,12 @@ function finishGame(opts = {}) {
       stats.lastDate = today;
       stats.maxStreak = Math.max(stats.maxStreak, stats.streak);
       stats.completedDaily = today;
+      // The hero number survives even if the result blob is lost (restore, storage eviction):
+      // the home reads these when there is no per-question receipt to rebuild from.
+      stats.lastRating = resultRating(state.answers);
+      stats.lastCorrect = correct;
+      stats.lastTotal = total;
+      stats.lastPuzzle = getDailyNum();
       // Every 7th consecutive day banks a freeze, up to the cap
       if (stats.streak > 0 && stats.streak % FREEZE_EVERY === 0 && grantFreeze()) _freezeEarned = true;
       // Keep the push record honest: the server decides tonight whether a streak warning is true
@@ -6439,6 +6469,7 @@ function backupPayload() {
       played: stats.played, streak: stats.streak, maxStreak: stats.maxStreak,
       totalCorrect: stats.totalCorrect, totalAnswered: stats.totalAnswered,
       bestEndless: stats.bestEndless, lastDate: stats.lastDate, completedDaily: stats.completedDaily,
+      lastRating: stats.lastRating, lastCorrect: stats.lastCorrect, lastTotal: stats.lastTotal, lastPuzzle: stats.lastPuzzle,
       betsUsed: stats.betsUsed, betsHit: stats.betsHit,
       freezes: stats.freezes, freezeUsedOn: stats.freezeUsedOn,
       categories: stats.categories,
@@ -6482,6 +6513,13 @@ function mergeBackup(obj) {
     stats.lastDate = incDate;
     stats.streak = Math.round(Number(inc.streak) || 0);
     if (typeof inc.completedDaily === 'string' && inc.completedDaily === incDate) stats.completedDaily = incDate;
+  }
+  // The stored score travels with the more recent completed day
+  if ((inc.completedDaily || '') >= (stats.completedDaily || '') && Number.isFinite(Number(inc.lastRating))) {
+    stats.lastRating = Number(inc.lastRating);
+    stats.lastCorrect = Number(inc.lastCorrect) || 0;
+    stats.lastTotal = Number(inc.lastTotal) || 0;
+    stats.lastPuzzle = Number(inc.lastPuzzle) || 0;
   }
   // Categories: keep whichever bucket has more answers (Brainprint comes back, nothing is double counted)
   Object.keys(inc.categories).forEach(key => {
