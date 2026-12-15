@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v79 (`knowit-v79`) — gameplay motion: card deal, winning pop + sheen, score roll, tile stamp.
+Last updated: v80 (`knowit-v80`) — screen/sheet/modal transitions, brainprint radar reveal, share payoff.
 
 ---
 
@@ -309,6 +309,14 @@ amber), 16/700 verdict plus 14/400 insight line.
 | Winning card sheen | 320ms, one diagonal sweep | `ease-out` |
 | Score roll (RATING / RUN) | 260ms, ease-out cubic | rAF, `tabular-nums` |
 | Rubric tile stamp-in | 240ms, `scale(1.28) → .96 → 1` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Screen change (`.screen.active`) | 160ms, `translateY(4px)` | `ease-out` |
+| Sheet entrance | 260ms, `translateY(28px)` with a −2px overshoot at 72% | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Centered modal (`.bk-card`, `.modal-card`) | 180ms, `translateY(8px) scale(.97)` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Brainprint radar polygon | 280ms, `scale(.15) → 1` about the web centre | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Brainprint vertex dots | 180ms, `scale(0) → 1`, 160ms after the polygon | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Brainprint category rows | 180ms, 25ms per row | `ease-out` |
+| Review carousel boundary | 200ms, ±8px rubber band | `ease-out` |
+| Share / copy confirmation | 200ms, `scale(.97) → 1.02 → 1` + two-note chime | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 
 **Gameplay motion rules.** Entrances use the 8px step (`translateY(8px) → 0`); nothing on this
 screen travels further. Every class here is one-shot and is stripped when it finishes (or on the
@@ -318,9 +326,20 @@ else; the bet stamp adds a 2px `--accent-bet` ring during the bounce. The score 
 own frame before starting another, and both counters keep `min-width: 3ch` + `tabular-nums` so
 digits cannot shift the header.
 
+**Radar geometry.** The Brainprint polygon scales about the web's true centre (`cx, cy` in the
+340×300 viewBox, `transform-box: view-box`) so an asymmetric polygon expands outward rather than
+sideways; each vertex dot scales about its own `(x, y)` and lands 160ms after the polygon, when the
+web is full size. Category rows follow at 25ms each.
+
+**Boundary physics.** Sliding past the first or last review slide applies a single 8px rubber-band
+nudge — never `preventDefault`, never claiming the gesture; a vertical drag or a scroll inside
+`.rv-slide` still wins.
+
 Every entrance animation has a `prefers-reduced-motion: reduce` bypass that skips it (the sheet,
-the bet peek, the last-heart pulse, the card deal, the winning pop and sheen, the tile stamp) — and
-the score roll snaps to its final value instead of rolling.
+the bet peek, the last-heart pulse, the card deal, the winning pop and sheen, the tile stamp, the
+screen change, the modal cards, the radar reveal, the row stagger and the share pop) — and the
+score roll snaps to its final value instead of rolling, and the review boundary adds no class at
+all.
 
 ---
 

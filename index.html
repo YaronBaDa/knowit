@@ -341,9 +341,13 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   border-top-left-radius: 20px; border-top-right-radius: 20px; border-top: 1px solid rgba(255, 255, 255, 0.1);
   padding: 12px 20px max(24px, env(safe-area-inset-bottom));
   box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45);
-  animation: sheetUp .24s cubic-bezier(0.22, 0.61, 0.36, 1);
+  animation: sheetUp .26s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
-@keyframes sheetUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes sheetUp {
+  0% { transform: translateY(28px); opacity: 0; }
+  72% { transform: translateY(-2px); opacity: 1; }
+  100% { transform: translateY(0); opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
 .sheet-handle { width: 36px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.18); margin: 0 auto 12px; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -873,6 +877,31 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   .rubric-tile.tile-stamp, .rubric-tile.tile-stamp.rubric-correct-bet,
   .rubric-tile.tile-stamp.rubric-incorrect-bet { animation: none !important; }
   .option-btn.correct .option-body::after { display: none; }
+}
+
+/* ---- Motion: screens, modals, brainprint reveal, review boundary ---- */
+@keyframes screenIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.screen.active { animation: screenIn 160ms ease-out both; }
+@keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.bk-card, .modal-card { animation: modalIn 180ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+@keyframes bpEnter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+#brainprint-modal { animation: bpEnter 180ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+@keyframes bpPoly { from { opacity: 0; transform: scale(0.15); } to { opacity: 1; transform: scale(1); } }
+.bp-radar-poly { animation: bpPoly 280ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+@keyframes bpDot { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+.bp-radar-dot { animation: bpDot 180ms cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: 160ms; }
+@keyframes bpRowIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+#bp-list .bp-list-row { animation: bpRowIn 180ms ease-out both; animation-delay: calc(var(--bp-i, 0) * 25ms); }
+@keyframes rvBounceRight { 0% { transform: translateX(0); } 35% { transform: translateX(8px); } 100% { transform: translateX(0); } }
+@keyframes rvBounceLeft { 0% { transform: translateX(0); } 35% { transform: translateX(-8px); } 100% { transform: translateX(0); } }
+.rv-track.rv-bounce-right { animation: rvBounceRight 200ms ease-out; }
+.rv-track.rv-bounce-left { animation: rvBounceLeft 200ms ease-out; }
+@keyframes btnPop { 0% { transform: scale(0.97); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+.btn-pop { animation: btnPop 200ms cubic-bezier(0.22, 0.61, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .screen.active, .bk-card, .modal-card, .sheet, #brainprint-modal,
+  .bp-radar-poly, .bp-radar-dot, #bp-list .bp-list-row,
+  .rv-track.rv-bounce-right, .rv-track.rv-bounce-left, .btn-pop { animation: none !important; }
 }
 
 /* Feedback strip */
@@ -2189,6 +2218,11 @@ class AudioEngine {
     const mult = Math.pow(2, Math.min(12, Math.max(0, semitones)) / 12);
     this._ring(523.25 * mult, 0.34, 0.09);
     setTimeout(() => this._ring(783.99 * mult, 0.3, 0.07), 55);
+  }
+  // Share / copy confirmation: two rising notes (E5 then A5), 45ms apart
+  share() {
+    this._ring(659.25, 0.16, 0.07);
+    setTimeout(() => this._ring(880, 0.22, 0.07), 45);
   }
   // Lost heart / missed bet: low sub-bass thud
   thud() { this._sweep(145, 55, 'sine', 0.22, 0.16); }
@@ -3887,9 +3921,10 @@ function brainprintSVG(d, opts = {}) {
   const nodes = g.map(p => {
     if (!p.active) return '';
     const x = p.x.toFixed(2), y = p.y.toFixed(2);
-    if (p.betsWon > p.betsLost) return `<circle cx="${x}" cy="${y}" r="9" fill="rgba(224,168,85,0.18)"/><circle cx="${x}" cy="${y}" r="5" fill="#E0A855"/>`;
-    if ((p.betsWon + p.betsLost) > 0) return `<circle cx="${x}" cy="${y}" r="5" fill="#1F181C" stroke="#E0A855" stroke-width="2"/>`;
-    return `<circle cx="${x}" cy="${y}" r="3.5" fill="#F454B0"/>`;
+    const dotStyle = `class="bp-radar-dot" style="transform-box: view-box; transform-origin: ${x}px ${y}px"`;
+    if (p.betsWon > p.betsLost) return `<circle ${dotStyle} cx="${x}" cy="${y}" r="9" fill="rgba(224,168,85,0.18)"/><circle ${dotStyle} cx="${x}" cy="${y}" r="5" fill="#E0A855"/>`;
+    if ((p.betsWon + p.betsLost) > 0) return `<circle ${dotStyle} cx="${x}" cy="${y}" r="5" fill="#1F181C" stroke="#E0A855" stroke-width="2"/>`;
+    return `<circle ${dotStyle} cx="${x}" cy="${y}" r="3.5" fill="#F454B0"/>`;
   }).join('');
   const labels = g.map(p => {
     const lines = splitRadarLabel(p.category);
@@ -3920,7 +3955,7 @@ function brainprintSVG(d, opts = {}) {
   return `<svg viewBox="0 0 ${vw} ${vh}" role="img" aria-label="Category accuracy radar">
     ${rings}${spokes}
     <polygon points="${poly}" fill="none" stroke="#F454B0" stroke-width="2" stroke-linejoin="round"/>
-    <polygon points="${poly}" fill="rgba(244, 84, 176, 0.22)" stroke="url(#knowit-grad)" stroke-width="2" stroke-linejoin="round"/>
+    <polygon class="bp-radar-poly" style="transform-box: view-box; transform-origin: ${cx}px ${cy}px" points="${poly}" fill="rgba(244, 84, 176, 0.22)" stroke="url(#knowit-grad)" stroke-width="2" stroke-linejoin="round"/>
     ${nodes}
     ${labels}
   </svg>`;
@@ -4024,9 +4059,10 @@ function renderBrainprint() {
     list.appendChild(empty);
   }
   // Always the same 6 umbrellas, in the same order as the spokes above
-  d.rows.forEach(r => {
+  d.rows.forEach((r, ri) => {
     const row = document.createElement('div');
     row.className = 'bp-list-row';
+    row.style.setProperty('--bp-i', String(ri));
     const left = document.createElement('div');
     left.className = 'bp-cat';
     left.appendChild(makeCategoryBadge(r.category));
@@ -4261,6 +4297,7 @@ async function shareBrainprint() {
       try {
         await navigator.share({ title: 'My KNOWIT Brainprint', text, files: [file] });
         flashShareLabel(btn, 'Shared ✓', restore, 1800);
+        shareFeedback(btn);
         btn.disabled = false;
         return;
       } catch (err) {
@@ -4270,6 +4307,7 @@ async function shareBrainprint() {
     downloadBlob(blob, 'knowit-brainprint.png');
     const copied = await copyPlainText(text);
     flashShareLabel(btn, copied ? 'Saved & Copied ✓' : 'Saved ✓', restore, 2000);
+    shareFeedback(btn);
   } catch (e) {
     toast('Could not build the Brainprint image.');
   }
@@ -6951,6 +6989,42 @@ function reviewGo(i) {
   track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
 }
 
+// Rubber-band at the ends: dragging right on Q1 or left on Q10 nudges the track 8px and back.
+// Never preventDefault, never claims the gesture - vertical scrolling inside .rv-slide wins.
+(function reviewEdgeBounce() {
+  const track = $('rv-track');
+  if (!track) return;
+  let sx = 0, sy = 0, armed = false, fired = false;
+  const start = (x, y) => { sx = x; sy = y; armed = true; fired = false; };
+  const move = (x, y) => {
+    if (!armed || fired) return;
+    const dx = x - sx, dy = y - sy;
+    if (Math.abs(dx) < 12 || Math.abs(dy) > Math.abs(dx)) return;
+    const max = track.scrollWidth - track.clientWidth;
+    let dir = 0;
+    if (dx > 0 && track.scrollLeft <= 1) dir = 1;
+    else if (dx < 0 && track.scrollLeft >= max - 1) dir = -1;
+    if (!dir) return;
+    fired = true;
+    if (prefersReducedMotion()) return;
+    const cls = dir > 0 ? 'rv-bounce-right' : 'rv-bounce-left';
+    track.classList.remove('rv-bounce-right', 'rv-bounce-left');
+    void track.offsetWidth;
+    track.classList.add(cls);
+    setTimeout(() => track.classList.remove(cls), 240);
+  };
+  const end = () => { armed = false; };
+  track.addEventListener('touchstart', e => { const t = e.touches[0]; if (t) start(t.clientX, t.clientY); }, { passive: true });
+  track.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) move(t.clientX, t.clientY); }, { passive: true });
+  track.addEventListener('touchend', end, { passive: true });
+  track.addEventListener('touchcancel', end, { passive: true });
+  // desktop / pointer fallback (touch already covered above, so ignore touch pointers here)
+  track.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') start(e.clientX, e.clientY); });
+  track.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') move(e.clientX, e.clientY); });
+  track.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') end(); });
+  track.addEventListener('pointercancel', e => { if (e.pointerType !== 'touch') end(); });
+})();
+
 // Swiping / track scrolling drives the scrubber and the dock.
 $('rv-track').addEventListener('scroll', () => {
   if (rv.raf) return;
@@ -7016,11 +7090,26 @@ function setBtnLabel(btn, txt) {
   const l = btn.querySelector('.btn-label');
   if (l) l.textContent = txt; else btn.textContent = txt;
 }
+// Sharing succeeded: chime + haptic tick + a 200ms button pop. One helper so every share path
+// (challenge, copy, endless share, brainprint share) rewards the same way.
+function popButton(btn) {
+  if (!btn || prefersReducedMotion()) return;
+  btn.classList.remove('btn-pop');
+  void btn.offsetWidth;
+  btn.classList.add('btn-pop');
+  setTimeout(() => btn.classList.remove('btn-pop'), 220);
+}
+function shareFeedback(btn) {
+  try { audio.share(); } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate(10);
+  popButton(btn);
+}
 function copyText(text, btn, label, onResult) {
   const done = () => {
     if (btn) {
       setBtnLabel(btn, 'Copied! ✓'); btn.classList.add('btn-copied');
       setTimeout(()=>{ setBtnLabel(btn, label); btn.classList.remove('btn-copied'); }, 1800);
+      shareFeedback(btn);
     }
     if (onResult) onResult(true);
   };
@@ -7068,6 +7157,7 @@ function shareChallenge(btn) {
   if (navigator.share) {
     navigator.share({ title: 'KNOWIT', text }).then(()=>{
       setBtnLabel(btn, 'Shared! ✓'); setTimeout(()=>setBtnLabel(btn, shareCtaLabel()), 1500);
+      shareFeedback(btn);
     }).catch(()=>{});
   } else {
     copyText(text, btn, shareCtaLabel());
@@ -7083,6 +7173,7 @@ function copyGridOnly(btn) {
     btn.classList.add('btn-copied');
     btn.innerHTML = '<span class="copy-ok" aria-hidden="true">✓</span>';
     setTimeout(()=>{ btn.classList.remove('btn-copied'); btn.innerHTML = prev; }, 1800);
+    shareFeedback(btn);
   };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(done).catch(()=>{});
