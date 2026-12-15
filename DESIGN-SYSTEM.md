@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v81 (`knowit-v81`) — receipt cascade, hero count-up, streak heat pulse.
+Last updated: v82 (`knowit-v82`) — two-way question slide, bolder screen and brainprint transitions.
 
 ---
 
@@ -304,14 +304,18 @@ amber), 16/700 verdict plus 14/400 insight line.
 | Correct / wrong dwell | 1500ms / 3500ms | — |
 | Delta flash | shown 1200ms | `opacity .2s` |
 | Heart loss | 500ms pop | `ease` |
-| Card deal (question stem + 4 options) | 140ms, options staggered 0/25/50/75ms | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Question exit (stem + dock) | 140ms, `translateX(0) → -20px`, fade out | `ease-in` |
+| Question deal in (stem) | 240ms, `translateX(20px) → 0` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Option cards deal in | 240ms, `translateX(16px) → 0`, staggered 0/30/60/90ms | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 | Winning card spring-pop | 240ms, `scale(1) → 1.02 → 1` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 | Winning card sheen | 320ms, one diagonal sweep | `ease-out` |
 | Score roll (RATING / RUN) | 260ms, ease-out cubic | rAF, `tabular-nums` |
 | Rubric tile stamp-in | 240ms, `scale(1.28) → .96 → 1` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
-| Screen change (`.screen.active`) | 160ms, `translateY(4px)` | `ease-out` |
+| Screen change (`.screen.active`) | 240ms, `translateY(16px) scale(.985)` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 | Sheet entrance | 260ms, `translateY(28px)` with a −2px overshoot at 72% | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 | Centered modal (`.bk-card`, `.modal-card`) | 180ms, `translateY(8px) scale(.97)` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Brainprint screen in | 260ms, `translateY(24px) → 0` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Brainprint screen out | 200ms, `translateY(0) → 24px`, fade | `ease-in` |
 | Brainprint radar polygon | 280ms, `scale(.15) → 1` about the web centre | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 | Brainprint vertex dots | 180ms, `scale(0) → 1`, 160ms after the polygon | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 | Brainprint category rows | 180ms, 25ms per row | `ease-out` |
@@ -322,8 +326,11 @@ amber), 16/700 verdict plus 14/400 insight line.
 | Hero count-up | 420ms ease-out cubic, rAF, `tabular-nums` | — |
 | Endless heat pulse | 220ms, `scale(1) → 1.16 → 1` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 
-**Gameplay motion rules.** Entrances use the 8px step (`translateY(8px) → 0`); nothing on this
-screen travels further. Every class here is one-shot and is stripped when it finishes (or on the
+**Gameplay motion rules.** Question changes are two-way and unmistakable: the stem and dock exit
+20px to the left over 140ms (`ease-in`), then the next stem deals in from `translateX(20px)` over
+240ms with the four cards following at 16px on a 30ms stagger. The dock drops `pointer-events`
+during the exit and every deal class is stripped afterwards, so a fast tap or swipe is never
+blocked. Nothing travels further than 24px in either direction. Every class here is one-shot and is stripped when it finishes (or on the
 first pointer-down), so it can never fight `.swiping`, `.bet-locked`, `.correct`, `.wrong` or
 `.dimmed`. The winning card's sheen is a `::after` on `.option-body` — mint at 24% alpha, nothing
 else; the bet stamp adds a 2px `--accent-bet` ring during the bounce. The score roll cancels its

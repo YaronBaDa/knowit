@@ -853,9 +853,12 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 /* ---- Motion: card deal, winning pop + sheen, tile stamp -------------------
    Entry uses translateY(8px) (4px grid). Everything here is one-shot and is stripped
    after it runs, so it can never fight swiping / bet-locked / correct / wrong / dimmed. */
-@keyframes dealIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-.question-stage.deal-in { animation: dealIn 140ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
-.option-btn.deal-in { animation: dealIn 140ms cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: calc(var(--deal-i, 0) * 25ms); }
+@keyframes dealIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+.question-stage.deal-in { animation: dealIn 240ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+@keyframes cardDeal { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+.option-btn.deal-in { animation: cardDeal 240ms cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: calc(var(--deal-i, 0) * 30ms); }
+@keyframes qExit { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(-20px); } }
+.question-stage.q-exit, #options-grid.q-exit { animation: qExit 140ms ease-in both; pointer-events: none; }
 @keyframes winPop { 0% { transform: scale(1); } 45% { transform: scale(1.02); } 100% { transform: scale(1); } }
 .option-btn.correct { animation: winPop 240ms cubic-bezier(0.22, 0.61, 0.36, 1); }
 .option-btn.correct .option-body::after {
@@ -880,12 +883,14 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 
 /* ---- Motion: screens, modals, brainprint reveal, review boundary ---- */
-@keyframes screenIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-.screen.active { animation: screenIn 160ms ease-out both; }
+@keyframes screenIn { from { opacity: 0; transform: translateY(16px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.screen.active { animation: screenIn 240ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
 @keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .bk-card, .modal-card { animation: modalIn 180ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
-@keyframes bpEnter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-#brainprint-modal { animation: bpEnter 180ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+@keyframes bpEnter { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+#brainprint-modal { animation: bpEnter 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+@keyframes bpExit { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(24px); } }
+#brainprint-modal.bp-closing { animation: bpExit 200ms ease-in both; pointer-events: none; }
 @keyframes bpPoly { from { opacity: 0; transform: scale(0.15); } to { opacity: 1; transform: scale(1); } }
 .bp-radar-poly { animation: bpPoly 280ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
 @keyframes bpDot { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
@@ -909,7 +914,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   .screen.active, .bk-card, .modal-card, .sheet, #brainprint-modal,
   .bp-radar-poly, .bp-radar-dot, #bp-list .bp-list-row,
   .rv-track.rv-bounce-right, .rv-track.rv-bounce-left, .btn-pop,
-  .tile-cascade, .verdict-pop, #endless-streak.streak-pulse { animation: none !important; }
+  .tile-cascade, .verdict-pop, #endless-streak.streak-pulse,
+  .question-stage.q-exit, #options-grid.q-exit, #brainprint-modal.bp-closing { animation: none !important; }
 }
 
 /* Feedback strip */
@@ -4109,13 +4115,28 @@ function renderBrainprint() {
 }
 function openBrainprint() {
   track('brainprint_open');
+  clearTimeout(closeBrainprint._t);
+  const m = $('brainprint-modal');
+  m.classList.remove('bp-closing');
   renderBrainprint();
-  $('brainprint-modal').style.display = 'flex';
-  $('brainprint-modal').setAttribute('aria-hidden', 'false');
+  m.style.display = 'flex';
+  m.setAttribute('aria-hidden', 'false');
 }
 function closeBrainprint() {
-  $('brainprint-modal').style.display = 'none';
-  $('brainprint-modal').setAttribute('aria-hidden', 'true');
+  const m = $('brainprint-modal');
+  if (prefersReducedMotion() || m.style.display === 'none') {
+    m.classList.remove('bp-closing');
+    m.style.display = 'none';
+    m.setAttribute('aria-hidden', 'true');
+    return;
+  }
+  m.classList.add('bp-closing');
+  clearTimeout(closeBrainprint._t);
+  closeBrainprint._t = setTimeout(() => {
+    m.classList.remove('bp-closing');
+    m.style.display = 'none';
+    m.setAttribute('aria-hidden', 'true');
+  }, 200);
 }
 
 // ---- Brainprint PNG export (720x900 canvas card) ----
@@ -5708,7 +5729,7 @@ function advanceAfterFeedback() {
   if (state.mode === 'endless' && state.currentQ >= state.questions.length) {
     for (let i=0; i<5; i++) state.questions.push(getRandomQuestion());
   }
-  renderQuestion();
+  slideOutQuestion(renderQuestion);
   if (state.mode === 'endless') renderEndlessHUD();
 }
 function maybeSkipFeedback() {
@@ -6817,13 +6838,29 @@ function dealInQuestion() {
     void btn.offsetWidth;
     btn.classList.add('deal-in');
   });
-  dealInQuestion._t = setTimeout(stripDealIn, 420);
+  dealInQuestion._t = setTimeout(stripDealIn, 380);
 }
 function stripDealIn() {
   clearTimeout(dealInQuestion._t);
   const stage = document.querySelector('.question-stage');
   if (stage) stage.classList.remove('deal-in');
   document.querySelectorAll('#options-grid .option-btn.deal-in').forEach(b => b.classList.remove('deal-in'));
+}
+// Outgoing question: slide left + fade (140ms) before the next one is rendered, so advancing never
+// cuts. The cards stop taking taps the moment the exit starts.
+function slideOutQuestion(then) {
+  const stage = document.querySelector('.question-stage');
+  const grid = $('options-grid');
+  clearTimeout(slideOutQuestion._t);
+  if (prefersReducedMotion() || !stage || !grid || !grid.children.length) { then(); return; }
+  stripDealIn();
+  stage.classList.add('q-exit');
+  grid.classList.add('q-exit');
+  slideOutQuestion._t = setTimeout(() => {
+    stage.classList.remove('q-exit');
+    grid.classList.remove('q-exit');
+    then();
+  }, 140);
 }
 
 function syncDailyRating(delta) {
