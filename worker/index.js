@@ -284,6 +284,117 @@ async function handleAuth(request, env, url, origin) {
   return json({ error: 'not_found' }, 404, origin);
 }
 
+// ---------------------------------------------------------------- Funnel events
+//
+//   POST /event                    { name, props?, playerId }  → { ok: true }
+//   GET  /stats/events?days=7[&…]                              → { days: { YYYY-MM-DD: { n, players, e } } }
+//
+// First-party, cookieless product analytics: how many people land, start, finish, share and
+// come back. One JSON blob per UTC day under `ev:{date}` and one short-lived
+// `pv:{date}:{pid}` key per player per day so a day can report a unique-player count.
+// No IPs, no answers, no names, nothing that identifies a person.
+//
+// The event names and their dimensions are fixed here, and every dimension value is bucketed
+// server-side, so a crafted POST can neither grow the blob nor invent a field.
+
+const EVENTS = {
+  landing_view:     { source: 'label', is_duel: 'bool', returning: 'bool' },
+  daily_start:      { resumed: 'bool', is_duel: 'bool' },
+  daily_complete:   { correct: 'int10', bets_used: 'int10', streak: 'bucket' },
+  endless_start:    {},
+  endless_complete: { run: 'bucket' },
+  share_tap:        { type: 'label', method: 'label' },
+  brainprint_open:  {},
+  duel_accept:      {},
+  duel_result:      { outcome: 'label' },
+  question_abandon: { q_index: 'int10' },
+};
+const DIM_MAX_KEYS = 16;          // distinct values kept per dimension; the rest fold into "other"
+const EVENT_BODY_MAX = 1024;      // characters of JSON accepted for one event
+const EVENT_DAY_MAX = 250000;     // events per UTC day before writes stop (blob size guard)
+const PLAYER_TTL_SEC = 60 * 24 * 60 * 60;
+const STATS_DAYS_MAX = 31;
+const STATS_PAGE_GUARD = 20;      // 20 × 1000 players per day is the ceiling for the unique count
+
+function utcDayString(ms) {
+  return new Date(ms).toISOString().slice(0, 10);
+}
+function labelValue(value) {
+  const s = String(value == null ? '' : value).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 16);
+  return s || 'other';
+}
+function dimValue(kind, value) {
+  if (kind === 'bool') return (value === true || value === 'true' || value === 'y' || value === 1) ? 'y' : 'n';
+  if (kind === 'int10') {
+    const n = Math.trunc(Number(value));
+    return Number.isFinite(n) ? String(Math.max(0, Math.min(10, n))) : 'x';
+  }
+  if (kind === 'bucket') {
+    const n = Math.max(0, Math.trunc(Number(value)) || 0);
+    return n === 0 ? '0' : n <= 2 ? '1-2' : n <= 5 ? '3-5' : n <= 9 ? '6-9' : n <= 19 ? '10-19' : n <= 49 ? '20-49' : '50+';
+  }
+  return labelValue(value);
+}
+
+async function handleEvent(request, env, origin) {
+  const text = await request.text();
+  if (text.length > EVENT_BODY_MAX) return json({ error: 'too_large' }, 413, origin);
+  let body;
+  try { body = JSON.parse(text); } catch (e) { return json({ error: 'bad_json' }, 400, origin); }
+  if (!body || typeof body !== 'object') return json({ error: 'bad_body' }, 400, origin);
+  const name = String(body.name || '');
+  if (!Object.prototype.hasOwnProperty.call(EVENTS, name)) return json({ error: 'bad_event' }, 400, origin);
+  const dims = EVENTS[name];
+  const pid = (typeof body.playerId === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(body.playerId)) ? body.playerId : '';
+
+  const now = Date.now();
+  const day = utcDayString(now);
+  const key = 'ev:' + day;
+  const blob = (await env.STATS.get(key, 'json')) || { n: 0, e: {} };
+  if (!blob.e || typeof blob.e !== 'object') blob.e = {};
+  if ((blob.n || 0) >= EVENT_DAY_MAX) return json({ ok: true, capped: true }, 200, origin);
+  blob.n = (blob.n || 0) + 1;
+
+  const ev = blob.e[name] || (blob.e[name] = { n: 0, d: {} });
+  ev.n = (ev.n || 0) + 1;
+  if (!ev.d || typeof ev.d !== 'object') ev.d = {};
+  const props = (body.props && typeof body.props === 'object') ? body.props : {};
+  for (const field of Object.keys(dims)) {
+    if (!Object.prototype.hasOwnProperty.call(props, field)) continue;
+    const val = dimValue(dims[field], props[field]);
+    const bucket = ev.d[field] || (ev.d[field] = {});
+    if (Object.prototype.hasOwnProperty.call(bucket, val)) bucket[val]++;
+    else if (Object.keys(bucket).length < DIM_MAX_KEYS) bucket[val] = 1;
+    else bucket.other = (bucket.other || 0) + 1;
+  }
+
+  await env.STATS.put(key, JSON.stringify(blob));
+  if (pid) await env.STATS.put('pv:' + day + ':' + pid, '1', { expirationTtl: PLAYER_TTL_SEC });
+  return json({ ok: true }, 200, origin);
+}
+
+async function handleEventStats(url, env, origin) {
+  const asked = parseInt(url.searchParams.get('days') || '', 10);
+  const days = isInt(asked, 1, STATS_DAYS_MAX) ? asked : 7;
+  const end = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate());
+  const out = {};
+  for (let i = days - 1; i >= 0; i--) {
+    const day = utcDayString(end - i * 86400000);
+    const blob = (await env.STATS.get('ev:' + day, 'json')) || { n: 0, e: {} };
+    let players = 0;
+    let cursor;
+    let pages = 0;
+    do {
+      const page = await env.STATS.list({ prefix: 'pv:' + day + ':', limit: 1000, cursor });
+      players += (page.keys || []).length;
+      cursor = page.cursor;
+      pages++;
+    } while (cursor && pages < STATS_PAGE_GUARD);
+    out[day] = { n: blob.n || 0, players, e: blob.e || {} };
+  }
+  return json({ days: out }, 200, origin);
+}
+
 export default {
   
   async fetch(request, env) {
@@ -316,6 +427,14 @@ export default {
     const minute = Math.floor(Date.now() / 60000);
     if (await rateLimited(env, request, minute)) {
       return json({ error: 'rate_limited' }, 429, origin);
+    }
+
+    // Funnel counters: one POST per client event, one GET for the daily roll-up.
+    if (request.method === 'POST' && url.pathname === '/event') {
+      return handleEvent(request, env, origin);
+    }
+    if (request.method === 'GET' && url.pathname === '/stats/events') {
+      return handleEventStats(url, env, origin);
     }
 
     if (request.method === 'POST' && url.pathname === '/submit') {

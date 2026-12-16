@@ -165,6 +165,36 @@ Then set `API_BASE` in `index.html` to that origin and commit. The Worker only a
 `https://yaronbada.github.io` (plus local dev origins), and accepts puzzle numbers for today or
 yesterday UTC only. KV is eventually consistent — a lost increment just nudges a percentage.
 
+## Funnel analytics (first-party)
+
+`track(name, props)` in `index.html` feeds two sinks, both fire-and-forget and silent on failure:
+
+1. **The worker's own counters** — `POST /event` with `{ name, props, playerId }`, always on while
+   `API_BASE` is set. Per UTC day under `ev:{date}` it stores a count per event and a count per
+   **bucketed** dimension value (correct 0–10, bets 0–10, streak and endless run in buckets, short
+   labels for source / share type / method / duel outcome). Unknown events and unknown props are
+   dropped, and every dimension keeps at most 16 distinct values with the rest folded into
+   `other`. One `pv:{date}:{playerId}` key per player per day (60-day TTL) gives the day its
+   unique-player count. No IPs, no answers, no names.
+2. **Plausible** — only when `PLAUSIBLE_DOMAIN` in `index.html` is set to a real domain. Empty (the
+   default) means no third-party script is loaded at all.
+
+Events: `landing_view{source,is_duel,returning}`, `daily_start{resumed,is_duel}`,
+`daily_complete{correct,bets_used,streak}`, `endless_start`, `endless_complete{run}`,
+`share_tap{type,method}`, `brainprint_open`, `duel_accept`, `duel_result{outcome}`,
+`question_abandon{q_index}`.
+
+Read it back — one object per day, the last N days (1–31, default 7):
+
+```bash
+curl -s 'https://knowit-stats.ybachmandagan.workers.dev/stats/events?days=7'
+# { "days": { "2026-12-16": { "n": 42, "players": 9, "e": { "landing_view": { "n": 9, "d": { "source": { "direct": 9 } } } } } } }
+```
+
+The funnel is `landing_view.n` → `daily_start.n` → `daily_complete.n` → `share_tap.n`; `players` is
+the DAU line, and `landing_view.d.source` splits share channels (`c` copy, `g` challenge, `h` hub,
+`b` brainprint, `direct`). `node tools/tests/worker-events.test.mjs` pins the contract.
+
 ## Local development
 
 ```bash

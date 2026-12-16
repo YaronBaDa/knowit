@@ -15,6 +15,9 @@ node tools/tests/push-client.test.js
 
 # worker: RFC 8291 encryption round-trip, VAPID JWT, cron decisions, dedupe, paging, 410 pruning
 VAPID_PUBLIC=… VAPID_PRIVATE=… node tools/tests/worker-push.test.mjs
+
+# worker: funnel events — bucketing, dimension caps, TTLs, paged unique players, rate limit
+node tools/tests/worker-events.test.mjs
 ```
 
 The worker test is the one to run after touching `worker/index.js`: it decrypts the body the sender

@@ -1,6 +1,6 @@
 # KNOWIT — handover
 
-Last updated **2026-12-14** · last code commit **`678fcbd`** · service worker **`knowit-v78`** · Day 27 of 150.
+Last updated **2026-12-16** · last code commit **`2f26e1a`** · service worker **`knowit-v87`** · Day 29 of 150.
 
 A daily general-knowledge game: ten questions, one set a day, the same set for everyone, plus an
 endless mode with three lives. It is one HTML file served statically, with a Cloudflare Worker for
@@ -246,6 +246,21 @@ a verified `MAIL_FROM`, or gate the link on `ok && mail`.
   that never delivers.
 - **Settings rows are the tap target**, not the 48×28 pill; locked rows are inert rather than hidden
   when the reason is actionable (iOS install, permission denied).
+
+---
+
+## 16. Funnel analytics
+
+First-party and cookieless, on the stats worker: `POST /event` and `GET /stats/events?days=N`.
+One `ev:{YYYY-MM-DD}` KV blob per UTC day (counts per whitelisted event and per bucketed
+dimension, max 16 distinct values each) plus `pv:{date}:{pid}` keys with a 60-day TTL for the
+unique-player count. Event names and dimensions are fixed server-side, so a crafted POST cannot
+grow the blob. The Plausible placeholder script is gone — Plausible is opt-in via
+`PLAUSIBLE_DOMAIN` in `index.html` (empty = no third-party request at all).
+
+Counters are a worker version, not a site asset: they only start when the worker is deployed.
+Read: `curl -s https://knowit-stats.ybachmandagan.workers.dev/stats/events?days=7`. Harness:
+`node tools/tests/worker-events.test.mjs`. Contract and event list: README §Funnel analytics.
 
 ---
 

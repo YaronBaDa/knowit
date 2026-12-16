@@ -10,8 +10,8 @@
 <link rel="icon" type="image/png" sizes="64x64" href="https://yaronbada.github.io/knowit/favicon.png">
 <link rel="apple-touch-icon" href="https://yaronbada.github.io/knowit/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<!-- Analytics (Plausible). Replace YOUR_DOMAIN_HERE with the real domain; every call goes through track() -->
-<script defer data-domain="YOUR_DOMAIN_HERE" src="https://plausible.io/js/script.js"></script>
+<!-- Analytics: first-party counters on the worker (POST /event), no third-party script unless
+     PLAUSIBLE_DOMAIN is set below. Every call goes through track(). -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="KNOWIT">
 <meta property="og:title" content="KNOWIT — Daily Trivia">
@@ -3525,6 +3525,10 @@ const SITE_URL = 'https://yaronbada.github.io/knowit/';
 // TODO: point this at the deployed Cloudflare Worker (see worker/README notes in README.md).
 // Empty = aggregation is skipped entirely and the game behaves exactly as before.
 const API_BASE = 'https://knowit-stats.ybachmandagan.workers.dev';
+// Optional third-party analytics. Leave empty to skip the script entirely; the worker's own
+// /event counters are always on when API_BASE is set. Set to e.g. 'fadeagain.com' once a
+// Plausible site exists and track() will mirror every event there as well.
+const PLAUSIBLE_DOMAIN = '';
 const AGG_MIN_PERCENTILE = 2;   // "Top X% today" + the share-text tag need at least two players
 const AGG_MIN_HARDEST = 20;     // the "Hardest today" line waits for a real sample
 const HOLD_IDS = new Set(['p11','p23','p32','sp13','g36']);   // time-sensitive answers, excluded until reviewed
@@ -3563,11 +3567,38 @@ let ENTRY_SOURCE = getChannelParam();
 window.ENTRY_SOURCE = ENTRY_SOURCE;
 
 // ---- Analytics: one wrapper so the provider can be swapped; never throws, never blocks ----
+// Two sinks, both fire-and-forget: Plausible only when PLAUSIBLE_DOMAIN is set, and the
+// worker's own cookieless /event counter (always on, first-party, no consent banner needed).
+function initPlausible() {
+  try {
+    if (!PLAUSIBLE_DOMAIN || window.plausible) return;
+    const s = document.createElement('script');
+    s.defer = true;
+    s.dataset.domain = PLAUSIBLE_DOMAIN;
+    s.src = 'https://plausible.io/js/script.js';
+    document.head.appendChild(s);
+  } catch (e) {}
+}
+function sendEvent(name, props) {
+  if (!API_BASE) return;
+  const playerId = getPlayerId();
+  if (!playerId) return;
+  try {
+    fetchWithTimeout(API_BASE + '/event', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name, props: props || {}, playerId }),
+      keepalive: true,
+    }, 2000).catch(() => {});
+  } catch (e) {}
+}
 function track(name, props) {
   try {
     if (typeof window.plausible === 'function') window.plausible(name, { props });
-  } catch(e) {}
+  } catch (e) {}
+  sendEvent(name, props);
 }
+initPlausible();
 function currentSource() {
   try {
     if (typeof ENTRY_SOURCE === 'string' && ENTRY_SOURCE) return ENTRY_SOURCE;
