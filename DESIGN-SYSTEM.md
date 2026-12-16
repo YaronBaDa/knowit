@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v82 (`knowit-v82`) — two-way question slide, bolder screen and brainprint transitions.
+Last updated: v86 (`knowit-v86`) — choreographed Brainprint radar bloom, 100-anchored Endless rating.
 
 ---
 
@@ -317,11 +317,11 @@ amber), 16/700 verdict plus 14/400 insight line.
 | Screen change (`.screen.active`) | 240ms, `translateY(16px) scale(.985)` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 | Sheet entrance | 260ms, `translateY(28px)` with a −2px overshoot at 72% | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 | Centered modal (`.bk-card`, `.modal-card`) | 180ms, `translateY(8px) scale(.97)` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
-| Brainprint screen in | 260ms, `translateY(24px) → 0` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Brainprint screen in | 200ms, `translateY(16px) → 0` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 | Brainprint screen out | 200ms, `translateY(0) → 24px`, fade | `ease-in` |
-| Brainprint radar polygon | 280ms, `scale(.15) → 1` about the web centre | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
-| Brainprint vertex dots | 180ms, `scale(0) → 1`, 160ms after the polygon | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
-| Brainprint category rows | 180ms, 25ms per row | `ease-out` |
+| Brainprint radar polygon | 680ms, `scale(.04) → 1.04` at 78% → 1, **140ms after** the modal, about the web centre | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Brainprint vertex dots | 260ms, `scale(0) → 1.25 → 1`, sequential at `540ms + i × 45ms` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Brainprint category rows | 260ms from `translateY(8px)`, sequential at `180ms + i × 45ms` | `ease-out` |
 | Review carousel boundary | 200ms, ±8px rubber band | `ease-out` |
 | Share / copy confirmation | 200ms, `scale(.97) → 1.02 → 1` + two-note chime | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 | Receipt tile cascade | 200ms, `scale(.76) → 1`, 30ms per tile | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
@@ -342,8 +342,11 @@ digits cannot shift the header.
 
 **Radar geometry.** The Brainprint polygon scales about the web's true centre (`cx, cy` in the
 340×300 viewBox, `transform-box: view-box`) so an asymmetric polygon expands outward rather than
-sideways; each vertex dot scales about its own `(x, y)` and lands 160ms after the polygon, when the
-web is full size. Category rows follow at 25ms each.
+sideways. The reveal is choreographed, not instant: the modal settles in 200ms, the polygon waits
+140ms then blooms for 680ms from `scale(.04)` with a small overshoot (`1.04` at 78%), the vertex
+dots ping around the perimeter from `540ms` at 45ms intervals (each about its own `(x, y)`), and
+the category rows cascade from `180ms` at 45ms each. The whole read takes just under a second and
+ends settled. Opening the screen re-renders the radar, so it replays every time.
 
 **Momentum reveals.** The receipt strips (home card, results scorecard, endless results) cascade
 left to right at 30ms per tile from `scale(.76)`; the verdict headline follows 180ms later. Hero

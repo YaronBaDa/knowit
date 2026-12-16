@@ -891,16 +891,25 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .screen.active { animation: screenIn 240ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
 @keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .bk-card, .modal-card { animation: modalIn 180ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
-@keyframes bpEnter { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-#brainprint-modal { animation: bpEnter 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+@keyframes bpEnter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+#brainprint-modal { animation: bpEnter 200ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
 @keyframes bpExit { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(24px); } }
 #brainprint-modal.bp-closing { animation: bpExit 200ms ease-in both; pointer-events: none; }
-@keyframes bpPoly { from { opacity: 0; transform: scale(0.15); } to { opacity: 1; transform: scale(1); } }
-.bp-radar-poly { animation: bpPoly 280ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
-@keyframes bpDot { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
-.bp-radar-dot { animation: bpDot 180ms cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: 160ms; }
-@keyframes bpRowIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-#bp-list .bp-list-row { animation: bpRowIn 180ms ease-out both; animation-delay: calc(var(--bp-i, 0) * 25ms); }
+@keyframes bpPoly {
+  0% { opacity: 0; transform: scale(0.04); }
+  20% { opacity: 1; }
+  78% { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.bp-radar-poly { transform-box: view-box; animation: bpPoly 680ms cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: 140ms; }
+@keyframes bpDot {
+  0% { opacity: 0; transform: scale(0); }
+  70% { opacity: 1; transform: scale(1.25); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.bp-radar-dot { transform-box: view-box; animation: bpDot 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: calc(540ms + var(--i, 0) * 45ms); }
+@keyframes bpRowIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+#bp-list .bp-list-row { animation: bpRowIn 260ms ease-out both; animation-delay: calc(180ms + var(--bp-i, 0) * 45ms); }
 @keyframes rvBounceRight { 0% { transform: translateX(0); } 35% { transform: translateX(8px); } 100% { transform: translateX(0); } }
 @keyframes rvBounceLeft { 0% { transform: translateX(0); } 35% { transform: translateX(-8px); } 100% { transform: translateX(0); } }
 .rv-track.rv-bounce-right { animation: rvBounceRight 200ms ease-out; }
@@ -3962,10 +3971,10 @@ function brainprintSVG(d, opts = {}) {
   const rings = [1, 2, 3].map(i => `<circle cx="${cx}" cy="${cy}" r="${(maxR * i / 3).toFixed(2)}" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>`).join('');
   const spokes = g.map(p => `<line x1="${cx}" y1="${cy}" x2="${(cx + p.cos * maxR).toFixed(2)}" y2="${(cy + p.sin * maxR).toFixed(2)}" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>`).join('');
   const poly = g.map(p => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ');
-  const nodes = g.map(p => {
+  const nodes = g.map((p, nodeIdx) => {
     if (!p.active) return '';
     const x = p.x.toFixed(2), y = p.y.toFixed(2);
-    const dotStyle = `class="bp-radar-dot" style="transform-box: view-box; transform-origin: ${x}px ${y}px"`;
+    const dotStyle = `class="bp-radar-dot" style="--i: ${nodeIdx}; transform-box: view-box; transform-origin: ${x}px ${y}px"`;
     if (p.betsWon > p.betsLost) return `<circle ${dotStyle} cx="${x}" cy="${y}" r="9" fill="rgba(224,168,85,0.18)"/><circle ${dotStyle} cx="${x}" cy="${y}" r="5" fill="#E0A855"/>`;
     if ((p.betsWon + p.betsLost) > 0) return `<circle ${dotStyle} cx="${x}" cy="${y}" r="5" fill="#1F181C" stroke="#E0A855" stroke-width="2"/>`;
     return `<circle ${dotStyle} cx="${x}" cy="${y}" r="3.5" fill="#F454B0"/>`;
