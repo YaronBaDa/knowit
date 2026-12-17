@@ -1,6 +1,6 @@
 # KNOWIT — handover
 
-Last updated **2026-12-17** · last code commit **`3e13b72`** · service worker **`knowit-v89`** · Day 30 of 150.
+Last updated **2026-12-17** · last code commit **`4336645`** · service worker **`knowit-v91`** · Day 30 of 150.
 
 A daily general-knowledge game: ten questions, one set a day, the same set for everyone, plus an
 endless mode with three lives. It is one HTML file served statically, with a Cloudflare Worker for

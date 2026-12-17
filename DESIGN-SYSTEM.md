@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v86 (`knowit-v86`) — choreographed Brainprint radar bloom, 100-anchored Endless rating.
+Last updated: v91 (`knowit-v91`) — bare live score chip (RATING/RUN label removed), 3-card Daily Summary, flat bet tiles.
 
 ---
 
