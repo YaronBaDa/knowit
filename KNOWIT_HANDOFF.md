@@ -1,6 +1,6 @@
 # KNOWIT — handover
 
-Last updated **2026-12-17** · last code commit **`2f26e1a`** · service worker **`knowit-v88`** · Day 30 of 150.
+Last updated **2026-12-17** · last code commit **`3e13b72`** · service worker **`knowit-v89`** · Day 30 of 150.
 
 A daily general-knowledge game: ten questions, one set a day, the same set for everyone, plus an
 endless mode with three lives. It is one HTML file served statically, with a Cloudflare Worker for
@@ -198,21 +198,23 @@ Email magic link, no passwords. `POST /auth/request` → 15-minute single-use to
 `GET /auth/verify` → 90-day session in an `Authorization` header (no cookie, because Safari rejects
 `SameSite=None`); `/auth/sync` stores a ≤24 KB snapshot; sign-in merges with `mergeBackup()`.
 
-**Blocker:** `/auth/health` currently returns `{"ok":true,"mail":false}` — D1 is bound but there is no
-`RESEND_KEY`, so no email can be sent. The client gates the sign-in link on `ok` only
-(`index.html` ~line 6503), so the link is **visible and broken**. Two ways out: set `RESEND_KEY` +
-a verified `MAIL_FROM`, or gate the link on `ok && mail`.
+**Current state:** `/auth/health` returns `{"ok":true,"mail":false}` — D1 is bound but there is no
+`RESEND_KEY`, so no email can be sent. The client gates the Sign in link on `ok && mail` (cached as
+`mail`), so the link is **hidden** until Resend is configured; an existing session still sees
+`Account`. To go live: set `RESEND_KEY` + a verified `MAIL_FROM`; the link appears on the next
+health check (within 24 h, or clear `knowit_auth_ok_at`).
 
 ## 12. Open items, in priority order
 
-1. **Redeploy the worker** (`npx wrangler deploy`) — the repo has `/push/status`; production does not.
+1. **Redeploy the worker** (`npx wrangler deploy`) — the repo has `/push/status` and the funnel
+   endpoints `/event` + `/stats/events`; production has none of them, so analytics records nothing.
 2. **Delete a stray KV record** written during a CORS check:
    `npx wrangler kv key delete --namespace-id=7a605d20cc234bba88809f93e3c5faa9 "push:sub:2dd6a3a684956bd31445348d20c8c44c5b452cfa54c31ebbc4b97c26cec7c109"`
 3. **Prove push end to end** on a real device (Chrome Android): enable in Settings, confirm the next
    08:00 nudge arrives. Nothing has been delivered through FCM/APNs yet — encryption, cron and the
    client contract are all verified, delivery is not.
 4. **Brave Android** — unresolved; parking it until the Chrome path is proven.
-5. **Accounts visibility** — either configure Resend or hide the link until it works (see §11).
+5. **Configure Resend** to turn accounts on — the Sign in link is already hidden until then (see §11).
 6. **Android PWA splash** shows the app name in system Roboto with a fixed gap; not styleable from
    the page. Accept or supply a different splash approach.
 7. **No CI.** Everything is verified by hand before pushing. GitHub Actions running the three

@@ -6714,7 +6714,7 @@ function restoreBackup() {
 // behaves exactly as before.
 const AUTH_BASE = 'https://knowit-stats.ybachmandagan.workers.dev';
 const AUTH_KEY = 'knowit_session';
-const AUTH_OK_KEY = 'knowit_auth_ok';        // '1' when the worker says sign-in is available
+const AUTH_OK_KEY = 'knowit_auth_ok';        // 'mail' when the worker can both sign in and send mail
 const AUTH_OK_AT = 'knowit_auth_ok_at';      // last time that was checked (ms)
 let AUTH_EMAIL = '';
 let authPushTimer = null;
@@ -6788,10 +6788,14 @@ function renderAuthLink(ok) {
   btn.hidden = !show;
   btn.textContent = signedIn ? 'Account' : 'Sign in';
 }
+// The Sign in link only appears when the worker can actually deliver the magic link: a Sign in
+// button that answers "could not send the email" is worse than no button. An existing session
+// still sees "Account" so it can sync and sign out. The cached "ready" marker is `mail`, not `1`,
+// so players whose 24 h cache predates this check fall back to hidden instead of stale-visible.
 async function authHealthCheck() {
   const r = await authCall('/auth/health', { timeout: 4000 });
-  const ok = r.ok && r.data && r.data.ok === true;
-  try { localStorage.setItem(AUTH_OK_KEY, ok ? '1' : '0'); localStorage.setItem(AUTH_OK_AT, String(Date.now())); } catch (e) {}
+  const ok = !!(r.ok && r.data && r.data.ok === true && r.data.mail === true);
+  try { localStorage.setItem(AUTH_OK_KEY, ok ? 'mail' : '0'); localStorage.setItem(AUTH_OK_AT, String(Date.now())); } catch (e) {}
   renderAuthLink(ok);
   return ok;
 }
@@ -6799,7 +6803,7 @@ async function authHealthCheck() {
 function authHealthCached() {
   try {
     const at = parseInt(localStorage.getItem(AUTH_OK_AT) || '0', 10) || 0;
-    return Date.now() - at < 24 * 3600 * 1000 ? localStorage.getItem(AUTH_OK_KEY) === '1' : null;
+    return Date.now() - at < 24 * 3600 * 1000 ? localStorage.getItem(AUTH_OK_KEY) === 'mail' : null;
   } catch (e) { return null; }
 }
 

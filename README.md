@@ -105,7 +105,8 @@ npx wrangler deploy
 ```
 
 Until `DB` has a real id the whole `/auth/*` group answers `503 not_configured` and the
-Sign in link never appears, so a half-configured deploy is invisible rather than broken.
+Sign in link never appears, and it also stays hidden while `/auth/health` answers `mail:false` (no
+`RESEND_KEY` yet), so a half-configured deploy is invisible rather than broken.
 
 ## Adding questions safely
 
