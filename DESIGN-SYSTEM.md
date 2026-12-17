@@ -257,21 +257,24 @@ Single 60px row, two clusters:
 - Inventory glyphs are **14px, solid-filled**: bet bolts in `--accent-bet`, hearts in
   `--accent-incorrect`; spent bolts and lost hearts are the same solid silhouette in
   `rgba(255,255,255,0.16)` — never an outline.
-- Right cluster: **one inline score chip** (4px internal gap), then **8px**, then the 40px close
-  button.
-- The chip is a single row on one baseline: **14/400 caption** (`RATING` / `RUN`, `0.04em`
-  tracking, `--text-secondary`) + **8px gap** + **16/700 numeral** (`tabular-nums`,
-  `min-width: 3ch`, right-aligned, `--text-primary`). No stacking, no fixed column.
+- Right cluster: **one score chip**, then **8px**, then the 40px close button. The chip has
+  **no text label in either mode** — `RATING` / `RUN` are gone. At rest it is the bare
+  **16/700 numeral** (`tabular-nums`, `min-width: 3ch`, right-aligned, `--text-primary`); after
+  an answer a transient **14/700 delta flash** (`+5`, `−10`, `+30`, … `tabular-nums`) appears to
+  its left for 1.2s — mint (`--accent-correct`) for a gain, `--accent-incorrect-text` for a loss —
+  then the span goes `hidden` again.
+- Chip anatomy: `inline-flex; align-items: baseline; justify-content: flex-end; gap: 4px;
+  margin-left: auto; margin-right: 8px; flex-shrink: 0; white-space: nowrap`. The flash widens
+  the chip leftward into the slack; the numeral's right edge and the close button never move.
 - Both modes share the chip: Daily shows the 100-anchored set rating, Endless shows the live run
   rating (also anchored at 100). In Endless the numeral takes a heat tint at **120** (`--accent-bet`)
   and **145** (`--accent-brand`); the delta flash carries the active stake (±5/±10, ±10/±20, ±15/±30).
-- The daily caption owns a fixed **60px slot** (the width of `RATING` at 14px). The `±10` delta
-  flash swaps the caption's text - mint for positive, `--accent-incorrect-text` for negative - so
-  the numeral, the close button and the left cluster never move when it appears. `RUN` never
-  swaps, so the endless chip keeps its natural width.
 
-Width budget at 360px (328px of content): logo 24 + 4 + label ≈105 (`ENDLESS · Q12`) + 4 + bolts
-or hearts 50 + chip ≈97 + 8 + close 40.
+Width budget at 360px (328px of content): logo 24 + 4 + label ≈105 (`ENDLESS · Q15`) + 4 +
+bolts or hearts 50 + chip 33 (`3ch`) + 8 + close 40, with ≈64px of slack left over. Worst case
+`ENDLESS · Q105` at 360: bolts → chip **50px** at rest, chip **33px** wide (62px with `+30`, which
+still leaves **21px** to the bolts), chip ends 8px before the close button — no wrap, no overlap,
+close fixed at x 304.
 
 ### 7.8 Rubric tiles
 

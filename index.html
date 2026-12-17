@@ -138,17 +138,19 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .game-header h1 { margin: 0; }
 .game-header .meta { color: var(--ink-faint); }
 /* One score chip for both modes, on one baseline with everything else in the header:
-   caption (14/400, tracked, secondary) + numeral (16/700, tabular). The caption owns a fixed
-   60px slot so the ±10 flash can replace the word without moving the number or the close button. */
+   the live numeral alone (16/700, tabular, min-width 3ch) with a transient 14/700 delta
+   flash beside it. No text prefix: the caption slot and its RATING/RUN label are gone. */
 .game-score-chip {
   display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 4px;
   margin-left: auto; margin-right: 8px; flex-shrink: 0; white-space: nowrap;
 }
-.game-score-label {
-  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
-  line-height: var(--lh-icon); letter-spacing: 0.04em; color: var(--text-secondary); white-space: nowrap;
+.game-score-delta {
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold);
+  line-height: var(--lh-icon); font-variant-numeric: tabular-nums; white-space: nowrap;
+  transition: color .2s ease;
 }
-#daily-rating .game-score-label { min-width: 60px; text-align: right; }
+.game-score-delta.pos { color: var(--accent-correct); }
+.game-score-delta.neg { color: var(--accent-incorrect-text); }
 .game-score-value {
   font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold);
   line-height: var(--lh-icon); font-variant-numeric: tabular-nums;
@@ -165,13 +167,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .header-lives .life svg { width: 14px; height: 14px; display: block; }
 #daily-live-score.tier-2 { color: var(--accent-bet); }
 #daily-live-score.tier-3 { color: var(--accent-brand); }
-#endless-streak.tier-2 { color: var(--accent-bet); }
-#endless-streak.tier-3 { color: var(--accent-brand); }
-/* The caption line shows RATING at rest and the delta for 1.2s after an answer, so the chip
-   never changes width and the number never shifts. */
-#daily-score-delta { transition: color .2s ease; }
-#daily-score-delta.pos { color: var(--accent-correct); }
-#daily-score-delta.neg { color: var(--accent-incorrect-text); }
 .header-actions { display: flex; align-items: center; gap: 0; margin-left: auto; }   /* spacing owned by the chip's margin-right */
 .icon-btn {
   width: var(--btn-h-sm); height: var(--btn-h-sm); border-radius: var(--btn-r); border: 1px solid rgba(255, 255, 255, 0.14);
@@ -913,13 +908,11 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .tile-cascade { animation: tileCascade 200ms cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 30ms); }
 @keyframes verdictIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 .verdict-pop { animation: verdictIn 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: 180ms; }
-@keyframes streakPulse { 0% { transform: scale(1); } 45% { transform: scale(1.16); } 100% { transform: scale(1); } }
-#endless-streak.streak-pulse { animation: streakPulse 220ms cubic-bezier(0.22, 0.61, 0.36, 1); }
 @media (prefers-reduced-motion: reduce) {
   .screen.active, .bk-card, .modal-card, .sheet, #brainprint-modal,
   .bp-radar-poly, .bp-radar-dot, #bp-list .bp-list-row,
   .rv-track.rv-bounce-right, .rv-track.rv-bounce-left, .btn-pop,
-  .tile-cascade, .verdict-pop, #endless-streak.streak-pulse,
+  .tile-cascade, .verdict-pop,
   .question-stage.q-exit, #options-grid.q-exit, #brainprint-modal.bp-closing { animation: none !important; }
 }
 
@@ -1886,12 +1879,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
       </div>
       <div class="header-actions">
         <div class="game-score-chip" id="daily-rating" style="display:none;">
-          <span class="game-score-label" id="daily-score-delta" aria-hidden="true">RATING</span>
+          <span class="game-score-delta" id="daily-score-delta" aria-hidden="true" hidden></span>
           <span class="game-score-value" id="daily-live-score">100</span>
-        </div>
-        <div class="game-score-chip" id="endless-score" style="display:none;">
-          <span class="game-score-label">RUN</span>
-          <span class="game-score-value" id="endless-streak">00</span>
         </div>
         <button class="icon-btn" id="btn-close" aria-label="Quit">✕</button>
       </div>
@@ -5691,53 +5680,16 @@ function renderProgressStrip(stampIdx) {
   }
 }
 // ---- Endless HUD ----
-// Hearts and RUN are header chips now, so the question starts at the same height in both modes.
+// Bolts/hearts share the left slot; the bare live rating is the right-hand chip in both modes.
 function showEndlessChips(on) {
-  // Hearts are retired: Endless is a rating run, so the header is the Daily header - bolts on the
-  // left, the same RATING chip on the right.
+  // One header in both modes: bolts/bets on the left, the bare live rating on the right.
   $('endless-lives').style.display = 'none';
-  $('endless-score').style.display = 'none';
   $('header-pips').style.display = on ? 'flex' : 'none';
   syncDailyRating();
 }
 function renderEndlessHUD() {
   updateBetUI();
   syncDailyRating();
-  return;
-  /* legacy heart HUD below is unreachable: hearts were replaced by the rating chip */
-  const hearts = Array.from({length:GAUNTLET_LIVES},(_,i)=>{
-    const lost = i >= state.endlessLives;
-    const cls = 'life' + (lost ? ' lost' : '')
-      + (lost && i === lostIdx ? ' pop' : '')
-      + (!lost && state.endlessLives === 1 && i === 0 ? ' last-heart' : '');
-    return `<span class="${cls}">${ICONS.heart}</span>`;
-  }).join('');
-  const gainBadge = state.heartGain ? '<span class="heart-gain-badge">+1 ♥</span>' : '';
-  $('endless-lives').innerHTML = hearts + gainBadge
-    + (lostIdx !== null && lostIdx !== undefined ? '<span class="heart-loss-badge">-1 ♥</span>' : '');
-  state.lastLostHeart = null;
-  // RUN = total questions lasted this run, guarded so a 0-correct run reads 0
-  const correctSoFar = state.answers.filter(a => a.correct).length;
-  const run = correctSoFar > 0 ? state.answers.length : 0;
-  const streakEl = $('endless-streak');
-  streakEl.className = (run >= 10 ? 'tier-3' : run >= 5 ? 'tier-2' : '');
-  const prevRun = Number(streakEl.dataset.val !== undefined ? streakEl.dataset.val : streakEl.textContent);
-  if (run === 0) {
-    // a new run resets to 00 immediately - rolling backwards would look like lost progress
-    if (streakEl._scoreRAF) { cancelAnimationFrame(streakEl._scoreRAF); streakEl._scoreRAF = null; }
-    streakEl.textContent = '00';
-    streakEl.dataset.val = '0';
-  } else {
-    animateScoreRoll(streakEl, prevRun, run, { pad: 2 });
-    // heat tiers (5+ amber, 10+ pink) pulse on every consecutive hit
-    if (run > prevRun && run >= 5 && !prefersReducedMotion()) {
-      streakEl.classList.remove('streak-pulse');
-      void streakEl.offsetWidth;
-      streakEl.classList.add('streak-pulse');
-      clearTimeout(streakEl._pulseT);
-      streakEl._pulseT = setTimeout(() => streakEl.classList.remove('streak-pulse'), 260);
-    }
-  }
 }
 
 // Crimson vignette + question shake + haptics when a heart is lost
@@ -7070,16 +7022,19 @@ function syncDailyRating(delta) {
   // Heat tiers only mean something in Endless, where the rating has no ceiling
   scoreEl.classList.toggle('tier-2', state.mode === 'endless' && rating >= 120 && rating < 145);
   scoreEl.classList.toggle('tier-3', state.mode === 'endless' && rating >= 145);
-  const caption = $('daily-score-delta');
-  if (!caption) return;
+  // Transient delta flash only: "+5"/"−10" beside the numeral for 1.2s, then gone. No label at rest.
+  const deltaEl = $('daily-score-delta');
+  if (!deltaEl) return;
   if (typeof delta === 'number' && delta !== 0) {
-    caption.textContent = (delta > 0 ? '+' : '−') + Math.abs(delta);
-    caption.classList.toggle('pos', delta > 0);
-    caption.classList.toggle('neg', delta < 0);
+    deltaEl.hidden = false;
+    deltaEl.textContent = (delta > 0 ? '+' : '−') + Math.abs(delta);
+    deltaEl.classList.toggle('pos', delta > 0);
+    deltaEl.classList.toggle('neg', delta < 0);
     clearTimeout(syncDailyRating._t);
     syncDailyRating._t = setTimeout(() => {
-      caption.textContent = 'RATING';
-      caption.classList.remove('pos', 'neg');
+      deltaEl.hidden = true;
+      deltaEl.textContent = '';
+      deltaEl.classList.remove('pos', 'neg');
     }, 1200);
   }
 }
