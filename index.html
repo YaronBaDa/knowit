@@ -1114,121 +1114,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 .ds-endless .btn-outline-brand svg { width: 16px; height: 16px; flex-shrink: 0; }
 
-/* ---- Nano Banana 3 diffusion loader + reveal (Results, fresh completion only) ---- */
-#screen-results { position: relative; }
-.results-reveal-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
-#screen-results.is-preparing .results-reveal-body {
-  opacity: 0; filter: blur(24px) saturate(1.25); transform: scale(1.04);
-  will-change: opacity, filter, transform;
-}
-#screen-results.is-revealed .results-reveal-body {
-  opacity: 1; filter: blur(0px) saturate(1); transform: scale(1);
-  will-change: opacity, filter, transform;
-  transition: opacity 420ms ease-out, filter 560ms cubic-bezier(0.22, 1, 0.36, 1), transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.results-sheen {
-  position: absolute; inset: 0; z-index: 21; pointer-events: none; opacity: 0;
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.12) 50%, transparent 70%);
-}
-#screen-results.is-revealed .results-sheen { animation: resultsSheen 560ms ease-out 1 both; }
-@keyframes resultsSheen {
-  0% { opacity: 0; transform: translate3d(-48%, 0, 0); }
-  35% { opacity: 1; }
-  100% { opacity: 0; transform: translate3d(48%, 0, 0); }
-}
-.nb-results-loader {
-  position: absolute; inset: 0; z-index: 20; overflow: hidden; background: var(--bg-canvas);
-  pointer-events: none; opacity: 0; transition: opacity 400ms ease-out;
-}
-.nb-results-loader.is-active { opacity: 1; }
-/* Layer 1 — brand-tuned liquid aurora mesh */
-.nb-aurora { position: absolute; inset: 0; filter: blur(44px) saturate(1.35); transform: scale(1.2); }
-.nb-orb { position: absolute; width: 240px; height: 240px; border-radius: 50%; will-change: transform; }
-.nb-orb-1 { left: -48px; top: 8%; background: radial-gradient(circle, rgba(244, 84, 176, 0.85), transparent 65%); animation: nbOrbit1 7s ease-in-out infinite alternate; }
-.nb-orb-2 { right: -48px; top: 16%; background: radial-gradient(circle, rgba(168, 85, 247, 0.85), transparent 65%); animation: nbOrbit2 8s ease-in-out infinite alternate; }
-.nb-orb-3 { left: 12%; bottom: -64px; background: radial-gradient(circle, rgba(109, 40, 217, 0.78), transparent 65%); animation: nbOrbit3 9s ease-in-out infinite alternate; }
-.nb-orb-4 { right: 8%; bottom: -32px; background: radial-gradient(circle, rgba(224, 168, 85, 0.55), transparent 60%); animation: nbOrbit4 6s ease-in-out infinite alternate; }
-@keyframes nbOrbit1 {
-  0% { transform: translate3d(-24px, 0, 0) scale(1); }
-  25% { transform: translate3d(16px, -32px, 0) scale(1.12); }
-  50% { transform: translate3d(48px, 16px, 0) scale(0.94); }
-  75% { transform: translate3d(16px, 48px, 0) scale(1.08); }
-  100% { transform: translate3d(-24px, 16px, 0) scale(1.04); }
-}
-@keyframes nbOrbit2 {
-  0% { transform: translate3d(24px, 0, 0) scale(1.04); }
-  25% { transform: translate3d(-16px, 32px, 0) scale(0.94); }
-  50% { transform: translate3d(-48px, -16px, 0) scale(1.12); }
-  75% { transform: translate3d(-16px, -48px, 0) scale(1); }
-  100% { transform: translate3d(24px, -16px, 0) scale(1.06); }
-}
-@keyframes nbOrbit3 {
-  0% { transform: translate3d(0, 24px, 0) scale(0.96); }
-  33% { transform: translate3d(32px, -16px, 0) scale(1.14); }
-  66% { transform: translate3d(-32px, -32px, 0) scale(1.02); }
-  100% { transform: translate3d(-16px, 32px, 0) scale(1.08); }
-}
-@keyframes nbOrbit4 {
-  0% { transform: translate3d(-16px, -16px, 0) scale(1); }
-  50% { transform: translate3d(24px, -32px, 0) scale(1.2); }
-  100% { transform: translate3d(-8px, 16px, 0) scale(0.9); }
-}
-/* Layer 2 — frosted diffuser + diagonal shimmer sweep */
-.nb-shimmer {
-  position: absolute; inset: 0; overflow: hidden;
-  background: rgba(20, 15, 18, 0.22);
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-}
-.nb-shimmer::after {
-  content: ''; position: absolute; inset: -40%;
-  background: linear-gradient(115deg, transparent 25%, rgba(244, 84, 176, 0.16) 45%, rgba(255, 255, 255, 0.18) 50%, transparent 75%);
-  animation: nbSweep 1.6s ease-in-out infinite;
-}
-@keyframes nbSweep {
-  0% { transform: translate3d(-60%, 0, 0); }
-  100% { transform: translate3d(60%, 0, 0); }
-}
-/* Layer 3 — semantic micro-sparkles (4px dots, twinkling between 2px and 3px) */
-.nb-sparkles { position: absolute; inset: 0; }
-.nb-sparkle { position: absolute; width: 4px; height: 4px; border-radius: 50%; opacity: 0; animation: nbTwinkle 1.6s ease-in-out infinite; }
-.nb-sparkle-0 { background: var(--text-primary); }
-.nb-sparkle-1 { background: var(--accent-correct); }
-.nb-sparkle-2 { background: var(--accent-bet); }
-@keyframes nbTwinkle {
-  0%, 100% { opacity: 0.16; transform: scale(0.5); }
-  50% { opacity: 0.92; transform: scale(0.75); }
-}
-/* Layer 4 — centred status pill */
-.nb-status-pill {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  padding: 8px 16px; border-radius: 9999px;
-  background: rgba(31, 24, 28, 0.72);
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
-}
-.nb-star { width: 16px; height: 16px; flex-shrink: 0; display: block; color: var(--accent-brand); animation: nbStarPulse 1.2s ease-in-out infinite; }
-@keyframes nbStarPulse {
-  0%, 100% { transform: scale(1); opacity: 0.92; }
-  50% { transform: scale(1.16); opacity: 1; }
-}
-#nb-status-text {
-  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold);
-  line-height: var(--lh-icon); letter-spacing: 0.04em; color: var(--text-primary);
-}
-@media (prefers-reduced-motion: reduce) {
-  .nb-orb, .nb-shimmer::after, .nb-sparkle, .nb-star { animation: none !important; }
-  /* The page-level reduced-motion reset forces every duration to 0.001ms; the reveal keeps a
-     single 150ms opacity fade (no blur, no scale, no orbital motion). */
-  .nb-results-loader { transition: opacity 150ms ease-out !important; }
-  #screen-results.is-preparing .results-reveal-body { filter: none !important; transform: none !important; }
-  #screen-results.is-revealed .results-reveal-body {
-    filter: none !important; transform: none !important;
-    transition: opacity 150ms ease-out !important;
-  }
-  #screen-results.is-revealed .results-sheen { display: none; animation: none !important; }
-}
-
 /* ---- Endless run summary: its own three-zone layout; daily blocks are hidden here ---- */
 #screen-results.is-endless .daily-summary,
 #screen-results.is-endless .results-footer { display: none !important; }
@@ -2059,7 +1944,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 
   <!-- RESULTS -->
   <div id="screen-results" class="screen">
-    <div class="results-reveal-body" id="results-reveal-body">
     <div class="game-header">
       <div class="hub-brand">
         <span class="logo-mark-sm" aria-hidden="true">
@@ -2188,24 +2072,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
     <div class="results-footer" id="results-footer">
       <button class="link-home" id="btn-home">Home</button>
     </div>
-    </div>
-
-    <!-- Nano Banana 3 diffusion loader: aurora mesh → frosted diffuser → sparkles → status pill -->
-    <div class="nb-results-loader" id="nb-results-loader" aria-hidden="true">
-      <div class="nb-aurora">
-        <span class="nb-orb nb-orb-1"></span>
-        <span class="nb-orb nb-orb-2"></span>
-        <span class="nb-orb nb-orb-3"></span>
-        <span class="nb-orb nb-orb-4"></span>
-      </div>
-      <div class="nb-shimmer"></div>
-      <div class="nb-sparkles" id="nb-sparkles"></div>
-      <div class="nb-status-pill">
-        <svg class="nb-star" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
-        <span id="nb-status-text">Calculating score...</span>
-      </div>
-    </div>
-    <div class="results-sheen" aria-hidden="true"></div>
   </div>
 
   <!-- Review Answers — swipeable question carousel -->
@@ -6523,8 +6389,7 @@ function finishGame(opts = {}) {
     if (state.mode === 'daily') { saveResult(); clearProgress(); }
   }
 
-  // Results screen — the diffusion loader plays only on a fresh playing → results transition
-  const freshFinish = state.screen === 'playing';
+  // Results screen
   showScreen('results');
   // A duel run is consumed on results — drop the URL param so a refresh can't replay it
   if (!unranked) clearDuelParam();
@@ -6675,9 +6540,6 @@ function finishGame(opts = {}) {
   // Confetti for perfect daily
   if (!unranked && state.mode === 'daily' && correct === total) launchConfetti();
 
-  // Nano Banana 3 diffusion loader + reveal: fresh completion only (never a reopen or replay)
-  if (freshFinish) triggerResultsDiffusion(state.mode === 'endless' ? 'endless' : 'daily');
-
   // Every finished run ends on Results — the hero verdict and the Share CTA are the payoff.
   // A returning player (or Home) still lands on the post-completion hub via renderLanding().
 }
@@ -6693,53 +6555,6 @@ function viewTodaysResults(duelOverride) {
   state.duel = duelOverride || r.duel || null;
   state.answers = r.answers.map((a,i)=>({ ...a, q: (state.questions[i] && state.questions[i].id === a.id) ? state.questions[i] : null }));
   finishGame({ replay: true });
-}
-
-// ---- Nano Banana 3 diffusion loader: only on a fresh playing → results transition ----
-let nbRevealSeq = 0;
-let nbSparklesBuilt = false;
-function buildNbSparkles() {
-  if (nbSparklesBuilt) return;
-  const host = $('nb-sparkles');
-  if (!host) return;
-  nbSparklesBuilt = true;
-  const rnd = mulberry32(0x4e42);
-  for (let i = 0; i < 20; i++) {
-    const dot = document.createElement('span');
-    dot.className = 'nb-sparkle nb-sparkle-' + (i % 3);   // bone white, mint, amber
-    dot.style.left = (4 + Math.floor(rnd() * 92)) + '%';
-    dot.style.top = (4 + Math.floor(rnd() * 92)) + '%';
-    const dur = 1.2 + rnd();                             // 1.2s – 2.2s
-    dot.style.animationDuration = dur.toFixed(2) + 's';
-    dot.style.animationDelay = (-rnd() * dur).toFixed(2) + 's';
-    host.appendChild(dot);
-  }
-}
-function triggerResultsDiffusion(mode) {
-  const screen = $('screen-results'), loader = $('nb-results-loader'), status = $('nb-status-text');
-  if (!screen || !loader || !status) return;
-  status.textContent = mode === 'endless' ? 'Tallying run...' : 'Calculating score...';
-  buildNbSparkles();
-  const token = ++nbRevealSeq;
-  screen.classList.remove('is-revealed', 'is-preparing');
-  loader.classList.remove('is-active');
-  void screen.offsetWidth;                 // flush the pre-reveal state so the reveal can transition
-  screen.classList.add('is-preparing');
-  loader.classList.add('is-active');
-  const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const buildMs = reduced ? 0 : 750;
-  requestAnimationFrame(() => {
-    setTimeout(() => {
-      if (token !== nbRevealSeq) return;
-      loader.classList.remove('is-active');
-      screen.classList.remove('is-preparing');
-      screen.classList.add('is-revealed');
-      setTimeout(() => {
-        if (token !== nbRevealSeq) return;
-        screen.classList.remove('is-revealed');   // drops the transition + will-change once done
-      }, 600);
-    }, buildMs);
-  });
 }
 
 // ---- Duel pre-game modal ----
