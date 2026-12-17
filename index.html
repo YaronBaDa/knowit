@@ -615,7 +615,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 
 /* ---- Unified rubric tile: ONE design for in-game, home and results ---- */
 .rubric-tile {
-  height: 24px; border-radius: 4px; border: none;
+  height: 24px; border-radius: 4px; border: none; box-shadow: none;
   display: flex; align-items: center; justify-content: center;
   background: rgba(255, 255, 255, 0.06);
 }
@@ -623,11 +623,10 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 /* in-game pending states */
 .rubric-current { background: #2B2227; border: 1.5px solid rgba(255, 255, 255, 0.45); }
 .rubric-upcoming { background: rgba(255, 255, 255, 0.06); border: none; }
-/* completed states — identical on every surface */
-.rubric-correct, .rubric-correct-bet, .rubric-endless-correct { background: var(--accent-correct); border: none; }
-/* bet-annotated tiles carry an amber frame on every surface */
-.rubric-correct-bet, .rubric-incorrect-bet { box-shadow: inset 0 0 0 2px var(--accent-bet); }
-.rubric-incorrect, .rubric-incorrect-bet, .rubric-endless-incorrect { background: var(--accent-incorrect); border: none; cursor: pointer; }
+/* completed states — identical on every surface, flat and borderless */
+.rubric-correct, .rubric-correct-bet, .rubric-endless-correct { background: var(--accent-correct); border: none; box-shadow: none; }
+/* Bet tiles carry no frame: the bolt glyph (RUBRIC_ICON) is the only distinction. */
+.rubric-incorrect, .rubric-incorrect-bet, .rubric-endless-incorrect { background: var(--accent-incorrect); border: none; box-shadow: none; cursor: pointer; }
 /* the home strip is a summary, not a control */
 .tc-grid .rubric-tile { cursor: default; }
 .tc-actions .btn-secondary {
@@ -872,17 +871,10 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 @keyframes sheenSweep { to { transform: translateX(110%); } }
 @keyframes tileStamp { 0% { transform: scale(1.28); } 55% { transform: scale(0.96); } 100% { transform: scale(1); } }
-@keyframes tileStampBet {
-  0% { transform: scale(1.28); box-shadow: 0 0 0 2px var(--accent-bet); }
-  55% { transform: scale(0.96); box-shadow: 0 0 0 2px var(--accent-bet); }
-  100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
-}
 .rubric-tile.tile-stamp { animation: tileStamp 240ms cubic-bezier(0.22, 0.61, 0.36, 1); }
-.rubric-tile.tile-stamp.rubric-correct-bet, .rubric-tile.tile-stamp.rubric-incorrect-bet { animation: tileStampBet 240ms cubic-bezier(0.22, 0.61, 0.36, 1); }
 @media (prefers-reduced-motion: reduce) {
   .question-stage.deal-in, .option-btn.deal-in, .option-btn.correct,
-  .rubric-tile.tile-stamp, .rubric-tile.tile-stamp.rubric-correct-bet,
-  .rubric-tile.tile-stamp.rubric-incorrect-bet { animation: none !important; }
+  .rubric-tile.tile-stamp { animation: none !important; }
   .option-btn.correct .option-body::after { display: none; }
 }
 
@@ -1018,7 +1010,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 /* Actions + bottom dock (thumb zone) */
 .results-footer {
   flex-shrink: 0; margin-top: auto; width: 100%; max-width: 340px; align-self: center;
-  display: flex; flex-direction: column; gap: 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
   padding: 12px 0 max(20px, env(safe-area-inset-bottom));
   background: var(--bg-canvas);
 }
@@ -1034,14 +1026,97 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .results-footer .link-home { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; text-underline-offset: 4px; }
 .grid-hint { font-size: 14px; color: var(--ink-dim); font-family: var(--font-mono); margin-top: -4px; }
 
+/* ---- Daily Summary (Results, daily mode): three-card gestalt ---- */
+.result-tools { display: flex; align-items: center; gap: 8px; }
+.streak-pill { gap: 4px; font-weight: var(--fw-bold); color: var(--text-primary); }
+.streak-pill svg { width: 14px; height: 14px; flex-shrink: 0; display: block; color: var(--accent-brand); }
+.daily-summary {
+  width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px;
+  text-align: left; flex: 1 1 auto; min-height: 0;
+}
+/* Card 1 — Today's Set summary */
+.ds-card {
+  width: 100%; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 16px;
+  padding: 20px; display: flex; flex-direction: column; gap: 20px;
+}
+.ds-eyebrow-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ds-eyebrow {
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
+  line-height: var(--lh-body); letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.ds-hero-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.ds-hero-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ds-hero-right { align-items: flex-end; text-align: right; }
+.ds-hero {
+  font-family: var(--font-sans); font-size: var(--fs-32); font-weight: var(--fw-bold);
+  line-height: var(--lh-heading); letter-spacing: -0.01em; color: var(--text-primary);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.ds-hero-sub {
+  display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
+  line-height: var(--lh-body); letter-spacing: 0; color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.ds-hero-sub svg { width: 14px; height: 14px; flex-shrink: 0; display: block; color: var(--text-secondary); }
+.ds-region {
+  background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); border-radius: 12px;
+  padding: 12px; display: flex; flex-direction: column; gap: 12px;
+}
+.ds-strip { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%; }
+.ds-strip .rubric-tile[data-idx] { cursor: pointer; }
+.ds-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ds-meta {
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
+  line-height: var(--lh-body); letter-spacing: 0; color: var(--text-secondary);
+  font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+}
+.ds-share-row { display: flex; align-items: center; gap: 12px; width: 100%; }
+.ds-share-row .btn-primary {
+  flex: 1 1 auto; width: auto; max-width: none; height: var(--btn-h-lg);
+  border-radius: var(--btn-r); font-size: var(--fs-16); font-weight: var(--fw-bold);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap;
+}
+.ds-share-row .copy-btn { flex: 0 0 var(--btn-h-lg); width: var(--btn-h-lg); height: var(--btn-h-lg); border-radius: var(--btn-r); }
+/* Card 2 — Blindspot & Brainprint bridge bar */
+.ds-bridge { min-height: 0; padding: 12px 16px; gap: 12px; border-color: var(--border-subtle); }
+.ds-bridge-left { display: inline-flex; align-items: center; gap: 8px; overflow: hidden; }
+.ds-bridge-left > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-asterisk { width: 14px; height: 14px; flex-shrink: 0; display: block; color: var(--text-secondary); }
+.ds-bridge .tc-inline-link { white-space: nowrap; flex-shrink: 0; }
+/* Card 3 — Endless mode */
+.ds-endless {
+  width: 100%; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 16px;
+  padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; text-align: left; box-sizing: border-box;
+}
+.ds-endless .et-mid { margin: 0; gap: 4px; }
+.ds-endless .et-eyebrow {
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold);
+  line-height: var(--lh-body); letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent-brand);
+}
+.ds-endless .et-lives {
+  background: transparent; border: 0; padding: 0; border-radius: 0;
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold);
+  line-height: var(--lh-icon); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary);
+}
+.ds-endless .et-headline {
+  font-family: var(--font-sans); font-size: var(--fs-20); font-weight: var(--fw-bold);
+  line-height: var(--lh-heading); letter-spacing: 0; color: var(--text-primary);
+}
+.ds-endless .et-sub {
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
+  line-height: var(--lh-body); color: var(--text-secondary);
+}
+.ds-endless .btn-outline-brand {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  height: var(--btn-h-lg); border-radius: var(--btn-r); font-size: var(--fs-16); font-weight: var(--fw-bold);
+}
+.ds-endless .btn-outline-brand svg { width: 16px; height: 16px; flex-shrink: 0; }
+
 /* ---- Endless run summary: its own three-zone layout; daily blocks are hidden here ---- */
-#screen-results.is-endless .results-eyebrow,
-#screen-results.is-endless .results-hero,
-#screen-results.is-endless .scorecard,
-#screen-results.is-endless .highlights,
-#screen-results.is-endless .bp-trigger-wrap,
-#screen-results.is-endless .results-footer,
-#screen-results.is-endless .duel-card { display: none !important; }
+#screen-results.is-endless .daily-summary,
+#screen-results.is-endless .results-footer { display: none !important; }
 #screen-results.is-endless .results-body { gap: 16px; padding-bottom: 0; justify-content: flex-start; }
 .endless-result { display: none; }
 #screen-results.is-endless .endless-result {
@@ -1876,10 +1951,17 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
         </span>
         <h1 class="hub-wordmark" id="result-title">KNOWIT</h1>
       </div>
-      <div class="meta" id="result-meta"></div>
+      <div class="result-tools" id="result-tools">
+        <span class="untimed-pill streak-pill" id="result-streak" style="display:none;">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          <span id="result-streak-text"></span>
+        </span>
+        <button class="icon-btn" id="btn-result-settings" type="button" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.35.42.63.77.77.3.12.62.19.94.19H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
     </div>
     <div class="results-body">
-      <div class="results-eyebrow" id="result-eyebrow">TODAY'S SET</div>
 
       <!-- Endless run summary: card → Brainprint bridge → dock (daily blocks are hidden) -->
       <div class="endless-result" id="endless-result">
@@ -1911,15 +1993,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
           <button class="link-home" id="er-home" type="button">Home</button>
         </div>
       </div>
-      <!-- Hero score -->
-      <div class="results-hero">
-        <div class="hero-score" id="hero-score">9<span class="of">/10</span></div>
-        <div class="hero-title" id="hero-title">MASTERMIND</div>
-        <div class="hero-sub" id="hero-sub">Total —</div>
-        <div class="near-miss" id="near-miss" style="display:none;"></div>
-        <div class="streak-badge" id="streak-badge" style="display:none;"></div>
-      </div>
-
+      <div class="daily-summary" id="daily-summary">
       <!-- Duel result card (duel runs only) -->
       <div class="duel-card" id="duel-card" style="display:none;">
         <div class="duel-outcome" id="duel-outcome">Outsmarted them.</div>
@@ -1938,43 +2012,65 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
         </div>
       </div>
 
-      <!-- Scorecard: grid + divider + stat bar + tap hint -->
-      <div class="scorecard" id="scorecard">
-        <div class="share-visual" id="share-visual"></div>
-        <div class="agg-hardest" id="agg-hardest" style="display:none;"></div>
-        <div class="sc-divider"></div>
-        <div class="sc-stats" id="sc-stats">
-          <div class="sc-stat sc-stat-primary"><b id="stat-pts">0</b><span id="stat-pts-label">SCORE</span></div>
-          <div class="sc-stat"><b id="stat-correct">0/10</b><span>CORRECT</span></div>
-          <div class="sc-stat"><b id="stat-time">0s</b><span>TIME</span></div>
+      <!-- Card 1 — Today's Set summary: eyebrow row, parallel hero metrics, recessed strip, share -->
+      <section class="ds-card" id="ds-card" aria-label="Today's set summary">
+        <div class="ds-eyebrow-row">
+          <span class="ds-eyebrow" id="ds-eyebrow">TODAY'S SET</span>
+          <span class="ds-eyebrow ds-next" id="ds-next">NEXT IN --</span>
         </div>
-        <div class="agg-line" id="agg-line" style="display:none;"></div>
-        <div class="grid-hint" id="grid-hint" style="display:none;">Tap a miss to see what got you.</div>
-        <div class="sc-meta" id="sc-meta" style="display:none;"></div>
+        <div class="ds-hero-row">
+          <div class="ds-hero-col">
+            <span class="ds-hero" id="ds-score">0</span>
+            <span class="ds-hero-sub" id="ds-tier"></span>
+          </div>
+          <div class="ds-hero-col ds-hero-right" id="ds-top-col" style="display:none;">
+            <span class="ds-hero" id="ds-top"></span>
+            <span class="ds-hero-sub">Today</span>
+          </div>
+        </div>
+        <div class="ds-region">
+          <div class="ds-strip" id="ds-strip"></div>
+          <div class="ds-meta-row">
+            <span class="ds-meta" id="ds-meta"></span>
+            <button class="tc-inline-link" id="ds-review" type="button">Review answers ›</button>
+          </div>
+        </div>
+        <div class="ds-share-row">
+          <button class="btn-primary" id="btn-challenge">Challenge a Friend</button>
+          <button class="btn-secondary copy-btn" id="btn-copy" aria-label="Copy result"></button>
+        </div>
+      </section>
+
+      <!-- Card 2 — Blindspot & Brainprint bridge bar -->
+      <button class="bp-bridge ds-bridge" id="ds-bridge" type="button">
+        <span class="bp-bridge-label ds-bridge-left">
+          <svg class="ds-asterisk" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg>
+          <span id="ds-bridge-text">Blindspot: —</span>
+        </span>
+        <span class="bp-bridge-cta tc-inline-link">Brainprint ↗</span>
+      </button>
+
+      <!-- Card 3 — Endless mode -->
+      <section class="ds-endless" id="ds-endless" aria-label="Endless mode">
+        <div class="et-top">
+          <span class="et-eyebrow">ENDLESS MODE</span>
+          <span class="et-lives">3 LIVES</span>
+        </div>
+        <div class="et-mid">
+          <div class="et-headline">Want to keep going?</div>
+          <div class="et-sub" id="ds-best-run">Best run: 0</div>
+        </div>
+        <button class="btn-outline-brand" id="btn-endless-result" style="display:none;">Play Endless</button>
+      </section>
       </div>
-
-      <!-- Blindspot sits below the card, outside it -->
-      <div class="highlights" id="highlights"></div>
-
-      <!-- Brainprint trigger (single compact row) -->
-      <div class="bp-trigger-wrap" id="bp-trigger-results"></div>
 
       <!-- Share text: constructed but hidden -->
       <div class="share-text" id="share-text"></div>
     </div>
 
-    <!-- Bottom dock: primary CTA + copy, secondary CTA, Home -->
+    <!-- Footer: the single Home navigation link -->
     <div class="results-footer" id="results-footer">
-      <div class="action-row">
-        <button class="btn-primary" id="btn-challenge">Challenge a Friend</button>
-        <button class="btn-secondary copy-btn" id="btn-copy" aria-label="Copy result"></button>
-      </div>
-      <button class="btn-secondary" id="btn-endless-result" style="display:none;">Play Endless</button>
-      <div class="results-footer-meta">
-        <span id="next-set-results"></span>
-        <span class="footer-dot">·</span>
-        <button class="link-home" id="btn-home">Home</button>
-      </div>
+      <button class="link-home" id="btn-home">Home</button>
     </div>
   </div>
 
@@ -6051,9 +6147,8 @@ function fetchWithTimeout(url, opts, ms) {
   return fetch(url, options).finally(() => { if (timer) clearTimeout(timer); });
 }
 function loadAggregates(answers, puzzleNum) {
-  const line = $('agg-line'), hard = $('agg-hardest');
-  if (line) { line.style.display = 'none'; line.textContent = ''; }
-  if (hard) { hard.style.display = 'none'; hard.textContent = ''; }
+  const col = $('ds-top-col');
+  if (col) { col.style.display = 'none'; $('ds-top').textContent = ''; }
   if (!API_BASE) return;                      // disabled: behave exactly as before
   const playerId = getPlayerId();
   if (!playerId) return;
@@ -6110,30 +6205,39 @@ function percentileCopy(pct) {
   if (p >= 50) return { text: `Top ${Math.max(1, 100 - p)}% today`, top: Math.max(1, 100 - p) };
   return { text: `Beat ${p}% of players`, top: null };
 }
+// Hub receipt (lineEl): the old single line under the strip. Daily Summary (no lineEl): the
+// right-hand hero column — "Top N%" over "Today" — hidden when there is no usable percentile.
 function renderAggregates(d, puzzleNum, lineEl) {
   const n = Number(d.n) || 0;
-  const line = lineEl || $('agg-line'), hard = lineEl ? null : $('agg-hardest');
-  const copy = percentileCopy(d.percentileFor);
-  if (n >= AGG_MIN_PERCENTILE && line && copy) {
-    line.textContent = copy.text;
-    line.style.display = 'block';
-    // The percentile only exists now, so refresh the share head (visual grid is unchanged)
-    if (!lineEl && copy.top && state.mode === 'daily' && !state.replayDay) {
-      const payload = buildDailySharePayload(state.answers, puzzleNum, stats.streak, undefined, copy.top, !timerEnabled());
+  const pct = Number(d.percentileFor);
+  const hasPct = n >= AGG_MIN_PERCENTILE && d.percentileFor !== null && isFinite(pct);
+  if (lineEl) {
+    const copy = percentileCopy(d.percentileFor);
+    if (hasPct && copy) {
+      lineEl.textContent = copy.text;
+      lineEl.style.display = 'block';
+    } else {
+      lineEl.style.display = 'none';
+      lineEl.textContent = '';
+    }
+    return;
+  }
+  const col = $('ds-top-col');
+  if (!col) return;
+  if (hasPct && pct >= 10) {
+    const top = Math.min(99, Math.max(1, 100 - Math.round(pct)));
+    $('ds-top').textContent = `Top ${top}%`;
+    col.style.display = '';
+    // The percentile only exists now, so refresh the share payload behind the stored text
+    if (state.mode === 'daily' && !state.replayDay) {
+      const payload = buildDailySharePayload(state.answers, puzzleNum, stats.streak, undefined, top, !timerEnabled());
       state.shareClean = payload.shareClean;
       state.shareFull = payload.shareFull;
       $('share-text').textContent = state.shareFull;
     }
-  } else if (line) {
-    line.style.display = 'none';
-    line.textContent = '';
-  }
-  const rates = Array.isArray(d.qRate) ? d.qRate.map(Number) : [];
-  if (n >= AGG_MIN_HARDEST && hard && rates.length) {
-    let k = 0;
-    for (let i = 1; i < rates.length; i++) if (rates[i] < rates[k]) k = i;
-    hard.textContent = `Hardest today: Q${k + 1} (${Math.round(rates[k] * 100)}% got it)`;
-    hard.style.display = 'block';
+  } else {
+    col.style.display = 'none';
+    $('ds-top').textContent = '';
   }
 }
 
@@ -6289,14 +6393,18 @@ function finishGame(opts = {}) {
   showScreen('results');
   // A duel run is consumed on results — drop the URL param so a refresh can't replay it
   if (!unranked) clearDuelParam();
-  // Brand header stays KNOWIT; the mode lives in the eyebrow under it
+  // Brand header stays KNOWIT; the streak pill (daily only) sits left of the settings gear
   $('result-title').textContent = 'KNOWIT';
-  $('result-eyebrow').textContent = state.replayDay ? `REPLAY #${state.replayDay}`
-    : (state.mode === 'daily' ? "TODAY'S SET" : 'ENDLESS MODE');
-  const metaEl = $('result-meta');
-  metaEl.textContent = state.replayDay ? `Daily #${state.replayDay}`
-    : (state.mode === 'daily' ? `Daily #${getDailyNum()}` : '');
-  metaEl.style.display = state.mode === 'daily' ? '' : 'none';
+  const rStreak = $('result-streak');
+  if (rStreak) {
+    const effNow = Math.max(0, effectiveStreak(stats));
+    if (state.mode === 'daily' && effNow > 0) {
+      $('result-streak-text').textContent = `${effNow}-day`;
+      rStreak.style.display = 'inline-flex';
+    } else {
+      rStreak.style.display = 'none';
+    }
+  }
 
   const betUsed = state.answers.filter(a=>a.bet).length;
   const betHit = state.answers.filter(a=>a.bet && a.correct).length;
@@ -6326,125 +6434,57 @@ function finishGame(opts = {}) {
   $('screen-results').classList.toggle('is-endless', isEndlessRun);
   $('endless-result').style.display = isEndlessRun ? 'flex' : 'none';
 
-  // Hero
+  // Endless panel: the daily summary is hidden by .is-endless, so only the endless card renders
+  if (isEndlessRun) {
+    renderEndlessSummary({ correct, total, totalTimeSec, survived: run, peak });
+  }
+
+  // ---- Daily Summary (Results, daily mode): three-card gestalt ----
   if (state.mode === 'daily') {
-    $('hero-score').textContent = String(dailyRating);
-    $('hero-title').className = 'hero-title' + (correct === total ? ' aurora perfect-flash' : '') + ' verdict-pop';
-    $('hero-title').innerHTML = `${ICONS[dailyArch.icon]}<span>${dailyArch.name}</span>`;
-    $('hero-sub').style.display = 'none';
-    $('hero-sub').textContent = `${correct}/${total} correct • Total ${fmtTimeSec(totalTimeSec)} • ${dailyArch.sub}`;
-    $('near-miss').style.display = 'none';
-    $('near-miss').textContent = '';
-  } else {
-    $('hero-score').innerHTML = `${run}`;
-    const survivedOnLast = state.lastHeartFrom !== null ? Math.max(0, total - state.lastHeartFrom) : 0;
-    let eT;
-    let roast = null;
-    if (run === 0) {
-      eT = ['Speedrun.', 'dice'];
-      roast = 'Three questions, three hearts. Impressive in its own way.';
-    } else if (survivedOnLast >= 8) {
-      eT = ['Unhinged.', 'flame'];
-      roast = `Survived ${survivedOnLast} questions on your last heart.`;
-    } else {
-      eT = run >= 20 ? ['Untouchable.','flame'] : run >= 10 ? ['Show-off.','heart'] : run >= 5 ? ['Warming up.','target'] : ['Short trip.','skull'];
+    const puzzleShown = state.replayDay || getDailyNum();
+    const untimedRun = !timerEnabled();
+    $('ds-eyebrow').textContent = state.replayDay
+      ? `REPLAY · #${state.replayDay}`
+      : `TODAY'S SET · #${puzzleShown}${untimedRun ? ' · UNTIMED' : ''}`;
+    $('ds-next').textContent = 'NEXT IN ' + fmtCountdown(msUntilNextSet());
+    animateCountUp($('ds-score'), dailyRating);
+    $('ds-tier').innerHTML = `${ICONS[dailyArch.icon]}<span>Base: 100 · ${escapeHtml(dailyArch.name)}</span>`;
+    $('ds-top-col').style.display = 'none';
+    $('ds-top').textContent = '';
+    $('ds-meta').textContent = `${correct}/${total} · ${fmtTimeSec(totalTimeSec)} · ${betHit}/${betUsed} bets`;
+    $('ds-best-run').textContent = `Best run: ${stats.bestEndless || 0}`;
+
+    // 1x10 recessed answer strip: flat tiles, bet tiles carry only the bolt glyph
+    const stripEl = $('ds-strip');
+    stripEl.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+      const cell = document.createElement('div');
+      const a = state.answers[i];
+      applyRubricTile(cell, a ? rubricStateFor(a, false) : 'upcoming', i);
+      stripEl.appendChild(cell);
     }
-    $('hero-title').className = 'hero-title';
-    $('hero-title').innerHTML = `${ICONS[eT[1]]}<span>${eT[0]}</span>`;
-    const subEl = $('hero-sub');
-    if (roast) {
-      subEl.textContent = roast;
-      subEl.style.display = 'block';
+    cascadeTiles(stripEl);
+
+    // Card 2 — this run's blindspot, or the Brainprint progress fallback
+    const cats2 = {};
+    state.answers.forEach(a => {
+      const u = normalizeCategory(a.category);   // per-run blindspot uses the same 6 umbrellas
+      if (!cats2[u]) cats2[u] = { total: 0, correct: 0 };
+      cats2[u].total++;
+      if (a.correct) cats2[u].correct++;
+    });
+    const missed2 = Object.entries(cats2).filter(([, d]) => d.total >= 2 && d.correct / d.total < 0.5);
+    missed2.sort((a, b) => (a[1].correct / a[1].total) - (b[1].correct / b[1].total));
+    const bpNow = brainprintData();
+    let bridgeLead;
+    if (missed2.length) {
+      bridgeLead = `Blindspot: ${missed2[0][0]} (${missed2[0][1].correct}/${missed2[0][1].total})`;
+    } else if (!bpNow.unlocked) {
+      bridgeLead = `Brainprint · ${brainprintLockCopy(bpNow)}`;
     } else {
-      subEl.style.display = 'none';
-      subEl.textContent = (wasBestRun ? 'NEW BEST RUN' : `BEST RUN: ${stats.bestEndless}`) + ` • Total ${fmtTimeSec(totalTimeSec)}`;
+      bridgeLead = 'No blindspot. Misses spread across subjects.';
     }
-    // Endless summary panel: hero is the CORRECT count, not questions attempted
-    renderEndlessSummary({ correct, total, totalTimeSec, verdict: eT[0], survived: run, peak });
-
-    // Near-miss: finished one or two questions short of the all-time best
-    const nm = $('near-miss');
-    const shortBy = prevBestEndless - run;
-    if (!wasBestRun && (shortBy === 1 || shortBy === 2)) {
-      nm.textContent = `${shortBy} away from tying your best run.`;
-      nm.style.display = 'block';
-    } else {
-      nm.style.display = 'none';
-      nm.textContent = '';
-    }
-  }
-
-  // Streak badge (daily only — celebrate or nudge)
-  {
-    const sb = $('streak-badge');
-    if (state.mode === 'daily' && stats.streak > 0) {
-      sb.innerHTML = `${ICONS.flame}<span>${stats.streak}-day Streak</span>`;
-      sb.className = 'streak-badge';
-      sb.style.display = 'inline-flex';
-    } else {
-      sb.style.display = 'none';
-    }
-  }
-
-  // Highlights (compact — replaces pill cloud)
-  const categories = {};
-  state.answers.forEach(a => {
-    const u = normalizeCategory(a.category);   // per-run blindspot uses the same 6 umbrellas
-    if (!categories[u]) categories[u] = { total:0, correct:0 };
-    categories[u].total++;
-    if (a.correct) categories[u].correct++;
-  });
-  const entries = Object.entries(categories);
-  const missedCats = entries.filter(([,d]) => d.total >= 2 && d.correct / d.total < 0.5);
-  missedCats.sort((a,b) => (a[1].correct/a[1].total) - (b[1].correct/b[1].total));
-  // Blindspot only — rendered below the scorecard, outside it
-  const hlEl = $('highlights');
-  if (missedCats.length) {
-    const [wc, wd] = missedCats[0];
-    hlEl.innerHTML = `${ICONS.snowflake} <b>Blindspot:</b> <span class="category-pill" id="blindspot-pill"></span> (${wd.correct}/${wd.total})`;
-    const bp = $('blindspot-pill');
-    applyCategoryPillStyle(bp, wc);
-    hlEl.style.display = 'block';
-  } else {
-    const missedTotal = state.answers.filter(a => !a.correct).length;
-    hlEl.innerHTML = missedTotal === 0
-      ? `${ICONS.flame} <b>Clean sweep.</b> Nothing missed this run.`
-      : `${ICONS.snowflake} <b>No blindspot.</b> Misses were spread across subjects.`;
-    hlEl.style.display = 'block';
-  }
-
-  // Scorecard grid: Daily = 5x2 (correct solid, miss hollow, bet bolt).
-  // Endless = one square per question lasted, 5 per row, hearts for lost lives.
-  const visualEl = $('share-visual');
-  visualEl.innerHTML = '';
-  const endlessRun = state.mode !== 'daily';
-  const cellCount = endlessRun ? Math.max(state.answers.length, 1) : 10;
-  let hasMiss = false;
-  for (let i = 0; i < cellCount; i++) {
-    const cell = document.createElement('div');
-    const a = i < state.answers.length ? state.answers[i] : null;
-    applyRubricTile(cell, rubricStateFor(a, endlessRun), i);
-    if (a && !a.correct) hasMiss = true;
-    visualEl.appendChild(cell);
-  }
-  cascadeTiles(visualEl);
-  $('grid-hint').textContent = endlessRun ? 'Tap a heart to see what got you.' : 'Tap a miss to see what got you.';
-  $('grid-hint').style.display = hasMiss ? 'block' : 'none';
-
-  // Stat bar: points / correct / time / bets (placed, never a hard-coded cap)
-  // Endless has no points — the primary number is the run instead of a permanent 0.
-  animateCountUp($('stat-pts'), endlessRun ? run : dailyRating);
-  $('stat-pts-label').textContent = endlessRun ? 'RUN' : 'SCORE';
-  $('stat-correct').textContent = `${correct}/${total}`;
-  $('stat-time').textContent = fmtTimeSec(totalTimeSec);
-  // Bets live in a caption now — the KPI row is a strict 3-column hero
-  const betMetaEl = $('sc-meta');
-  if (betUsed > 0) {
-    betMetaEl.textContent = `Bets ${betHit}/${betUsed}`;
-    betMetaEl.style.display = 'block';
-  } else {
-    betMetaEl.textContent = '';
-    betMetaEl.style.display = 'none';
+    $('ds-bridge-text').textContent = bridgeLead;
   }
 
   // Share texts — daily rows split 2x5; endless squares in rows of 5
@@ -6493,26 +6533,9 @@ function finishGame(opts = {}) {
     $('duel-card').style.display = 'none';
   }
 
-  // Show endless button on daily results, carrying the personal best when there is one
+  // Card 3's button only belongs to the daily summary
   const endlessBtn = $('btn-endless-result');
   endlessBtn.style.display = state.mode === 'daily' ? 'flex' : 'none';
-  if (state.mode === 'daily') {
-    setBtnLabel(endlessBtn, stats.bestEndless > 0 ? `Play Endless · Beat ${stats.bestEndless}` : 'Play Endless');
-  }
-
-  // Footer: next-set countdown (daily results only, replay included) + Home
-  const footer = document.querySelector('.results-footer');
-  if (state.mode === 'daily') {
-    $('next-set-results').textContent = nextSetLine();
-    $('next-set-results').style.display = 'block';
-    footer.classList.remove('no-count');
-  } else {
-    $('next-set-results').style.display = 'none';
-    footer.classList.add('no-count');
-  }
-
-  // Brainprint insight bar (results + hub), driven by lifetime stats.categories
-  renderBrainprintTriggers();
 
   // Confetti for perfect daily
   if (!unranked && state.mode === 'daily' && correct === total) launchConfetti();
@@ -7491,11 +7514,14 @@ $('er-tiles').addEventListener('keydown', (e) => {
   audio.click();
   openReviewCarousel(Number(t.dataset.idx));
 });
-// Review modal: tap wrong grid cell → open; backdrop/close button → close
-$('share-visual').addEventListener('click', e => {
+// Review modal: tap a missed cell in the daily strip → open that question
+$('ds-strip').addEventListener('click', e => {
   const cell = e.target.closest('.rubric-tile[data-idx]');
   if (cell && cell.dataset.idx !== undefined) openReview(parseInt(cell.dataset.idx));
 });
+$('ds-review').onclick = () => { audio.click(); openReviewCarousel(); };
+$('ds-bridge').onclick = () => { audio.click(); openBrainprint(); };
+$('btn-result-settings').onclick = () => { audio.click(); openSettings(); };
 $('rm-close').onclick = closeReview;
 $('review-modal').addEventListener('click', e => { if (e.target === $('review-modal')) closeReview(); });
 
@@ -7875,8 +7901,8 @@ function tick() {
   if (stats.completedDaily === getToday()) {
     const next = $('hub-next');
     if (next) next.textContent = nextSetIn();
-    const nsr = $('next-set-results');
-    if (nsr && nsr.style.display === 'block') nsr.textContent = nextSetLine();
+    const dsNext = $('ds-next');
+    if (dsNext) dsNext.textContent = 'NEXT IN ' + fmtCountdown(msUntilNextSet());
   }
   if (state.screen === 'landing' && getToday() !== lastRenderedDay) renderLanding();
 }

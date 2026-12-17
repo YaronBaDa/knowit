@@ -124,7 +124,7 @@ Backup is the "Move to a new phone" sheet: a base64 code, no account needed. Mer
   on top of the question's points. `stats.bestEndless` tracks questions survived and
   `stats.bestEndlessPeak` the best peak rating (both additive). The results card leads with
   **Questions Survived**, then `Peak: N · c/t correct`, and its tiles are the same rubric tiles as
-  the daily strip, so bet hits and bet misses carry amber frames.
+  the daily strip: a bet tile carries the dark-ink bolt glyph, never an amber frame.
 - **Untimed mode** (Settings): hides the clock, disables timeout penalties, tags the result, and
   locks the toggle mid-run.
 - **Duel links** carry the daily rating: `?d={puzzle}&vs={rating}_{seconds}[_{name}]`. Legacy links

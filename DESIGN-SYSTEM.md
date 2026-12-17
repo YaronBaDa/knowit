@@ -275,14 +275,32 @@ or hearts 50 + chip ≈97 + 8 + close 40.
 
 ### 7.8 Rubric tiles
 
-24px tall, radius **4**, no border, no shadow, 4px gap (10 columns on the receipt), 6px gap in
-endless rows. Mint = correct, coral = wrong with a 12px broken-heart glyph.
+24px tall, radius **4**, no border, **no shadow — never a frame**, 4px gap (10 columns on the
+receipt), 6px gap in endless rows. Flat fill: mint = correct, coral = wrong. The glyph is 12px in
+dark ink (`--on-brand`): checkmark on a correct tile, X on a miss, broken heart on an endless
+miss, and a **bolt** on any bet tile. A bet tile is distinguished by that bolt alone — there is
+no amber outline or glow on any surface.
 
 ### 7.9 Feedback strip
 
 In flow above the answer dock (never overlaying the question): `margin-top: 8px`,
 `padding: 12px 16px`, radius 12, `--bg-surface` with a **semantic 1px border** (mint / coral /
 amber), 16/700 verdict plus 14/400 insight line.
+
+### 7.10 Daily Summary (Results, daily mode)
+
+Three cards in a 12px stack inside the 340px column: **Today's Set** (`--bg-surface`, radius 16,
+20px padding, 20px group gap) — eyebrow row `TODAY'S SET · #N` / `NEXT IN …`; a parallel hero row
+with the 32px/700 rating over `Base: 100 · <tier>` on the left and `Top N%` over `Today`, same
+32px/700 numerals, right-aligned (the column is hidden when the worker has no percentile); a
+`--bg-surface-subtle` 12px-radius well holding the 1×10 tile strip above
+`<correct>/10 · <time> · <hits>/<bets> bets` and `Review answers ›`; then the share row — primary
+`Challenge a Friend` plus the 48px copy button. **Bridge** — one row (`--bg-surface`, radius 16,
+12px 16px padding): asterisk + `Blindspot: <subject> (x/y)` (or Brainprint progress) on the left,
+unclipped `Brainprint ↗` on the right. **Endless** — `--bg-surface`, radius 16, 16px 20px padding:
+pink `ENDLESS MODE` / `3 LIVES` top row, the card heading over `Best run: N`, full-width outline
+CTA. The Results header holds the streak pill immediately left of the settings gear (8px gap);
+the footer is the single centred `Home` link.
 
 ---
 
