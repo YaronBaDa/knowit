@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v86 (`knowit-v86`) — choreographed Brainprint radar bloom, 100-anchored Endless rating.
+Last updated: v91 (`knowit-v91`) — Daily Summary three-card layout, flat bet tiles, Nano Banana 3 results diffusion loader.
 
 ---
 
@@ -301,6 +301,25 @@ unclipped `Brainprint ↗` on the right. **Endless** — `--bg-surface`, radius 
 pink `ENDLESS MODE` / `3 LIVES` top row, the card heading over `Best run: N`, full-width outline
 CTA. The Results header holds the streak pill immediately left of the settings gear (8px gap);
 the footer is the single centred `Home` link.
+
+### 7.11 Results diffusion loader ("Nano Banana 3", fresh completion only)
+
+Plays once when a finished run moves `#screen-playing → #screen-results`, never on a reopen,
+replay, Review/Brainprint return or initial load. `#screen-results` wraps its content in
+`.results-reveal-body`; `.nb-results-loader` (absolute inset 0, z 20, canvas, 400ms opacity)
+carries four layers: `.nb-aurora` — four 240px radial orbs (Brand Pink `rgba(244,84,176,0.85)`,
+Orchid `rgba(168,85,247,0.85)`, plum-violet `rgba(109,40,217,0.78)`, amber `rgba(224,168,85,0.55)`)
+on `blur(44px) saturate(1.35) scale(1.2)` with 7/8/9/6s orbital keyframes; `.nb-shimmer` — a
+frosted `rgba(20,15,18,0.22)` veil, `blur(12px)`, with a 1.6s diagonal sweep; `.nb-sparkles` — 20
+dots (4px, twinkling down to 2–3px) in bone white / mint / amber, 1.2–2.2s; `.nb-status-pill` —
+frosted pill, 16px pulsing pink four-point star, `#nb-status-text` 14/700 "Calculating score..."
+(daily) or "Tallying run..." (endless).
+
+After 750ms (0ms under reduced motion) the loader fades and the body goes `is-preparing` (opacity
+0, `blur(24px) saturate(1.25)`, `scale(1.04)`) → `is-revealed` (opacity 420ms; filter and
+transform 560ms `cubic-bezier(.22,1,.36,1)`) with a one-shot `.results-sheen` sweep; both classes
+and `will-change` are cleared 600ms later. Reduced motion: no orbit, blur or scale — a single
+150ms opacity fade (it overrides the page-level 0.001ms motion reset).
 
 ---
 
