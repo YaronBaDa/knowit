@@ -1,6 +1,6 @@
 # KNOWIT — handover
 
-Last updated **2026-12-16** · last code commit **`2f26e1a`** · service worker **`knowit-v87`** · Day 29 of 150.
+Last updated **2026-12-17** · last code commit **`2f26e1a`** · service worker **`knowit-v88`** · Day 30 of 150.
 
 A daily general-knowledge game: ten questions, one set a day, the same set for everyone, plus an
 endless mode with three lives. It is one HTML file served statically, with a Cloudflare Worker for
@@ -127,6 +127,13 @@ Backup is the "Move to a new phone" sheet: a base64 code, no account needed. Mer
   the daily strip, so bet hits and bet misses carry amber frames.
 - **Untimed mode** (Settings): hides the clock, disables timeout penalties, tags the result, and
   locks the toggle mid-run.
+- **Duel links** carry the daily rating: `?d={puzzle}&vs={rating}_{seconds}[_{name}]`. Legacy links
+  with a ±13 total are lifted to `100 + score × 5` on read. The result compares rating, then time.
+- **Worker scale:** `/submit` and `/agg?points=` still take the legacy ±1/±2 point total (−13…13);
+  the client normalises with `aggPoints()` (new deltas are ±5/±10, divided by 5 before sending).
+  Do not send a rating to the worker or a point total in a duel link.
+- **Flow:** a finished run always lands on Results (verdict hero + Share CTA); Home, or reopening
+  the app, shows the completed-day hub.
 - One number drives the header: `RATING` in daily, `RUN` in endless, both on one baseline.
 
 ## 8. Design system

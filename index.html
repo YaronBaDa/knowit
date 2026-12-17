@@ -2003,7 +2003,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   <div class="modal-backdrop" id="duel-modal" style="display:none;">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="duel-modal-vs">
       <div class="duel-modal-vs" id="duel-modal-vs"></div>
-      <div class="duel-modal-line">Swipe right on an answer to bet: +2 if right, −2 if wrong. You get 3.</div>
+      <div class="duel-modal-line">Swipe right on an answer to bet: +10 if right, −10 if wrong. You get 3.</div>
       <div class="duel-modal-line duel-modal-note" id="duel-modal-note" style="display:none;"></div>
       <label class="duel-name-label" for="duel-name">Your name (for your own challenge link)</label>
       <input class="duel-name-input" id="duel-name" type="text" maxlength="16" autocomplete="nickname" placeholder="Optional">
@@ -3588,8 +3588,9 @@ function sendEvent(name, props) {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ name, props: props || {}, playerId }),
-      keepalive: true,
-    }, 2000).catch(() => {});
+    }, 2000)
+      .then(r => r.text())            // drain the body: an unread response keeps the request open
+      .catch(() => {});
   } catch (e) {}
 }
 function track(name, props) {
@@ -4542,12 +4543,24 @@ function parseDuelParam() {
     // Format: score_seconds_name (name optional)
     const parts = vs.split('_');
     if (parts.length < 2) return null;
-    const score = parseInt(parts[0]);
+    const rawScore = parseInt(parts[0], 10);
     const time = parseFloat(parts[1]);
+    if (!Number.isInteger(rawScore) || !Number.isFinite(time) || time < 0) return null;
+    // Two generations of link: legacy links carry the old ±1/±2 point total (−13…13);
+    // current links carry the 100-anchored rating (35…165, a multiple of 5). Lift legacy links.
+    let rating;
+    if (rawScore >= -13 && rawScore <= 13) rating = DAILY_BASE_RATING + rawScore * 5;
+    else if (rawScore >= 35 && rawScore <= 165 && rawScore % 5 === 0) rating = rawScore;
+    else return null;
     const name = parts[2] ? decodeURIComponent(parts.slice(2).join('_')) : 'Challenger';
-    if (isNaN(score) || isNaN(time) || score < -13 || score > 13) return null;
-    return { score, time, name, puzzle };
+    return { score: rating, time, name, puzzle };
   } catch(e) { return null; }
+}
+// A duel record's score is a 100-anchored rating; a record saved before that change (or a
+// duel embedded in an old progress blob) still holds the ±13 point total. Lift it on read.
+function duelRating(d) {
+  const s = Number(d && d.score) || 0;
+  return (s >= -13 && s <= 13) ? DAILY_BASE_RATING + s * 5 : s;
 }
 const NAME_KEY = 'knowit_name';
 function getPlayerName() {
@@ -4821,7 +4834,7 @@ function renderHub() {
     const rvBtnOn = $('btn-view-results');
     if (rvBtnOn) rvBtnOn.style.display = '';
 
-    loadHubAggregate(savedRes.puzzle || getDailyNum(), rating);
+    loadHubAggregate(savedRes.puzzle || getDailyNum(), aggPoints(answers));
   } else {
     // No receipt on this device (restored stats, or the result key was lost). The most recent
     // score must still be visible - never an empty hero.
@@ -5756,7 +5769,7 @@ function startDaily() {
       resumed = true;
       state.betsLeft = saved.betsLeft;
       state.currentQ = state.answers.length;
-      if (saved.duel) state.duel = saved.duel;
+      if (saved.duel) state.duel = Object.assign({}, saved.duel, { score: duelRating(saved.duel) });
       if (state.answers.length === 10) { finishGame(); return; }
       // Clock keeps running: only resume the offset if the saved question is still the current one
       const away = (saved.qShownIndex === state.answers.length && typeof saved.qShownAt === 'number')
@@ -5777,7 +5790,7 @@ function startDaily() {
 function renderDuelBanner() {
   if (state.duel) {
     $('duel-banner').style.display = 'flex';
-    $('duel-banner-text').textContent = `DUELING: ${state.duel.name} (${fmtPts(state.duel.score)} · ${state.duel.time}s)`;
+    $('duel-banner-text').textContent = `DUELING: ${state.duel.name} (${duelRating(state.duel)} · ${state.duel.time}s)`;
   } else {
     $('duel-banner').style.display = 'none';
   }
@@ -6044,7 +6057,7 @@ function loadAggregates(answers, puzzleNum) {
   if (!API_BASE) return;                      // disabled: behave exactly as before
   const playerId = getPlayerId();
   if (!playerId) return;
-  const points = sumPoints(answers);
+  const points = aggPoints(answers);
   const body = {
     puzzle: puzzleNum,
     points,
@@ -6059,6 +6072,7 @@ function loadAggregates(answers, puzzleNum) {
     body: JSON.stringify(body),
   }, 2000)
     .catch(() => null)
+    .then(r => (r ? r.text().catch(() => '') : ''))   // drain: an unread response keeps the request open
     .then(() => fetchWithTimeout(API_BASE + '/agg?puzzle=' + puzzleNum + '&points=' + points, {}, 2000))
     .then(r => (r && r.ok ? r.json() : null))
     .then(d => { if (d) { LAST_AGG = { puzzle: puzzleNum, points, data: d }; renderAggregates(d, puzzleNum); } })
@@ -6142,7 +6156,6 @@ function shareBlindspot(answers) {
 function buildDailySharePayload(answers, puzzleNum, streak, channel, topPct, untimed) {
   const src = channel || 'g';
   const { row1, row2 } = shareRows(answers);
-  const totalPoints = sumPoints(answers);
   const correct = answers.filter(a => a.correct).length;
   const total = answers.length;
   const totalTimeSec = cappedSeconds(answers, 'daily');
@@ -6151,22 +6164,17 @@ function buildDailySharePayload(answers, puzzleNum, streak, channel, topPct, unt
   const rating = resultRating(answers);
   const arch = getArchetype(correct, total, totalTimeSec, betUsed, betHit, rating);
   const blindspot = shareBlindspot(answers);
-  const topTag = (typeof topPct === 'number' && isFinite(topPct) && topPct > 0) ? ` · Top ${Math.round(topPct)}%` : '';
-  const head = untimed
-    ? `KNOWIT #${puzzleNum} · ${rating} (Avg: 100 · Untimed)`
-    : `KNOWIT #${puzzleNum} · ${rating} (Avg: 100)`;
+  const topTag = (typeof topPct === 'number' && isFinite(topPct) && topPct > 0) ? `Top ${Math.round(topPct)}% today` : '';
+  // 8/10 leads because it is the only number a non-player reads instantly; the rating follows.
+  const head = `KNOWIT #${puzzleNum} · ${correct}/${total} · ${rating}${untimed ? ' (untimed)' : ''}`;
   const grid = `${row1}${row2 ? '\n' + row2 : ''}`;
   // An untimed run carries no clock, so it quotes no time - and it never becomes a timed duel.
-  const tail = untimed
-    ? `${arch.name} (${correct}/${total})`
-    : `${arch.name} (${correct}/${total}) · ${fmtTimeSec(totalTimeSec)}`;
-  const clean = `${head}\n${grid}\n${tail}\n${SITE_URL}?s=c`;
+  const tail = [`${arch.name}${untimed ? '' : ` · ${fmtTimeSec(totalTimeSec)}`}`, blindspot ? `Blindspot: ${blindspot}` : '', topTag].filter(Boolean).join(' · ');
+  const clean = `${head}\n${grid}\n${tail}\n10 questions a day: ${SITE_URL}?s=c`;
   return {
     head, row1, row2, totalPoints: rating, correct, total, totalTimeSec, arch, blindspot, untimed: !!untimed,
     shareClean: clean,
-    shareFull: untimed
-      ? clean
-      : `${head}\n${grid}\n${tail}${blindspot ? ` · Blindspot: ${blindspot}` : ''}\n${getDuelUrl(rating, totalTimeSec)}&s=${src}`,
+    shareFull: untimed ? clean : `${head}\n${grid}\n${tail}\nBeat my ${rating} → ${getDuelUrl(rating, totalTimeSec)}&s=${src}`,
   };
 }
 function renderEndlessSummary(o) {
@@ -6457,28 +6465,29 @@ function finishGame(opts = {}) {
   // Anonymous aggregates: one shot, daily only, never on a replay
   if (state.mode === 'daily' && !unranked) loadAggregates(state.answers.slice(), dailyNum);
 
-  // Duel result card
+  // Duel result card — both sides compare on the 100-anchored rating, time breaks a tie
   if (state.duel && state.mode === 'daily') {
     const d = state.duel;
+    const themRating = duelRating(d);
     const themTime = Math.min(Math.max(0, Number(d.time) || 0), total * (DAILY_QUESTION_LIMIT_MS / 1000));
     $('duel-card').style.display = 'block';
     $('duel-them-name').textContent = d.name;
-    $('duel-them-score').textContent = fmtPts(d.score);
+    $('duel-them-score').textContent = String(themRating);
     $('duel-them-time').textContent = fmtTimeSec(themTime);
-    $('duel-you-score').textContent = fmtPts(totalPoints);
+    $('duel-you-score').textContent = String(dailyRating);
     $('duel-you-time').textContent = fmtTimeSec(totalTimeSec);
     const losing = `Outplayed by ${d.name}.`;
     let outcome = 'Dead heat.', oIcon = null, oColor = 'var(--accent-warm)';
-    if (totalPoints > d.score) { outcome = 'Outsmarted them.'; oIcon = 'trophy'; oColor = 'var(--correct)'; }
-    else if (totalPoints < d.score) { outcome = losing; oIcon = 'skull'; oColor = 'var(--wrong)'; }
+    if (dailyRating > themRating) { outcome = 'Outsmarted them.'; oIcon = 'trophy'; oColor = 'var(--correct)'; }
+    else if (dailyRating < themRating) { outcome = losing; oIcon = 'skull'; oColor = 'var(--wrong)'; }
     else if (totalTimeSec < themTime) { outcome = 'Outsmarted them.'; oIcon = 'trophy'; oColor = 'var(--correct)'; }
     else if (totalTimeSec > themTime) { outcome = losing; oIcon = 'skull'; oColor = 'var(--wrong)'; }
     $('duel-outcome').innerHTML = `${outcome}${oIcon ? ICONS[oIcon] : ''}`;
     $('duel-outcome').style.color = oColor;
     // Only a run just played counts as a duel result — viewing saved results is not a new duel
     if (!unranked) {
-      track('duel_result', { outcome: totalPoints > d.score || (totalPoints === d.score && totalTimeSec < themTime) ? 'win'
-        : (totalPoints < d.score || (totalPoints === d.score && totalTimeSec > themTime) ? 'loss' : 'tie') });
+      track('duel_result', { outcome: dailyRating > themRating || (dailyRating === themRating && totalTimeSec < themTime) ? 'win'
+        : (dailyRating < themRating || (dailyRating === themRating && totalTimeSec > themTime) ? 'loss' : 'tie') });
     }
   } else {
     $('duel-card').style.display = 'none';
@@ -6508,10 +6517,8 @@ function finishGame(opts = {}) {
   // Confetti for perfect daily
   if (!unranked && state.mode === 'daily' && correct === total) launchConfetti();
 
-  // Ranked Daily lands on the post-completion hub. Results stays for Endless, for ?vs= duels
-  // (the head-to-head card) and for unranked replays, which never write a result to open the hub.
-  const toHub = state.mode === 'daily' && !state.duel && !state.replayDay && !unranked && !opts.forceResults;
-  if (toHub) { showScreen('landing'); renderLanding(); }
+  // Every finished run ends on Results — the hero verdict and the Share CTA are the payoff.
+  // A returning player (or Home) still lands on the post-completion hub via renderLanding().
 }
 
 // Re-render today's saved results (no stats, no confetti, no storage writes)
@@ -6531,7 +6538,7 @@ function viewTodaysResults(duelOverride) {
 function openDuelModal(duelP, opts = {}) {
   state.pendingDuel = duelP;
   const duelCap = 10 * (DAILY_QUESTION_LIMIT_MS / 1000);
-  $('duel-modal-vs').textContent = `${duelP.name} scored ${fmtPts(duelP.score)} in ${fmtTimeSec(Math.min(duelP.time, duelCap))}. Beat them.`;
+  $('duel-modal-vs').textContent = `${duelP.name} scored ${duelRating(duelP)} in ${fmtTimeSec(Math.min(duelP.time, duelCap))}. Beat them.`;
   $('duel-name').value = getPlayerName();
   const note = $('duel-modal-note');
   if (opts.replayDay) {
@@ -6866,6 +6873,14 @@ function fmtTimeSec(s) {
   return m ? `${m}m ${r}s` : `${r}s`;
 }
 function sumPoints(answers){ return answers.reduce((s,a)=>s+(a.points||0),0); }
+/* The worker's histogram and the /agg query are on the legacy ±1/±2 scale (−13…13). New runs
+   store ±5/±10 deltas, so divide by 5 before talking to /submit or /agg; a legacy run is
+   already there and is sent untouched. */
+function aggPoints(answers) {
+  const list = Array.isArray(answers) ? answers : [];
+  const total = sumPoints(list);
+  return isLegacyScale(list) ? total : Math.round(total / 5);
+}
 
 /* KNOWIT Rating: every daily run starts at 100. Standard ±5, bets ±10, range 35–165. */
 const DAILY_BASE_RATING = 100;
@@ -7042,10 +7057,6 @@ function syncDailyRating(delta) {
   }
 }
 
-function fmtPts(n) {
-  const v = Number(n) || 0;
-  return `${v < 0 ? '−' : ''}${Math.abs(v)} pts`;
-}
 // Receipt duration: "5m 47s" past a minute, "47s" below it
 function fmtDuration(sec) {
   const t = Math.max(0, Math.round(Number(sec) || 0));

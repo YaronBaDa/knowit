@@ -18,6 +18,9 @@ VAPID_PUBLIC=… VAPID_PRIVATE=… node tools/tests/worker-push.test.mjs
 
 # worker: funnel events — bucketing, dimension caps, TTLs, paged unique players, rate limit
 node tools/tests/worker-events.test.mjs
+
+# share loop: payload strings, duel-link parse (new + legacy), aggPoints bounds, results landing
+node tools/tests/share-loop.test.js
 ```
 
 The worker test is the one to run after touching `worker/index.js`: it decrypts the body the sender

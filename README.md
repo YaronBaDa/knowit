@@ -23,6 +23,21 @@ questions in the same order. There are **1,105 questions** and **150 frozen days
 Daily play feeds a **KNOWIT Rating**, anchored at 100: ±5 per answer, ±10 with a bet placed, clamped
 to 35–165. Legacy ±1 / ±2 records are lifted ×5 for display only.
 
+Two scales live in the app; do not mix them:
+
+- **Duel links** carry the rating: `?d={puzzle}&vs={rating}_{seconds}[_{name}]`. Links shared before
+  the 100-anchored change carry the old ±1/±2 point total (−13…13) and are lifted on read
+  (`100 + score × 5`), so they still open a duel.
+- **`POST /submit` and `GET /agg?points=`** are on the legacy ±1/±2 point total (−13…13). New runs
+  store ±5/±10 deltas, so the client divides by 5 (`aggPoints`) before calling the worker, which
+  keeps the KV histogram comparable with every puzzle already stored.
+
+The share string leads with the score and rating (`KNOWIT #29 · 8/10 · 135`), then the 2×5 emoji
+grid, then archetype · time · blindspot (· top percentile when the worker has one), and a final
+hook line: `Beat my 135 → <duel link>` for the challenge share, or `10 questions a day: <site>?s=c`
+for the plain copy. A finished run ends on the Results screen; Home or a reopen shows the
+completed-day hub.
+
 ## Why schedule.json exists
 
 The daily set is computed from the whole `QUESTIONS` bank. That means any edit to `QUESTIONS`,
