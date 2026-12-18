@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v96 (`knowit-v96`) — Brainprint rows: bolt bet counts before flush-right percentages; radar labels clear of the 8px edge.
+Last updated: v97 (`knowit-v97`) — Review Answers screen rebuilt: clean brand header, interactive icon scrubber, centred swipeable card stage, flush-right option status icons, sequential Next → / Done.
 
 ---
 
@@ -308,15 +308,17 @@ close fixed at x 304.
 **20px tall**, radius **4**, 4px gap, **no border, no shadow — never a frame**. ONE strip geometry
 everywhere: the in-game progress strip, the Unified Summary 1×10 strip, the Endless summary grid
 (10 columns, wrapping rows) and the Review scrubber (`.rv-tile`). Flat fill: mint = correct, coral
-= wrong. The glyph is 12px in dark ink (`--on-brand`): **checkmark** on a non-bet correct tile,
-**X** on any miss (daily or endless), and a **bolt** on any bet tile — a bet tile is distinguished
-by that bolt alone; no amber outline or glow on any surface.
+= wrong. **Every tile carries a centred 12px glyph** in dark ink (`--on-brand`, set via `color`):
+**checkmark** on a non-bet correct tile, **X** on a non-bet daily miss, **bolt** on any bet tile,
+and a **broken-heart** stroke on a non-bet Endless miss (a bet tile always shows the bolt) — no
+amber outline or glow on any surface.
 
 Summary tiles are real `<button>`s with `data-idx` (cursor pointer, `:active` scale .94); pressing
 tile *i* opens `#screen-review` at question *i*. Pending gameplay tiles are plain divs (no
 `data-idx`); the current tile is a brighter neutral fill, never an outlined frame. The Review
-scrubber marks the active tile with an **inset** 2px `--text-primary` outline (`outline-offset:
--2px`) so it never crowds the meta row below.
+scrubber's active tile wears a **2px solid `--text-primary` outline at `outline-offset: 2px`**
+(outside the tile, crisp against the 4px gaps) and every tile is a live tab button that jumps
+straight to its question.
 
 ### 7.9 Feedback strip
 
@@ -395,6 +397,49 @@ The same 3-card gestalt and hero anatomy as §7.10, with the daily blocks hidden
 - **Card 2 — Bridge bar:** `Best: <Subject> <acc>%` (or Brainprint progress) + `Brainprint ↗`.
 - **Card 3 — Play Again:** a padded surface card holding one full-width pink-outlined `Play Again`
   button. A centred `Home` text link returns to the unified daily summary.
+
+### 7.12 Review Answers carousel (`#screen-review`)
+
+`#screen-review` is a fixed **100dvh flex column** (`justify-content: space-between`) holding four
+bands: the app header, the 1×10 scrubber, the vertically centred swipeable stage, and the
+thumb-zone dock. It opens over the Summary and closes back to it; it replaces the old completed
+landing hub's review path for both Daily and Endless.
+
+- **Header:** identical lockup to every other screen — the 24×24 pink-to-orchid brain SVG + 8px
+  gap + `KNOWIT` (Lexend Zetta 16/700, 0.04em, `--text-primary`) on the left, the 40×40 radius-12
+  close button (`✕`) on the right. **No screen label, number or eyebrow** beside the wordmark.
+- **Scrubber:** directly below the header, 8px above, 20px-tall radius-4 tiles with 4px gaps, no
+  border/shadow, every tile holding its 12px glyph (§7.8). Tapping any tile calls
+  `reviewGo(i)` — the same single index that drives the card, scrubber ring and dock.
+- **Stage & swipe:** `.rv-stage` (`flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x:
+  hidden; touch-action: pan-y`) is the only vertical scroller, so long explanations scroll without
+  interfering with horizontal swipes. Inside it `.rv-track` (`margin: auto 0; width: 100%`) wraps
+  the meta row + card and centres the group vertically on short and tall viewports. Pointer/touch
+  drags lock to horizontal only when `|dx| > |dy|` past 8px; the track follows the finger with
+  `translateX`, and edge drags at Q1 (right) / Q- final (left) get 0.35× resistance. On release,
+  `|dx| ≥ 48px` advances one question (left → next, right → previous) with a **180ms `ease-out`**
+  slide-out and a matching 180ms glide-in of the new slide; below threshold the track eases back
+  to 0. Past the ends, a 200ms `ease-out` rubber-band nudge (`.rv-bounce-right/left`, ±8px) plays
+  and snaps back — vertical drags never trigger it. Reduced motion swaps instantly.
+- **Meta row** (`.rv-meta`, **16px margin-top / 12px margin-bottom**): left `Q${i+1} of ${total} ·
+  ${CATEGORY}` at 14/400, 0.04em, 1.4, `--text-secondary`, `tabular-nums`. Right `.rv-delta`
+  (`inline-flex; gap: 4px`, 14/700, `tabular-nums`): the 14×14 solid `--accent-bet` bolt SVG
+  followed by `+5` / `−5` / `+10 · Bet Hit` / `−10 · Bet Miss`. Positive deltas are
+  `--accent-correct`; negative and the appended ` · Timed out` (shown whenever `picked` is null)
+  are `--accent-incorrect-text`. No emoji or "Too slow" copy remains.
+- **Card:** `--bg-surface`, radius 16, 16px padding, 16px group gap; stem at **20/700,
+  `--lh-question`**; options at 16px. Every option row is `flex; align-items: center;
+  justify-content: space-between; gap: 12px` (12px 16px padding). Correct row: option text left +
+  a 16px **✓** in `--accent-correct` at the far right. Player's wrong pick: option text left +
+  `.rv-mark` (`margin-left: auto; inline-flex; align-items: center; gap: 8px`) holding **`Your
+  pick` first** (14/700, `--accent-incorrect-text`) then the 16px **✕** in `--accent-incorrect-text`
+  — so ✓ and ✕ share one rightmost vertical axis. Unselected distractors are muted with no badge.
+  Explanation block keeps the hairline divider + uppercase 14 label.
+- **Dock:** `display: grid; grid-template-columns: 1fr 1fr; gap: 12px`, 12px above. Left
+  `← Previous` steps back one (disabled at `opacity: 0.35; pointer-events: none` on Q1). Right is
+  strictly sequential `Next →` for every index except the last, where it becomes **`Done`** and
+  closes the review back to the Summary/Home view. Swipe, tile tap and button tap all funnel
+  through `reviewGo()`, so ring, meta, card and button states are always in lockstep.
 
 ---
 

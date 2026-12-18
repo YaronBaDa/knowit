@@ -1467,7 +1467,11 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 /* ============================================================
    REVIEW ANSWERS — swipeable question carousel (full screen)
    ============================================================ */
-#screen-review { padding: 16px 16px 0; overflow: hidden; }
+#screen-review {
+  padding: 16px 16px 0; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between;
+  height: 100dvh; min-height: 0;
+}
 .rv-head {
   height: 48px; width: 100%; flex-shrink: 0;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -1475,16 +1479,11 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .rv-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .rv-left .logo-mark-sm { width: 24px; height: 24px; flex: 0 0 24px; }
 .rv-left svg { width: 100%; height: 100%; display: block; }
-.rv-word { font-family: var(--font-display); font-size: 16px; font-weight: var(--fw-bold); line-height: var(--lh-icon); letter-spacing: 0.04em; color: #F3F4F6; flex-shrink: 0; }
-.rv-eyebrow {
-  font-family: var(--font-sans); font-size: 14px; font-weight: var(--fw-regular);
-  line-height: var(--lh-icon); color: var(--text-secondary); white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis;
-}
+.rv-word { font-family: var(--font-display); font-size: var(--fs-16); font-weight: var(--fw-bold); line-height: var(--lh-icon); letter-spacing: 0.04em; color: var(--text-primary); flex-shrink: 0; }
 .rv-close { flex-shrink: 0; }
 .rv-close:active { transform: scale(0.94); }
 
-/* 1x10 scrubber — two-way synced with the track */
+/* 1x10 scrubber — every tile carries its status glyph; active tile wears a 2px primary ring */
 .rv-scrubber {
   flex-shrink: 0; display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px;
   width: 100%; margin-top: 8px;
@@ -1492,8 +1491,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .rv-tile {
   height: 20px; border-radius: 4px; cursor: pointer; padding: 0; margin: 0; box-shadow: none;
   font-family: var(--font-sans); font-size: var(--fs-14); line-height: var(--lh-icon);
-  display: flex; align-items: center; justify-content: center;
-  border: none; transition: outline-color .12s, transform .12s; outline: 2px solid transparent; outline-offset: -2px;
+  display: flex; align-items: center; justify-content: center; color: var(--on-brand);
+  border: none; transition: outline-color .12s, transform .12s; outline: 2px solid transparent; outline-offset: 2px;
 }
 .rv-tile.ok { background: var(--accent-correct); }
 .rv-tile.bad { background: var(--accent-incorrect); }
@@ -1501,72 +1500,85 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .rv-tile.active { outline-color: var(--text-primary); }
 .rv-tile:active { transform: scale(0.94); }
 
-/* Track */
+/* Stage: the only vertical scroller. The track (meta + card) is swipeable and centred with auto margins. */
+.rv-stage {
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch; touch-action: pan-y;
+}
 .rv-track {
-  flex: 1 1 auto; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden;
-  scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none;
-  margin: 4px 0 0; padding: 0;
+  flex: 0 0 auto; margin: auto 0; width: 100%; display: block;
+  padding: 0 0 8px; will-change: transform;
+  user-select: none; -webkit-user-select: none;
 }
-.rv-track::-webkit-scrollbar { display: none; }
-.rv-slide {
-  flex: 0 0 100%; width: 100%; scroll-snap-align: center;
-  display: flex; flex-direction: column; justify-content: flex-start;
-  padding: 0 0 8px; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-}
+.rv-slide { width: 100%; display: flex; flex-direction: column; }
 .rv-meta {
-  display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  margin-bottom: 0; flex-shrink: 0;
-  font-family: var(--font-sans); font-size: 14px; line-height: var(--lh-icon); color: var(--text-secondary);
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0;
+  margin-top: 16px; margin-bottom: 12px;
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
+  line-height: 1.4; color: var(--text-secondary); font-variant-numeric: tabular-nums;
 }
-.rv-meta-left { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rv-slow { color: var(--accent-bet); font-weight: var(--fw-bold); }
-.rv-delta { flex: 0 0 auto; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.rv-meta-left {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  letter-spacing: 0.04em;
+}
+.rv-delta {
+  display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto;
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold);
+  line-height: var(--lh-icon); letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.rv-delta svg { width: 14px; height: 14px; display: block; flex-shrink: 0; }
 .rv-delta.pos { color: var(--accent-correct); }
-.rv-delta.neg { color: var(--accent-incorrect); }
+.rv-delta.neg { color: var(--accent-incorrect-text); }
+.rv-timeout { color: var(--accent-incorrect-text); }
 
 .rv-card {
-  background: #1F181C; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;
+  background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;
   padding: 16px; display: flex; flex-direction: column; gap: 16px;
   margin: 0; flex: 0 0 auto;
 }
 .rv-label {
-  font-family: var(--font-sans); font-size: 14px; font-weight: var(--fw-regular);
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
   line-height: var(--lh-icon); letter-spacing: 0.04em; text-transform: uppercase;
   color: var(--text-secondary); margin-bottom: 8px;
 }
-.rv-q { margin: 0; font-family: var(--font-sans); font-size: 20px; font-weight: var(--fw-bold); line-height: var(--lh-heading); color: #F3F4F6; }
+.rv-q {
+  margin: 0; font-family: var(--font-sans); font-size: var(--fs-20); font-weight: var(--fw-bold);
+  line-height: var(--lh-question); color: var(--text-primary);
+}
 .rv-opts { display: flex; flex-direction: column; gap: 8px; }
 .rv-opt {
   border-radius: 12px; padding: 12px 16px; display: flex; justify-content: space-between;
   align-items: center; gap: 12px;
-  font-family: var(--font-sans); font-size: 16px; line-height: var(--lh-icon);
+  font-family: var(--font-sans); font-size: var(--fs-16); line-height: var(--lh-icon);
 }
 /* Same reveal language as the playing screen: dark surface, 2px semantic border, bone text */
 .rv-opt.ok {
   background: rgba(92, 203, 157, 0.12); border: 2px solid var(--accent-correct);
-  color: #F3F4F6; font-weight: var(--fw-bold);
+  color: var(--text-primary); font-weight: var(--fw-bold);
 }
 .rv-opt.bad {
   background: rgba(232, 103, 94, 0.12); border: 2px solid var(--accent-incorrect);
-  color: #F3F4F6; font-weight: var(--fw-bold);
+  color: var(--text-primary); font-weight: var(--fw-bold);
 }
 .rv-opt.dim {
   background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);
   color: var(--text-secondary); font-weight: var(--fw-regular); opacity: 0.42;
 }
 .rv-opt-text { min-width: 0; overflow-wrap: anywhere; }
+/* Right-aligned status cluster: label first, then the 16px icon on one shared right edge */
 .rv-mark {
-  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
-  font-size: 14px; font-weight: var(--fw-bold); line-height: var(--lh-icon); white-space: nowrap;
+  margin-left: auto; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold);
+  line-height: 1.4; white-space: nowrap;
 }
+.rv-mark svg { width: 16px; height: 16px; display: block; flex-shrink: 0; }
 .rv-opt.ok .rv-mark { color: var(--accent-correct); }
-.rv-opt.bad .rv-mark { color: var(--accent-incorrect); }
-.rv-mark svg { width: 14px; height: 14px; display: block; }
+.rv-opt.bad .rv-mark { color: var(--accent-incorrect-text); }
 .rv-exp-block { border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 12px; }
 .rv-exp {
-  font-family: var(--font-sans); font-size: 14px; font-weight: var(--fw-regular);
-  line-height: var(--lh-body); color: #F3F4F6;
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
+  line-height: var(--lh-body); color: var(--text-primary);
 }
 
 /* Thumb-zone dock */
@@ -1577,13 +1589,13 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .rv-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
 .rv-btn {
   height:var(--btn-h-lg); padding: var(--btn-pad-md); border-radius: var(--btn-r); cursor: pointer;
-  font-family: var(--font-sans); font-size: 16px; font-weight: var(--fw-bold); line-height: var(--lh-icon);
+  font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold); line-height: var(--lh-icon);
   transition: transform .12s, opacity .12s;
 }
 .rv-btn:active { transform: scale(0.99); }
-.rv-prev { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14); color: #F3F4F6; }
-.rv-prev:disabled { opacity: 0.4; pointer-events: none; }
-.rv-next { background: rgba(244, 84, 176, 0.12); border: 1px solid rgba(244, 84, 176, 0.55); color: #F3F4F6; }
+.rv-prev { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--text-primary); }
+.rv-prev:disabled { opacity: 0.35; pointer-events: none; }
+.rv-next { background: rgba(244, 84, 176, 0.12); border: 1px solid rgba(244, 84, 176, 0.55); color: var(--text-primary); }
 
 /* ============================================================
    TYPE SCALE — Lexend Zetta for the wordmark, Lexend for everything else.
@@ -2020,12 +2032,13 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
       <span class="rv-left">
         <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg></span>
         <span class="rv-word">KNOWIT</span>
-        <span class="rv-eyebrow" id="rv-eyebrow">· #1 REVIEW</span>
       </span>
       <button class="icon-btn rv-close" id="rv-close" type="button" aria-label="Close review">✕</button>
     </div>
     <div class="rv-scrubber" id="rv-scrubber" role="tablist" aria-label="Questions"></div>
-    <div class="rv-track" id="rv-track"></div>
+    <div class="rv-stage" id="rv-stage">
+      <div class="rv-track" id="rv-track"></div>
+    </div>
     <div class="rv-dock">
       <div class="rv-btns">
         <button class="rv-btn rv-prev" id="rv-prev" type="button">← Previous</button>
@@ -7037,12 +7050,16 @@ document.addEventListener('keydown', e => {
 $('btn-daily').onclick = ()=>{ audio.click(); startDaily(); };
 $('btn-practice').onclick = ()=>{ audio.click(); startDaily(); };
 // ---- Review Answers carousel ------------------------------------------------
-// A full-screen 1x10 rubric scrubber over a horizontally snapped 10-card track.
-// Tiles and track are two-way synced; the dock offers Previous / Next Miss / Done.
-const RV_ICON_BOLT = '<svg viewBox="0 0 24 24" fill="#140F12" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg>';
+// Full-screen review: header lockup, interactive 1x10 scrubber, one swipeable meta+card stage
+// (pointer/touch drag with 48px threshold and edge rubber-band), Previous / Next / Done dock.
+// Scrubber, meta, card and dock states are all driven by the single rv.index.
+const RV_ICON_BOLT = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
 const RV_ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg>';
 const RV_ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-const rv = { items: [], index: 0, raf: 0, target: null, lockUntil: 0 };
+const RV_ICON_HEART_BROKEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/><path d="M12 5l-1.5 5 3 3-2 6.23"/></svg>';
+const RV_DELTA_BOLT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="var(--accent-bet)" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
+const rv = { items: [], index: 0, busy: false, nav: 0 };
+const RV_SWIPE_MS = 180, RV_SWIPE_THRESHOLD = 48;
 
 // Hydrate from memory, or from today's saved result when the page was reloaded.
 function reviewItems() {
@@ -7059,24 +7076,32 @@ function openReviewCarousel(startIdx) {
   const items = reviewItems();
   const usable = items.filter(a => a && a.q);
   if (!usable.length) { toast('Nothing to review yet.'); return; }
-  rv.items = items;
-  renderReviewScrubber();
-  renderReviewSlides();
-  $('rv-eyebrow').textContent = state.mode === 'daily' ? `· #${getDailyNum()} REVIEW` : 'ENDLESS REVIEW';
   const firstMiss = items.findIndex(a => a && a.q && !a.correct);
   const open = (typeof startIdx === 'number' && startIdx >= 0 && startIdx < items.length)
     ? startIdx
     : (firstMiss >= 0 ? firstMiss : 0);
-  showScreen('review');
+  rv.items = items;
+  rv.index = open;
+  rv.busy = false;
+  rv.nav += 1;
   const track = $('rv-track');
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    track.scrollTo({ left: open * track.clientWidth, behavior: 'auto' });
-    setReviewIndex(open);
-  }));
+  track.classList.remove('rv-bounce-right', 'rv-bounce-left');
+  track.style.transition = 'none';
+  track.style.transform = '';
+  restoreReviewTile();
+  renderReviewScrubber();
+  renderReviewSlide(open);
+  setReviewIndex(open);
+  showScreen('review');
+  $('rv-stage').scrollTop = 0;
 }
 
 function closeReviewCarousel() {
   // Review always opens over Results; closing returns to the same daily or endless card stack.
+  rv.busy = false;
+  rv.nav += 1;
+  const track = $('rv-track');
+  if (track) { track.style.transition = 'none'; track.style.transform = ''; }
   state.replayDay = null;
   showScreen('results');
 }
@@ -7091,42 +7116,41 @@ function renderReviewScrubber() {
     t.dataset.i = String(i);
     t.setAttribute('role', 'tab');
     t.setAttribute('aria-selected', 'false');
-    t.setAttribute('aria-label', `Question ${i + 1}: ${a.correct ? 'correct' : 'missed'}`);
-    t.innerHTML = a.bet ? RV_ICON_BOLT : '';
+    const glyph = a.bet ? RV_ICON_BOLT : (a.correct ? RV_ICON_CHECK : (state.mode === 'endless' ? RV_ICON_HEART_BROKEN : RV_ICON_X));
+    const kind = a.bet ? (a.correct ? 'bet hit' : 'bet miss') : (a.correct ? 'correct' : (state.mode === 'endless' ? 'lost a heart' : 'missed'));
+    t.setAttribute('aria-label', `Question ${i + 1}: ${kind}`);
+    t.innerHTML = glyph;
     t.addEventListener('click', () => { audio.click(); reviewGo(i); });
     host.appendChild(t);
   });
 }
 
-function renderReviewSlides() {
+function renderReviewSlide(i) {
   const track = $('rv-track');
+  const a = rv.items[i];
   const total = rv.items.length;
-  track.innerHTML = '';
-  rv.items.forEach((a, i) => {
-    const q = a.q;
-    if (!q) return;
-    // Delta is derived from the answer itself with the gameplay rules, never from stored points
-    const bet = !!a.bet;
-    const slow = a.picked === null;
-    const pts = a.correct ? (bet ? 10 : 5) : (bet ? -10 : -5);
-    let docText = a.correct
-      ? (bet ? '+10 (Bet Hit ⚡)' : '+5')
-      : (bet ? '−10 (Bet Missed ⚡)' : '−5');
-    if (!a.correct && !bet && slow) docText += ' (Too slow)';
-    const cat = String(a.category || q.category || '').toUpperCase();
-    const options = (q.options || []).map((opt, j) => {
-      const text = `<span class="rv-opt-text">${escapeHtml(opt)}</span>`;
-      if (j === q.correctIndex) return `<div class="rv-opt ok">${text}<span class="rv-mark">${RV_ICON_CHECK}</span></div>`;
-      if (a.picked === j) return `<div class="rv-opt bad">${text}<span class="rv-mark">${RV_ICON_X} Your pick</span></div>`;
-      return `<div class="rv-opt dim">${text}</div>`;
-    }).join('');
-    const slide = document.createElement('div');
-    slide.className = 'rv-slide';
-    slide.dataset.i = String(i);
-    slide.innerHTML =
-      `<div class="rv-meta">
+  if (!track) return;
+  if (!a || !a.q) { track.innerHTML = ''; return; }
+  const q = a.q;
+  // Delta is derived from the answer itself with the gameplay rules, never from stored points
+  const bet = !!a.bet;
+  const timeout = a.picked === null || a.picked === undefined;
+  const pts = a.correct ? (bet ? 10 : 5) : (bet ? -10 : -5);
+  const tag = bet ? (a.correct ? ' · Bet Hit' : ' · Bet Miss') : '';
+  const deltaText = `${pts > 0 ? '+' : '−'}${Math.abs(pts)}${tag}`;
+  const deltaHtml = `${RV_DELTA_BOLT}<span>${deltaText}</span>${timeout ? '<span class="rv-timeout"> · Timed out</span>' : ''}`;
+  const cat = String(a.category || q.category || '').toUpperCase();
+  const options = (q.options || []).map((opt, j) => {
+    const text = `<span class="rv-opt-text">${escapeHtml(opt)}</span>`;
+    if (j === q.correctIndex) return `<div class="rv-opt ok">${text}<span class="rv-mark">${RV_ICON_CHECK}</span></div>`;
+    if (a.picked === j) return `<div class="rv-opt bad">${text}<span class="rv-mark"><span class="rv-mark-label">Your pick</span>${RV_ICON_X}</span></div>`;
+    return `<div class="rv-opt dim">${text}</div>`;
+  }).join('');
+  track.innerHTML =
+    `<div class="rv-slide" data-i="${i}">
+       <div class="rv-meta">
          <span class="rv-meta-left">Q${i + 1} of ${total} · ${escapeHtml(cat)}</span>
-         <span class="rv-delta ${pts > 0 ? 'pos' : 'neg'}">${docText}</span>
+         <span class="rv-delta ${pts > 0 ? 'pos' : 'neg'}">${deltaHtml}</span>
        </div>
        <div class="rv-card">
          <div class="rv-q">${escapeHtml(q.question)}</div>
@@ -7135,15 +7159,8 @@ function renderReviewSlides() {
            <div class="rv-label">Explanation</div>
            <div class="rv-exp">${escapeHtml(q.didYouKnow || '')}</div>
          </div>
-       </div>`;
-    track.appendChild(slide);
-  });
-}
-
-function nextReviewTarget(i) {
-  for (let j = i + 1; j < rv.items.length; j++) if (rv.items[j] && !rv.items[j].correct) return j;
-  if (i < rv.items.length - 1) return i + 1;
-  return null;
+       </div>
+     </div>`;
 }
 
 function setReviewIndex(i) {
@@ -7154,77 +7171,123 @@ function setReviewIndex(i) {
     t.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   $('rv-prev').disabled = i <= 0;
-  const target = nextReviewTarget(i);
-  $('rv-next').textContent = target === null ? 'Done' : (target === i + 1 ? 'Next →' : 'Next Miss →');
+  $('rv-next').textContent = i >= rv.items.length - 1 ? 'Done' : 'Next →';
 }
 
-function reviewGo(i) {
+function restoreReviewTile() {
+  // clear any transient rubber-band animation classes before the next gesture
   const track = $('rv-track');
-  if (!track || i < 0 || i >= rv.items.length) return;
-  setReviewIndex(i);
-  rv.target = i;                       // ignore the frames the smooth scroll emits on the way
-  rv.lockUntil = performance.now() + 700;
-  track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+  if (track) track.classList.remove('rv-bounce-right', 'rv-bounce-left');
 }
 
-// Rubber-band at the ends: dragging right on Q1 or left on Q10 nudges the track 8px and back.
-// Never preventDefault, never claims the gesture - vertical scrolling inside .rv-slide wins.
-(function reviewEdgeBounce() {
+// Navigate to any question (scrubber tap, Previous/Next tap, swipe release). 180ms ease-out slide.
+function reviewGo(i) {
+  if (i < 0 || i >= rv.items.length) return;
+  if (i === rv.index) { setReviewIndex(i); return; }
+  const stage = $('rv-stage'), track = $('rv-track');
+  const dir = i > rv.index ? 1 : -1;
+  if (prefersReducedMotion()) {
+    renderReviewSlide(i);
+    setReviewIndex(i);
+    if (stage) stage.scrollTop = 0;
+    return;
+  }
+  if (rv.busy) return;
+  rv.busy = true;
+  const token = ++rv.nav;
+  const w = (stage && stage.clientWidth) || 320;
+  restoreReviewTile();
+  setReviewIndex(i);   // scrubber ring + dock label move in lockstep with the outgoing card
+  track.style.transition = `transform ${RV_SWIPE_MS}ms ease-out`;
+  track.style.transform = `translateX(${-dir * w}px)`;
+  setTimeout(() => {
+    if (token !== rv.nav) { rv.busy = false; return; }
+    renderReviewSlide(i);
+    if (stage) stage.scrollTop = 0;
+    track.style.transition = 'none';
+    track.style.transform = `translateX(${dir * Math.min(24, Math.round(w * 0.12))}px)`;
+    void track.offsetWidth;
+    track.style.transition = `transform ${RV_SWIPE_MS}ms ease-out`;
+    track.style.transform = '';
+    setTimeout(() => {
+      if (token !== rv.nav) return;
+      track.style.transition = '';
+      track.style.transform = '';
+      rv.busy = false;
+    }, RV_SWIPE_MS + 20);
+  }, RV_SWIPE_MS);
+}
+
+function reviewRubberBand(dir) {
   const track = $('rv-track');
   if (!track) return;
-  let sx = 0, sy = 0, armed = false, fired = false;
-  const start = (x, y) => { sx = x; sy = y; armed = true; fired = false; };
-  const move = (x, y) => {
-    if (!armed || fired) return;
-    const dx = x - sx, dy = y - sy;
-    if (Math.abs(dx) < 12 || Math.abs(dy) > Math.abs(dx)) return;
-    const max = track.scrollWidth - track.clientWidth;
-    let dir = 0;
-    if (dx > 0 && track.scrollLeft <= 1) dir = 1;
-    else if (dx < 0 && track.scrollLeft >= max - 1) dir = -1;
-    if (!dir) return;
-    fired = true;
-    if (prefersReducedMotion()) return;
-    const cls = dir > 0 ? 'rv-bounce-right' : 'rv-bounce-left';
-    track.classList.remove('rv-bounce-right', 'rv-bounce-left');
-    void track.offsetWidth;
-    track.classList.add(cls);
-    setTimeout(() => track.classList.remove(cls), 240);
+  track.style.transition = 'none';
+  track.style.transform = '';
+  if (prefersReducedMotion()) return;
+  track.classList.remove('rv-bounce-right', 'rv-bounce-left');
+  void track.offsetWidth;
+  const cls = dir > 0 ? 'rv-bounce-right' : 'rv-bounce-left';
+  track.classList.add(cls);
+  setTimeout(() => track.classList.remove(cls), 240);
+}
+
+// Pointer/touch horizontal swipe on the stage. touch-action: pan-y keeps vertical scrolling
+// native; a gesture locks to the horizontal axis only when |dx| > |dy| (and past 8px).
+(function reviewSwipeGestures() {
+  const stage = $('rv-stage'), track = $('rv-track');
+  if (!stage || !track) return;
+  let active = false, axis = '', pid = null, sx = 0, sy = 0, dx = 0;
+  stage.addEventListener('pointerdown', e => {
+    if (rv.busy) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target.closest('button, a')) return;
+    active = true; axis = ''; pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0;
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!active || e.pointerId !== pid) return;
+    dx = e.clientX - sx;
+    const dy = e.clientY - sy;
+    if (!axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dy) >= Math.abs(dx)) { active = false; axis = 'v'; return; }  // let vertical scroll win
+      axis = 'h';
+      try { stage.setPointerCapture(pid); } catch (err) {}
+    }
+    if (axis !== 'h') return;
+    const n = rv.items.length, i = rv.index;
+    const edge = (i <= 0 && dx > 0) || (i >= n - 1 && dx < 0);
+    const visual = edge ? dx * 0.35 : dx;
+    track.style.transition = 'none';
+    track.style.transform = `translateX(${visual.toFixed(1)}px)`;
+  });
+  const finish = e => {
+    if (!active && axis !== 'h') return;
+    if (e && e.type !== 'lostpointercapture' && pid !== null && e.pointerId !== undefined && e.pointerId !== pid) return;
+    const horizontal = axis === 'h';
+    const d = dx;
+    active = false; axis = ''; pid = null; dx = 0;
+    if (!horizontal) return;
+    try { if (stage.hasPointerCapture && stage.hasPointerCapture(e && e.pointerId)) stage.releasePointerCapture(e.pointerId); } catch (err) {}
+    const i = rv.index, n = rv.items.length;
+    if (d <= -RV_SWIPE_THRESHOLD && i < n - 1) { reviewGo(i + 1); }
+    else if (d >= RV_SWIPE_THRESHOLD && i > 0) { reviewGo(i - 1); }
+    else if ((d >= RV_SWIPE_THRESHOLD && i <= 0) || (d <= -RV_SWIPE_THRESHOLD && i >= n - 1)) {
+      reviewRubberBand(d > 0 ? 1 : -1);
+    } else {
+      track.style.transition = prefersReducedMotion() ? 'none' : `transform ${RV_SWIPE_MS}ms ease-out`;
+      track.style.transform = '';
+    }
   };
-  const end = () => { armed = false; };
-  track.addEventListener('touchstart', e => { const t = e.touches[0]; if (t) start(t.clientX, t.clientY); }, { passive: true });
-  track.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) move(t.clientX, t.clientY); }, { passive: true });
-  track.addEventListener('touchend', end, { passive: true });
-  track.addEventListener('touchcancel', end, { passive: true });
-  // desktop / pointer fallback (touch already covered above, so ignore touch pointers here)
-  track.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') start(e.clientX, e.clientY); });
-  track.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') move(e.clientX, e.clientY); });
-  track.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') end(); });
-  track.addEventListener('pointercancel', e => { if (e.pointerType !== 'touch') end(); });
+  stage.addEventListener('pointerup', finish);
+  stage.addEventListener('pointercancel', finish);
 })();
 
-// Swiping / track scrolling drives the scrubber and the dock.
-$('rv-track').addEventListener('scroll', () => {
-  if (rv.raf) return;
-  rv.raf = requestAnimationFrame(() => {
-    rv.raf = 0;
-    const track = $('rv-track');
-    if (!track || !track.clientWidth) return;
-    const i = Math.round(track.scrollLeft / track.clientWidth);
-    if (rv.target !== null) {
-      const settled = Math.abs(track.scrollLeft - rv.target * track.clientWidth) < 4;
-      if (!settled && performance.now() < rv.lockUntil) return;
-      rv.target = null;
-    }
-    if (i >= 0 && i < rv.items.length && i !== rv.index) setReviewIndex(i);
-  });
-}, { passive: true });
 $('rv-close').onclick = () => { audio.click(); closeReviewCarousel(); };
-$('rv-prev').onclick = () => { audio.click(); reviewGo(Math.max(0, rv.index - 1)); };
+$('rv-prev').onclick = () => { audio.click(); if (rv.index > 0) reviewGo(rv.index - 1); };
 $('rv-next').onclick = () => {
   audio.click();
-  const target = nextReviewTarget(rv.index);
-  if (target === null) closeReviewCarousel(); else reviewGo(target);
+  if (rv.index >= rv.items.length - 1) closeReviewCarousel();
+  else reviewGo(rv.index + 1);
 };
 
 // Install hint buttons
