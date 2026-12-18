@@ -1812,7 +1812,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
         <button class="hdr-mark" id="hdr-home" type="button" aria-label="Home"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#knowit-symbol"></use></svg></button>
         <div class="meta" id="header-meta">#1020 · Q1/10</div>
         <div class="header-pips" id="header-pips" role="img" aria-label="3 bets left" style="display:none;"></div>
-        <div class="header-lives" id="endless-lives" role="img" aria-label="3 lives" style="display:none;"></div>
       </div>
       <div class="header-actions">
         <div class="game-score-chip" id="daily-rating" style="display:none;">
@@ -1979,7 +1978,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
       <section class="ds-endless" id="ds-endless" aria-label="Endless mode">
         <div class="et-top">
           <span class="et-eyebrow">ENDLESS MODE</span>
-          <span class="et-lives">3 LIVES</span>
+          <span class="et-lives">3 BETS</span>
         </div>
         <div class="et-mid">
           <div class="et-headline">Want to keep going?</div>
@@ -5507,7 +5506,6 @@ function renderProgressStrip(stampIdx) {
 // Bolts/hearts share the left slot; the bare live rating is the right-hand chip in both modes.
 function showEndlessChips(on) {
   // One header in both modes: bolts/bets on the left, the bare live rating on the right.
-  $('endless-lives').style.display = 'none';
   $('header-pips').style.display = on ? 'flex' : 'none';
   syncDailyRating();
 }

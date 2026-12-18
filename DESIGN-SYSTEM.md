@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v93 (`knowit-v93`) — summary hero at `--fs-40` with inline `Base: 100` and bold-white verdict, header-aligned card stack, Untimed moved into the stats row.
+Last updated: v95 (`knowit-v95`) — Endless card labels its 3 bets (no more stale '3 lives').
 
 ---
 
@@ -371,7 +371,7 @@ left/right gutters at 360, 390, 430px and beyond. Card padding is 20px (16px sid
   compact `Blindspot: <Subject> (x/y)` (or `No blindspot today.` / Brainprint progress) on the
   left, `Brainprint ↗` 14/700 nowrap on the right.
 - **Card 3 — Endless** (`--bg-surface`, radius 16, 16px 20px padding): pink `ENDLESS MODE` /
-  secondary `3 LIVES` eyebrow row, 20/700 heading, `Best run: N` 14/400, full-width pink-outlined
+  secondary `3 BETS` eyebrow row, 20/700 heading, `Best run: N` 14/400, full-width pink-outlined
   `Play Endless` (text only — no heart icon).
 
 The old separate duel card is gone from the DOM: the ghost duel lives in the hero's right column,
