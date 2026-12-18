@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v95 (`knowit-v95`) — Endless card labels its 3 bets (no more stale '3 lives').
+Last updated: v96 (`knowit-v96`) — Brainprint rows: bolt bet counts before flush-right percentages; radar labels clear of the 8px edge.
 
 ---
 
@@ -455,12 +455,24 @@ own frame before starting another, and both counters keep `min-width: 3ch` + `ta
 digits cannot shift the header.
 
 **Radar geometry.** The Brainprint polygon scales about the web's true centre (`cx, cy` in the
-340×300 viewBox, `transform-box: view-box`) so an asymmetric polygon expands outward rather than
-sideways. The reveal is choreographed, not instant: the modal settles in 200ms, the polygon waits
+340×320 viewBox, `transform-box: view-box`) so an asymmetric polygon expands outward rather than
+sideways. `fitBrainprintLabels` clamps every axis label group to a **8px clear margin** inside the
+SVG (top/bottom/left/right), so the 12 o'clock `SCIENCE & NATURE` and 6 o'clock `SPORTS & LEISURE`
+labels never clip the viewBox edge. The reveal is choreographed, not instant: the modal settles in 200ms, the polygon waits
 140ms then blooms for 680ms from `scale(.04)` with a small overshoot (`1.04` at 78%), the vertex
 dots ping around the perimeter from `540ms` at 45ms intervals (each about its own `(x, y)`), and
 the category rows cascade from `180ms` at 45ms each. The whole read takes just under a second and
 ends settled. Opening the screen re-renders the radar, so it replays every time.
+
+**Brainprint category rows** (`.bp-list-row`, always the six umbrellas): 8px stack, 36px minimum
+height, `justify-content: space-between; gap: 12px; width: 100%; min-width: 0`. Left group
+(`.bp-cat`) = a **20px** stroked category icon in `--text-secondary` (flex-shrink 0, no chip) +
+the category name at 16/700/1.4 `--text-primary`, `white-space: nowrap`; 12px gap. Right group
+(`.bp-row-right`) is `inline-flex; justify-content: flex-end; gap: 12px; margin-left: auto;
+flex-shrink: 0` and holds, in order: a 14×14 solid `--accent-bet` bolt + `${betsWon}/${betsPlaced}`
+at 14/400 1.4 `tabular-nums` `--text-secondary` (4px gap), then the accuracy `${n}%` at 16/700/1.4
+`tabular-nums`, `min-width: 4ch`, right-aligned, `--text-primary` as the final element — so all six
+percentages share one flush-right vertical axis.
 
 **Momentum reveals.** The receipt strips (home card, results scorecard, endless results) cascade
 left to right at 30ms per tile from `scale(.76)`; the verdict headline follows 180ms later. Hero

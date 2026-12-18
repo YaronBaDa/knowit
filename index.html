@@ -1246,20 +1246,31 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .bp-summary b { display: block; font-family: var(--font-sans); font-size: 20px; font-weight: var(--fw-bold); color: var(--text-primary); font-variant-numeric: tabular-nums; line-height: var(--lh-heading); }
 .bp-summary span { display: block; font-family: var(--font-sans); font-size: 14px; font-weight: var(--fw-regular); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); margin-top: 4px; }
 .bp-list { display: flex; flex-direction: column; gap: 8px; }
-.bp-list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+.bp-list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-width: 0; min-height: 36px; }
 .bp-cat { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .bp-cat-badge {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 28px; height: 28px; padding: 0; border-radius: 50%; flex-shrink: 0;
+  width: 20px; height: 20px; padding: 0; border: 0; border-radius: 0; background: none;
+  color: var(--text-secondary); flex-shrink: 0;
 }
-.bp-cat-badge svg { width: 16px; height: 16px; display: block; }
+.bp-cat-badge svg { width: 20px; height: 20px; display: block; flex-shrink: 0; color: var(--text-secondary); }
 .bp-cat-name {
-  font-family: var(--font-sans); font-size: 16px; font-weight: var(--fw-bold); line-height: var(--lh-body);
-  letter-spacing: 0; text-transform: none; color: #F3F4F6;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold); line-height: 1.4;
+  letter-spacing: 0; text-transform: none; color: var(--text-primary); white-space: nowrap;
 }
-.bp-list-meta { font-family: var(--font-sans); font-size: 16px; font-weight: var(--fw-bold); line-height: var(--lh-body); color: #FFFFFF; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bp-list-meta .muted { color: var(--text-secondary); font-weight: var(--fw-regular); font-size: 14px; }
+/* Right group: bolt + won/placed bets, then the flush-right accuracy percentage */
+.bp-row-right { display: inline-flex; align-items: center; justify-content: flex-end; gap: 12px; margin-left: auto; flex-shrink: 0; }
+.bp-bet {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular); line-height: 1.4;
+  font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text-secondary);
+}
+.bp-bet svg { width: 14px; height: 14px; display: block; flex-shrink: 0; color: var(--accent-bet); }
+.bp-acc {
+  font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold); line-height: 1.4;
+  font-variant-numeric: tabular-nums; min-width: 4ch; text-align: right; white-space: nowrap;
+  color: var(--text-primary);
+}
 .bp-note { font-family: var(--font-sans); font-size: 14px; font-weight: var(--fw-regular); line-height: var(--lh-body); color: var(--text-secondary); text-align: center; }
 .bp-dock {
   flex: 0 0 auto; width: 100%; background-color: var(--bg-canvas);
@@ -4087,13 +4098,14 @@ function brainprintSVG(d, opts = {}) {
 // Keep every axis label inside the viewBox (never clip at narrow widths)
 function fitBrainprintLabels(svg, w = 300, h = w) {
   if (!svg) return;
-  const hiX = w - 1, hiY = h - 1, limit = w - 8;
+  const PAD = 8;                       // at least 8px clear breathing room on every SVG edge
+  const hiX = w - PAD, hiY = h - PAD, limit = w - 16;
   const clamp = grp => {
     const box = grp.getBBox();
     let dx = 0, dy = 0;
-    if (box.x < 1) dx = 1 - box.x;
+    if (box.x < PAD) dx = PAD - box.x;
     else if (box.x + box.width > hiX) dx = hiX - (box.x + box.width);
-    if (box.y < 1) dy = 1 - box.y;
+    if (box.y < PAD) dy = PAD - box.y;
     else if (box.y + box.height > hiY) dy = hiY - (box.y + box.height);
     if (dx || dy) grp.setAttribute('transform', `translate(${dx.toFixed(2)}, ${dy.toFixed(2)})`);
     else grp.removeAttribute('transform');
@@ -4163,8 +4175,9 @@ function renderBrainprintTrigger(host, opts = {}) {
 function renderBrainprint() {
   const d = brainprintData();
   const radar = $('bp-radar');
-  radar.innerHTML = brainprintSVG(d, { vw: 340, vh: 300, maxR: 84, gap: 16 });
-  fitBrainprintLabels(radar.firstElementChild, 340, 300);
+  // 320-tall viewBox leaves clear breathing room above/below the 12 and 6 o'clock labels
+  radar.innerHTML = brainprintSVG(d, { vw: 340, vh: 320, maxR: 84, gap: 16 });
+  fitBrainprintLabels(radar.firstElementChild, 340, 320);
 
   const type = brainprintType(d);
   $('bp-type').textContent = type.name;
@@ -4194,12 +4207,19 @@ function renderBrainprint() {
     name.className = 'bp-cat-name';
     name.textContent = r.category;
     left.appendChild(name);
-    const meta = document.createElement('span');
-    meta.className = 'bp-list-meta';
+    const right = document.createElement('span');
+    right.className = 'bp-row-right';
     const bets = r.betsWon + r.betsLost;
-    meta.innerHTML = `${r.accuracy}%<span class="muted"> · ${r.betsWon}/${bets} bets</span>`;
+    const betEl = document.createElement('span');
+    betEl.className = 'bp-bet';
+    betEl.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="var(--accent-bet)" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><span>${r.betsWon}/${bets}</span>`;
+    const accEl = document.createElement('span');
+    accEl.className = 'bp-acc';
+    accEl.textContent = `${r.accuracy}%`;
+    right.appendChild(betEl);
+    right.appendChild(accEl);
     row.appendChild(left);
-    row.appendChild(meta);
+    row.appendChild(right);
     list.appendChild(row);
   });
 
@@ -5188,17 +5208,13 @@ function applyCategoryPillStyle(el, rawCategory) {
 // Brainprint rows use a 28x28 icon token instead of a text pill
 function makeCategoryBadge(rawCategory) {
   const label = normalizeCategory(rawCategory);
-  const p = UMBRELLA_COLORS[label] || UMBRELLA_COLORS[UMBRELLA_CATEGORIES[0]];
   const el = document.createElement('span');
   el.className = 'bp-cat-badge';
-  el.style.color = p.color;
-  el.style.backgroundColor = p.bg;
-  el.style.border = `1px solid ${p.border}`;
   el.innerHTML = CATEGORY_ICONS[label] || '';
   const svg = el.querySelector('svg');
   if (svg) {
-    svg.setAttribute('width', '16');
-    svg.setAttribute('height', '16');
+    svg.setAttribute('width', '20');
+    svg.setAttribute('height', '20');
     svg.setAttribute('aria-hidden', 'true');
   }
   return el;
