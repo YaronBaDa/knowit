@@ -4877,8 +4877,12 @@ function buildNextDay() {
   if (published) {
     const diffOf = _diffOf || (_diffOf = Object.fromEntries(QUESTIONS.map(q => [q.id, q.difficulty])));
     published.forEach(id => {
-      const st = _tierQueues[diffOf[id]];
-      if (!st) return;
+      const t = diffOf[id];
+      const st = _tierQueues[t] || (_tierQueues[t] = { queue: [], cycle: 0 });
+      // The queue starts empty, so seed cycle 1 with the fixed deck BEFORE removing the
+      // published id. Without this, published ids were never spent: the first generated day
+      // refilled the full deck and re-served questions from the last few published days.
+      if (st.cycle === 0) refillTier(t);
       const at = st.queue.indexOf(id);
       if (at !== -1) st.queue.splice(at, 1);   // spent this cycle: it returns next deal
     });
@@ -5074,6 +5078,27 @@ function endlessWeights(run) {
   return { easy: 5, medium: 4, hard: 1 };
 }
 // Everything Endless may serve: the whole bank minus hold-outs and minus today's Daily ten.
+// Cross-run recency memory for Endless: the last questions the player saw (daily or endless),
+// newest last. Keeps a fresh run from re-serving what the last one just showed.
+const RECENT_Q_KEY = 'knowit_recent_q_v1';
+const RECENT_Q_MAX = 80;
+function loadRecentQ() {
+  try {
+    const a = JSON.parse(localStorage.getItem(RECENT_Q_KEY) || '[]');
+    return Array.isArray(a) ? a.filter(x => typeof x === 'string') : [];
+  } catch (e) { return []; }
+}
+function noteSeenQ(id) {
+  if (!id) return;
+  try {
+    const a = loadRecentQ();
+    const at = a.indexOf(id);
+    if (at !== -1) a.splice(at, 1);
+    a.push(id);
+    while (a.length > RECENT_Q_MAX) a.shift();
+    localStorage.setItem(RECENT_Q_KEY, JSON.stringify(a));
+  } catch (e) {}
+}
 function endlessPoolBase() {
   if (!state.endlessBlock) {
     const block = new Set();
@@ -5092,11 +5117,16 @@ function pickWeighted(pool, weights) {
 function getRandomQuestion() {
   if (!state.endlessUsed) state.endlessUsed = new Set();
   const base = endlessPoolBase();
-  let pool = base.filter(q => !state.endlessUsed.has(q.id));
-  if (pool.length === 0) {   // whole pool exhausted — start a fresh run of unique questions
+  let unique = base.filter(q => !state.endlessUsed.has(q.id));
+  if (unique.length === 0) {   // whole pool exhausted — start a fresh run of unique questions
     state.endlessUsed.clear();
-    pool = base.slice();
+    unique = base.slice();
   }
+  // Prefer questions the player hasn't seen in the last 80 (daily + endless), so consecutive
+  // runs never feel like the same quiz twice. Falls back to the full unique pool if needed.
+  const recentSet = new Set(loadRecentQ());
+  const freshPool = unique.filter(q => !recentSet.has(q.id));
+  const pool = freshPool.length ? freshPool : unique;
   const run = state.mode === 'endless' ? state.answers.length : 0;
   const serve = q => {
     state.endlessUsed.add(q.id);
@@ -5111,9 +5141,9 @@ function getRandomQuestion() {
   // Capped at 3 per run so a run still plays like a run, not like a quiz on your gaps.
   const slot = state.questions ? state.questions.length : 0;
   if (state.mode === 'endless' && slot >= 3 && (state.endlessRedeems || 0) < 3 && Math.random() < 0.30) {
-    const allowed = new Set(pool.map(item => item.id));
+    const allowed = new Set(unique.map(item => item.id));
     const missId = takeDueMiss(allowed);
-    const back = missId ? pool.find(item => item.id === missId) : null;
+    const back = missId ? unique.find(item => item.id === missId) : null;
     if (back) {
       state.endlessRedeems = (state.endlessRedeems || 0) + 1;
       return { ...serve(back), isRedeem: true };
@@ -5211,6 +5241,7 @@ function renderQuestion() {
     catSlot.appendChild(tag);
   }
   $('q-text').textContent = q.question;
+  if (q.id) noteSeenQ(q.id);
   const grid = $('options-grid');
   grid.innerHTML = '';
   q.options.forEach((opt,idx)=>{

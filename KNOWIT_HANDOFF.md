@@ -87,6 +87,7 @@ localStorage keys — additive only, never renamed or removed:
 | `knowit_progress_v1` | mid-run progress, used to resume and to lock the timer toggle |
 | `knowit_schedule_v2` | cached copy of `schedule.json` |
 | `knowit_endless_miss_v1` | endless spaced repetition: `{misses, lastSeen, due, recovered}` per question |
+| `knowit_recent_q_v1` | last 80 question ids shown (daily + endless) — Endless prefers unseen ones across runs |
 | `knowit_push_enabled_v1` | local mirror of the reminder choice (the switch still trusts the live subscription) |
 | `knowit_auth_ok` / `_at` | daily cache of `/auth/health` |
 | `knowit_session` | session token after email sign-in |
@@ -106,7 +107,10 @@ Backup is the "Move to a new phone" sheet: a base64 code, no account needed. Mer
 - **150 days × 10 questions**, 3 easy / 4 medium / 3 hard, Day 1 = 2026-11-18, Day 150 = 2027-04-16.
 - `schedule.json` is written by `tools/freeze-schedule.js`: each difficulty is dealt as a **fixed
   seeded permutation** reused per cycle, and published days are replayed verbatim (no re-shuffle).
-  That is why the shortest repeat gap is 82 days and 1,060 of 1,105 questions get used.
+  That is why newly generated days keep questions ≥62 days apart and 1,100 of 1,105 questions get used.
+  **Days 1–31 predate the deck-replay fix** and contain some short-gap repeats (4–15 days); from
+  **Day 32** on, the published replay seeds each tier deck before removing published ids, so
+  days 32–150 have zero repeats within 30 days (shortest gap 62 days).
   `--check` proves the file is internally consistent; `--regenerate-from N` rewrites the tail.
 - **Days 1–22 are frozen byte content.** Do not regenerate them; append only.
 - Question rules: stems ≤110 chars, four distinct options in the same domain, no relative-time
@@ -248,7 +252,8 @@ health check (within 24 h, or clear `knowit_auth_ok_at`).
 
 - **Play-first landing.** Login comes after the first completed daily, never as a wall.
 - **Schedule by decks, not reshuffles.** The 3/4/3 mix needs more medium/hard slots than the bank has;
-  fresh daily shuffles caused repeats within a week. Fixed seeded decks guarantee 82-day spacing.
+  fresh daily shuffles caused repeats within a week. Fixed seeded decks + the replay-seeding fix
+  keep Day-32+ questions at least 62 days apart (zero within 30 days).
 - **Endless recovery pays rating** (+15 REDEEM) instead of a heart — the run is a score chase.
 - **Header: one anatomy both modes**, score chip inline on one baseline, caption doubles as the delta.
 - **Push gated on `/push/health`**, so a half-configured backend shows nothing rather than a switch
