@@ -114,6 +114,7 @@
   --fs-24: 24px;
   --fs-28: 28px;
   --fs-32: 32px;
+  --fs-40: 40px;   /* hero score numeral on the summary */
   --font-sans: 'Lexend', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: 'Lexend Zetta', sans-serif;
   /* labels/counters now use Lexend; the token name is kept so sizes stay untouched */
@@ -212,7 +213,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 
 /* Landing */
 .landing-body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; text-align: center; gap: 16px; overflow-y: auto; min-height: 0; }
-.landing-body::before, .landing-body::after, .results-body::before, .results-body::after { content: ''; margin: auto; }
+.landing-body::before, .landing-body::after { content: ''; margin: auto; }
 /* Pre-completion hero: centres in the space left over by the pinned footer */
 #screen-landing:not(.is-completed) .landing-body {
   flex: 1 1 auto;
@@ -947,7 +948,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   display: block; overflow: visible; -webkit-line-clamp: none; -webkit-box-orient: initial;
 }
 /* Share / results */
-.results-body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; text-align: center; gap: 12px; min-height: 0; overflow-y: auto; padding-bottom: 16px; }
+.results-body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: center; gap: 12px; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 0 16px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
 #screen-results .a2hs { max-width: 340px; width: 100%; margin-top: 0; box-shadow: none; text-align: left; }
 
 /* Hero score */
@@ -1036,48 +1037,56 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 .streak-pill svg { width: 14px; height: 14px; flex-shrink: 0; display: block; color: var(--accent-brand); }
 .daily-summary {
-  width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px;
+  width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 12px;
   text-align: left; flex: 1 1 auto; min-height: 0;
 }
 /* Card 1 — Today's Set summary */
 .ds-card {
-  width: 100%; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 16px;
+  width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+  background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 16px;
   padding: 20px; display: flex; flex-direction: column; gap: 20px;
 }
-.ds-eyebrow-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+/* Narrow phones: 16px side padding keeps "10/10 · Untimed · 0/3 bets" + Review answers on one line */
+@media (max-width: 380px) { .ds-card { padding-left: 16px; padding-right: 16px; } }
+.ds-eyebrow-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-width: 0; }
+.ds-eyebrow-row > * { min-width: 0; white-space: nowrap; }
 .ds-eyebrow {
   font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
   line-height: var(--lh-body); letter-spacing: 0.04em; text-transform: uppercase;
   color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums;
 }
-.ds-hero-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.ds-next { flex-shrink: 0; }
+/* Parallel hero split: score (+ inline Base: 100) over bold-white verdict | secondary metric */
+.ds-hero-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; width: 100%; }
 .ds-hero-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ds-hero-right { align-items: flex-end; text-align: right; flex-shrink: 0; }
+.ds-hero-baseline { display: inline-flex; align-items: baseline; gap: 8px; flex-shrink: 0; min-width: 0; }
 .ds-hero {
-  font-family: var(--font-sans); font-size: var(--fs-32); font-weight: var(--fw-bold);
-  line-height: var(--lh-heading); letter-spacing: -0.01em; color: var(--text-primary);
+  font-family: var(--font-sans); font-size: var(--fs-40); font-weight: var(--fw-bold);
+  line-height: var(--lh-icon); letter-spacing: -0.01em; color: var(--text-primary);
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-.ds-hero-sub {
-  display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; justify-content: flex-start;
+.ds-hero-right .ds-hero { text-align: right; }
+.ds-base {
   font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
-  line-height: var(--lh-body); letter-spacing: 0; color: var(--text-secondary);
+  line-height: 1.4; letter-spacing: 0; white-space: nowrap; color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
-.ds-hero-right .ds-hero-sub { justify-content: flex-end; }
-.ds-hero-sub svg { width: 14px; height: 14px; flex-shrink: 0; display: block; color: var(--text-secondary); }
-.ds-tier-icon { display: inline-flex; flex-shrink: 0; }
-.ds-tier-base, .ds-tier-sep, .ds-tier-name { white-space: nowrap; }
-/* When "Base: 100 · <tier>" cannot fit on one line it wraps as a clean pair of lines, never
-   leaving the icon orphaned or a dangling separator. */
-.ds-hero-sub.is-stacked { flex-wrap: wrap; row-gap: 0; }
-.ds-hero-sub.is-stacked .ds-tier-sep { display: none; }
-.ds-hero-sub.is-stacked .ds-tier-name { flex-basis: 100%; }
-.ds-hero-right .ds-hero-sub.is-stacked .ds-tier-name { text-align: right; }
+.ds-verdict {
+  font-family: var(--font-sans); font-size: var(--fs-20); font-weight: var(--fw-bold);
+  line-height: 1.2; letter-spacing: -0.01em; color: var(--text-primary);
+  min-height: 24px; overflow-wrap: anywhere;
+}
+.ds-hero-sub {
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
+  line-height: 1.4; letter-spacing: 0; color: var(--text-secondary);
+  font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right;
+}
 .ds-strip-wrap { display: flex; flex-direction: column; gap: 12px; }
 .ds-strip { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%; }
 .ds-strip .rubric-tile[data-idx] { cursor: pointer; }
-.ds-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ds-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; width: 100%; min-width: 0; }
 .ds-meta {
   font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
   line-height: var(--lh-body); letter-spacing: 0; color: var(--text-secondary);
@@ -1091,14 +1100,14 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 .ds-share-row .copy-btn { flex: 0 0 var(--btn-h-lg); width: var(--btn-h-lg); height: var(--btn-h-lg); border-radius: var(--btn-r); }
 /* Card 2 — Blindspot & Brainprint bridge bar */
-.ds-bridge { min-height: 0; padding: 12px 16px; gap: 12px; border-color: var(--border-subtle); }
+.ds-bridge { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; min-height: 0; padding: 12px 16px; gap: 12px; border-color: var(--border-subtle); }
 .ds-bridge-left { display: inline-flex; align-items: center; gap: 8px; overflow: hidden; }
 .ds-bridge-left > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ds-asterisk { width: 14px; height: 14px; flex-shrink: 0; display: block; color: var(--text-secondary); }
 .ds-bridge .tc-inline-link { white-space: nowrap; flex-shrink: 0; }
 /* Card 3 — Endless mode */
 .ds-endless {
-  width: 100%; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 16px;
+  width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 16px;
   padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; text-align: left; box-sizing: border-box;
 }
 .ds-endless .et-mid { margin: 0; gap: 4px; }
@@ -1131,7 +1140,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 #screen-results.is-endless .a2hs { display: none !important; }
 .endless-result { display: none; }
 #screen-results.is-endless .endless-result {
-  width: 100%; max-width: 340px; flex: 1 1 auto; min-height: 0;
+  width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; flex: 1 1 auto; min-height: 0;
   display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; text-align: left;
 }
 .er-tiles { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%; }
@@ -1889,12 +1898,15 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
           </div>
           <div class="ds-hero-row">
             <div class="ds-hero-col">
-              <span class="ds-hero" id="er-score">0</span>
-              <span class="ds-hero-sub">Questions</span>
+              <div class="ds-hero-baseline">
+                <span class="ds-hero" id="er-score">0</span>
+                <span class="ds-base">Base: 100</span>
+              </div>
+              <div class="ds-verdict" id="er-verdict"></div>
             </div>
             <div class="ds-hero-col ds-hero-right">
               <span class="ds-hero" id="er-peak">0</span>
-              <span class="ds-hero-sub" id="er-peak-sub">Base: 100 · —</span>
+              <span class="ds-hero-sub" id="er-peak-sub">Peak</span>
             </div>
           </div>
           <div class="ds-strip-wrap">
@@ -1922,24 +1934,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
         <button class="link-home" id="er-home" type="button">Home</button>
       </div>
       <div class="daily-summary" id="daily-summary">
-      <!-- Duel result card (duel runs only) -->
-      <div class="duel-card" id="duel-card" style="display:none;">
-        <div class="duel-outcome" id="duel-outcome">Outsmarted them.</div>
-        <div class="duel-vs">
-          <div class="duel-side duel-you">
-            <div class="d-name">You</div>
-            <div class="d-score" id="duel-you-score">8/10</div>
-            <div class="d-time" id="duel-you-time">28.4s</div>
-          </div>
-          <div class="duel-divider">VS</div>
-          <div class="duel-side duel-them">
-            <div class="d-name" id="duel-them-name">Alex</div>
-            <div class="d-score" id="duel-them-score">7/10</div>
-            <div class="d-time" id="duel-them-time">31.2s</div>
-          </div>
-        </div>
-      </div>
-
       <!-- Card 1 — Today's Set summary: eyebrow row, parallel hero metrics, recessed strip, share -->
       <section class="ds-card" id="ds-card" aria-label="Today's set summary">
         <div class="ds-eyebrow-row">
@@ -1948,12 +1942,15 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
         </div>
         <div class="ds-hero-row">
           <div class="ds-hero-col">
-            <span class="ds-hero" id="ds-score">0</span>
-            <span class="ds-hero-sub" id="ds-tier"></span>
+            <div class="ds-hero-baseline">
+              <span class="ds-hero" id="result-score">0</span>
+              <span class="ds-base">Base: 100</span>
+            </div>
+            <div class="ds-verdict" id="ds-tier"></div>
           </div>
           <div class="ds-hero-col ds-hero-right" id="ds-top-col" style="display:none;">
             <span class="ds-hero" id="ds-top"></span>
-            <span class="ds-hero-sub">Today</span>
+            <span class="ds-hero-sub" id="ds-top-sub">Today</span>
           </div>
         </div>
         <div class="ds-strip-wrap">
@@ -4734,7 +4731,8 @@ function fitVoiceHeadline() {
   el.style.transform = `scaleX(${k.toFixed(3)})`;
 }
 
-window.addEventListener('resize', () => { fitTierLine($('ds-tier')); fitTierLine($('er-peak-sub')); });
+
+window.addEventListener('resize', () => { if (state.screen === 'results') fitHeroRow(); });
 
 // Boot lockup: fade out once the app has painted, never leave it covering the UI.
 function dismissBoot() {
@@ -5895,7 +5893,8 @@ function fetchWithTimeout(url, opts, ms) {
 }
 function loadAggregates(answers, puzzleNum) {
   const col = $('ds-top-col');
-  if (col) { col.style.display = 'none'; $('ds-top').textContent = ''; }
+  // A ghost duel owns the right column (opponent score), so the percentile fetch must not hide it
+  if (col && !(state.duel && state.mode === 'daily')) { col.style.display = 'none'; $('ds-top').textContent = ''; }
   if (!API_BASE) return;                      // disabled: behave exactly as before
   const playerId = getPlayerId();
   if (!playerId) return;
@@ -5985,11 +5984,12 @@ function renderAggregates(d, puzzleNum, lineEl) {
   }
   const col = $('ds-top-col');
   if (!col) return;
+  if (state.duel && state.mode === 'daily') return;   // ghost duel: right column is the opponent score
   if (hasPct && pct >= 10) {
     const top = Math.min(99, Math.max(1, 100 - Math.round(pct)));
-    $('ds-top').textContent = `Top ${top}%`;
+    DS_TOP = top;
     col.style.display = '';
-    fitTierLine($('ds-tier'));
+    fitHeroRow();
     // The percentile only exists now, so refresh the share payload behind the stored text
     if (state.mode === 'daily' && !state.replayDay) {
       const payload = buildDailySharePayload(state.answers, puzzleNum, stats.streak, undefined, top, !timerEnabled());
@@ -5998,9 +5998,10 @@ function renderAggregates(d, puzzleNum, lineEl) {
       $('share-text').textContent = state.shareFull;
     }
   } else {
+    DS_TOP = null;
     col.style.display = 'none';
     $('ds-top').textContent = '';
-    fitTierLine($('ds-tier'));
+    $('ds-top-sub').textContent = 'Today';
   }
 }
 
@@ -6055,8 +6056,8 @@ function renderEndlessSummary(o) {
   if (prefersReducedMotion()) $('er-score').textContent = String(survived);
   else animateCountUp($('er-score'), survived);
   $('er-peak').textContent = String(peak);
-  $('er-peak-sub').innerHTML = tierLineHTML(ratingTierTitle(peak), 'target');
-  fitTierLine($('er-peak-sub'));
+  $('er-peak-sub').textContent = 'Peak';
+  $('er-verdict').textContent = ratingTierTitle(peak);
 
   // Tiles: flat rectangular rubric strip in rows of ten; every tile opens its review slide
   const host = $('er-tiles');
@@ -6069,7 +6070,7 @@ function renderEndlessSummary(o) {
     host.appendChild(tile);
   });
   cascadeTiles(host);
-  $('er-meta').textContent = `${o.correct}/${o.total} · ${fmtTimeSec(o.totalTimeSec)} · ${betHit}/${betPlaced} bets`;
+  $('er-meta').textContent = `${o.correct}/${o.total} · ${timerEnabled() ? fmtTimeSec(o.totalTimeSec) : 'Untimed'} · ${betHit}/${betPlaced} bets`;
 
   // Card 2 — best subject of the career, or the Brainprint progress fallback
   const career = brainprintData();
@@ -6185,19 +6186,29 @@ function finishGame(opts = {}) {
   // ---- Daily Summary (unified post-daily home): three-card gestalt ----
   if (state.mode === 'daily') {
     const puzzleShown = state.replayDay || getDailyNum();
-    const untimedRun = !timerEnabled();
+    // The saved receipt owns the untimed flag; live runs read the current setting
+    const savedNow = opts.replay ? loadResult() : null;
+    const untimedRun = (opts.replay && savedNow && savedNow.date === getToday() && typeof savedNow.untimed === 'boolean')
+      ? savedNow.untimed : !timerEnabled();
     $('ds-eyebrow').textContent = state.replayDay
       ? `REPLAY · #${state.replayDay}`
-      : `TODAY'S SET · #${puzzleShown}${untimedRun ? ' · UNTIMED' : ''}`;
+      : `TODAY'S SET · #${puzzleShown}`;
     $('ds-next').textContent = 'NEXT IN ' + fmtCountdown(msUntilNextSet());
     // Hero rolls 100 → final on a fresh finish; replays print the final score immediately
-    if (opts.replay) $('ds-score').textContent = String(dailyRating);
-    else animateHeroScore($('ds-score'), DAILY_BASE_RATING, dailyRating);
-    $('ds-tier').innerHTML = tierLineHTML(dailyArch.name, dailyArch.icon);
-    fitTierLine($('ds-tier'));
+    if (opts.replay) $('result-score').textContent = String(dailyRating);
+    else animateHeroScore($('result-score'), DAILY_BASE_RATING, dailyRating);
+    $('ds-tier').textContent = dailyArch.name;
+    DS_TOP = null;
     $('ds-top-col').style.display = 'none';
     $('ds-top').textContent = '';
-    $('ds-meta').textContent = `${correct}/${total} · ${fmtTimeSec(totalTimeSec)} · ${betHit}/3 bets`;
+    $('ds-top-sub').textContent = 'Today';
+    if (state.duel) {
+      // Ghost duel: the right hero column carries the opponent's score (and their name beneath)
+      $('ds-top').textContent = String(duelRating(state.duel));
+      $('ds-top-sub').textContent = state.duel.name || 'Opponent';
+      $('ds-top-col').style.display = '';
+    }
+    $('ds-meta').textContent = `${correct}/${total} · ${untimedRun ? 'Untimed' : fmtTimeSec(totalTimeSec)} · ${betHit}/3 bets`;
     $('ds-best-run').textContent = `Best run: ${stats.bestEndless || 0}`;
 
     // 1x10 rubric strip, unboxed on Card 1; every played tile jumps straight to its review slide
@@ -6256,32 +6267,16 @@ function finishGame(opts = {}) {
     loadResultsAggregate(dailyNum, aggPoints(state.answers));
   }
 
-  // Duel result card — both sides compare on the 100-anchored rating, time breaks a tie
+  // Ghost duel outcome — tracked only; the opponent's score lives in the hero's right column
   if (state.duel && state.mode === 'daily') {
     const d = state.duel;
     const themRating = duelRating(d);
     const themTime = Math.min(Math.max(0, Number(d.time) || 0), total * (DAILY_QUESTION_LIMIT_MS / 1000));
-    $('duel-card').style.display = 'block';
-    $('duel-them-name').textContent = d.name;
-    $('duel-them-score').textContent = String(themRating);
-    $('duel-them-time').textContent = fmtTimeSec(themTime);
-    $('duel-you-score').textContent = String(dailyRating);
-    $('duel-you-time').textContent = fmtTimeSec(totalTimeSec);
-    const losing = `Outplayed by ${d.name}.`;
-    let outcome = 'Dead heat.', oIcon = null, oColor = 'var(--accent-warm)';
-    if (dailyRating > themRating) { outcome = 'Outsmarted them.'; oIcon = 'trophy'; oColor = 'var(--correct)'; }
-    else if (dailyRating < themRating) { outcome = losing; oIcon = 'skull'; oColor = 'var(--wrong)'; }
-    else if (totalTimeSec < themTime) { outcome = 'Outsmarted them.'; oIcon = 'trophy'; oColor = 'var(--correct)'; }
-    else if (totalTimeSec > themTime) { outcome = losing; oIcon = 'skull'; oColor = 'var(--wrong)'; }
-    $('duel-outcome').innerHTML = `${outcome}${oIcon ? ICONS[oIcon] : ''}`;
-    $('duel-outcome').style.color = oColor;
     // Only a run just played counts as a duel result — viewing saved results is not a new duel
     if (!unranked) {
       track('duel_result', { outcome: dailyRating > themRating || (dailyRating === themRating && totalTimeSec < themTime) ? 'win'
         : (dailyRating < themRating || (dailyRating === themRating && totalTimeSec > themTime) ? 'loss' : 'tie') });
     }
-  } else {
-    $('duel-card').style.display = 'none';
   }
 
   // Card 3's button only belongs to the daily summary
@@ -6737,19 +6732,27 @@ const CAT_SHORT = {
   'Arts & Lit': 'Arts',
 };
 function shortCategory(name) { return CAT_SHORT[name] || name; }
-// Clean 14px stroked tier icon + "Base: 100 · Tier" caption under a hero numeral
-function tierLineHTML(title, iconKey) {
-  const svg = ICONS[iconKey] || ICONS.target;
-  return `<span class="ds-tier-icon" aria-hidden="true">${svg}</span>`
-    + `<span class="ds-tier-base">Base: 100</span><span class="ds-tier-sep">·</span>`
-    + `<span class="ds-tier-name">${escapeHtml(title)}</span>`;
+// Right hero column: "Top N%" at fs-40 when it fits; otherwise the bare "N%" with "Top · Today"
+// beneath, so the two 40px numerals never overflow the 360px card.
+let DS_TOP = null;
+function fitHeroRow() {
+  if (DS_TOP === null) return;
+  const row = document.querySelector('#daily-summary .ds-hero-row');
+  const fig = $('ds-top'), sub = $('ds-top-sub'), col = $('ds-top-col');
+  const baseRow = row && row.querySelector('.ds-hero-baseline');
+  const baseEl = baseRow && baseRow.querySelector('.ds-base');
+  if (!row || !fig || !sub || !col || !baseRow || !baseEl) return;
+  fig.textContent = `Top ${DS_TOP}%`;
+  sub.textContent = 'Today';
+  // The baseline flex item stretches to the (possibly shrunk) column; its children are what
+  // actually paint, so measure the Base label's right edge against the right column's left.
+  const overlaps = () => Math.max(baseRow.getBoundingClientRect().right, baseEl.getBoundingClientRect().right) + 12 > col.getBoundingClientRect().left + 0.5;
+  if (overlaps()) {
+    fig.textContent = `${DS_TOP}%`;
+    sub.textContent = 'Top · Today';
+  }
 }
-// One line when it fits; otherwise icon + Base: 100 over the tier word (no dangling dot).
-function fitTierLine(el) {
-  if (!el) return;
-  el.classList.remove('is-stacked');
-  if (el.scrollWidth > el.clientWidth + 0.5) el.classList.add('is-stacked');
-}
+
 /* Live KNOWIT Rating in the daily header, with a 1200ms semantic delta flash. */
 // ---- Gameplay motion helpers ----
 function prefersReducedMotion() {

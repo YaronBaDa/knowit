@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v92 (`knowit-v92`) — unified post-daily summary, one header/streak/brain lockup, canonical 20px rubric strip, 3-card Endless summary, challenge modal polish.
+Last updated: v93 (`knowit-v93`) — summary hero at `--fs-40` with inline `Base: 100` and bold-white verdict, header-aligned card stack, Untimed moved into the stats row.
 
 ---
 
@@ -37,8 +37,9 @@ Base unit **4px**. The only spacing values in use:
 | 32 | display gaps (rare) |
 | 48 / 56 | control heights, bridge bar height |
 
-Screen gutter is **16px**. Content column is capped at **340px** on home/results, **480px** for the
-bottom sheet and **360px** for modals.
+Screen gutter is **16px**. The landing hero/footer sit in a 340px column; the summary stack spans
+the **full content column** (its outer edges match the app header's 16px gutters). The bottom
+sheet is 480px and modals 360px.
 
 ---
 
@@ -114,7 +115,8 @@ the wordmark is correct on first paint and offline.
 | `--fs-20` | 20px | Section titles, question stems, category rows |
 | `--fs-24` | 24px | Sub-display (rare) |
 | `--fs-28` | 28px | Results hero title |
-| `--fs-32` | 32px | Largest token — hero numerals on results |
+| `--fs-32` | 32px | Display numerals (legacy hub / large callouts) |
+| `--fs-40` | 40px | Summary hero numerals — score, inline `Base: 100`, parallel metric |
 
 **Nothing renders below 14px.** Two display numerals sit outside the token scale by design — see §11.
 
@@ -329,22 +331,40 @@ Daily Q10 lands here, Review/Brainprint close back here, and reopening the app a
 today routes here (`viewTodaysResults`). There is **no footer Home link** — the screen is home.
 Opening an old duel/replay reuses the same view with replayed answers and no hero roll.
 
-Three cards in a 12px stack inside the 340px column (`text-align: left`):
+**Layout:** the results body is a full-width flex column (`align-items: stretch`, `overflow-x:
+hidden`, `box-sizing: border-box`). All three cards — Card 1, the bridge bar, Card 3 — are
+`width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box` and sit in a 12px stack that
+spans the screen's content column, so their outer edges align exactly with the app header's 16px
+left/right gutters at 360, 390, 430px and beyond. Card padding is 20px (16px side padding below
+381px so the stats row stays on one line).
 
 - **Card 1 — Today's Set** (`--bg-surface`, radius 16, 20px padding, 20px group gap):
-  - *Group A, eyebrow row:* `TODAY'S SET · #N` left, `NEXT IN …` right — 14/400 uppercase, 0.04em,
-    `--text-secondary`, `tabular-nums`, 8px gap.
-  - *Group B, parallel hero split:* left column = **32/700 rating** (`--lh-heading`, −0.01em,
-    `tabular-nums`) over a 14/400 caption: a clean 14px stroked tier icon + `Base: 100` + `·` +
-    tier title (`Smug.`, `Smug-ish.`, `Humbled.`, `Stumped.`, `Insufferable.`…). Right column =
-    **32/700 `Top N%`** over right-aligned `Today`, identical font size/weight/baseline; the whole
-    column is `display:none` until `/agg` returns a usable percentile (percentile ≥ 10). The right
-    column never shrinks; the left caption fits one line when it can and otherwise stacks cleanly
-    as `[icon] Base: 100` over the tier word (`is-stacked`, no dangling `·`).
+  - *Group A, eyebrow row:* exactly two items — `TODAY'S SET · #N` left, `NEXT IN …` right (no
+    `UNTIMED` suffix; an untimed run is labelled in Group C). 14/400 uppercase, 0.04em,
+    `--text-secondary`, `tabular-nums`, 8px gap, `min-width: 0; white-space: nowrap` on both.
+  - *Group B, parallel hero split* (`display:flex; justify-content:space-between; align-items:
+    flex-start; gap:12px; width:100%`):
+    - **Left column — score + inline Base over bold-white verdict.** Top baseline row
+      (`inline-flex; align-items:baseline; gap:8px`): `#result-score` at **`--fs-40`**, 700,
+      `--lh-icon`, −0.01em, `tabular-nums`, `--text-primary`; beside it `Base: 100` at
+      `--fs-14`, 400, `line-height: 1.4`, `--text-secondary`, nowrap. Directly underneath (4px
+      gap): the verdict alone — `#ds-tier`, e.g. `Smug-ish.`, `Humbled.`, `Insufferable.` — at
+      **`--fs-20`**, 700, `line-height: 1.2`, −0.01em, `--text-primary`. **No icon or smiley**
+      sits beside `Base: 100`; the verdict is plain text.
+    - **Right column — parallel metric** at the exact same **`--fs-40`** / 700 / `--lh-icon` /
+      −0.01em / `tabular-nums` / `--text-primary`, right-aligned, with a 4px-gap sub-label at
+      `--fs-14` 400 `line-height:1.4` `--text-secondary`. Daily shows `Top N%` over `Today`;
+      when the two 40px figures cannot share the card (measured by rect overlap, not
+      `scrollWidth`) the figure compacts to `N%` with `Top · Today` beneath, so the numerals
+      never collide or clip. The column is `display:none` until `/agg` returns a usable
+      percentile (≥ 10) — no placeholder text. In a **ghost duel** the column shows the
+      opponent's score (`130`) with their name beneath instead of the percentile. Endless shows
+      the peak rating over `Peak`.
   - *Group C, unboxed strip:* the 1×10 tile strip sits **directly on Card 1** — no well, no inner
-    card. 12px below it: `<correct>/10 · <time> · <hits>/3 bets` (the denominator is always the
-    3 daily bets, never the bets placed) + `Review answers ›` 14/700. Every played tile is a
-    button that opens Review at that index.
+    card. 12px below it (4px row gap): `<correct>/10 · <time> · <hits>/3 bets` — or
+    `<correct>/10 · Untimed · <hits>/3 bets` when the timer was off — (the denominator is always
+    the 3 daily bets) + `Review answers ›` 14/700. Every played tile is a button that opens
+    Review at that index.
   - *Group D, share row:* primary pink `Challenge a Friend` (flex 1, 48px tall, radius 12) +
     48×48 radius-12 copy icon button, 12px gap.
 - **Card 2 — Career bridge bar** (`--bg-surface`, radius 16, 12px 16px padding): 14px asterisk +
@@ -354,20 +374,24 @@ Three cards in a 12px stack inside the 340px column (`text-align: left`):
   secondary `3 LIVES` eyebrow row, 20/700 heading, `Best run: N` 14/400, full-width pink-outlined
   `Play Endless` (text only — no heart icon).
 
-Install hint (`a2hs`, streak ≥ 3) mounts under the cards inside the same scroll body (hidden on
-the Endless summary). On fresh completion the hero rolls **100 → final over 450ms** (`rAF`,
-ease-out cubic, `tabular-nums`); reduced motion and replays print the final value immediately.
+The old separate duel card is gone from the DOM: the ghost duel lives in the hero's right column,
+and only the `duel_result` analytics event survives. Install hint (`a2hs`, streak ≥ 3) mounts under
+the cards inside the same scroll body (hidden on the Endless summary). On fresh completion the
+hero rolls **100 → final over 450ms** (`rAF`, ease-out cubic, `tabular-nums`); reduced motion and
+replays print the final value immediately. Untimed is read from the saved receipt's `untimed`
+flag on replays and from the live timer setting during play.
 
 ### 7.11 Endless run summary (`#screen-results.is-endless`)
 
-The same 3-card gestalt as §7.10, with the daily blocks hidden:
+The same 3-card gestalt and hero anatomy as §7.10, with the daily blocks hidden:
 
-- **Card 1 — Endless Run:** eyebrow `ENDLESS RUN` / `BEST RUN: N`; parallel hero split with
-  **Questions survived** (`er-score`) over `Questions` on the left and **Peak rating** (`er-peak`)
-  over `[stroked icon] Base: 100 · <tier>` on the right, both 32/700; the unboxed rubric strip
-  (10-column grid, wrapping rows, every tile opens Review); meta
-  `<correct>/<total> · <time> · <hits>/<bets> bets` + `Review answers ›`; share row — pink
-  `Share Run` + 48×48 copy button.
+- **Card 1 — Endless Run:** eyebrow `ENDLESS RUN` / `BEST RUN: N`; left hero = Questions survived
+  (`er-score`, `--fs-40`) with inline `Base: 100` and the bold-white verdict below (rating tier
+  from the peak rating, e.g. `Smug.`); right hero = Peak rating (`er-peak`, `--fs-40`) over the
+  sub-label `Peak` (both 40px, identical weight/tracking). The unboxed rubric strip (10-column
+  grid, wrapping rows, every tile opens Review); meta
+  `<correct>/<total> · <time> · <hits>/<bets> bets` — or `· Untimed ·` when the timer is off —
+  plus `Review answers ›`; share row — pink `Share Run` + 48×48 copy button.
 - **Card 2 — Bridge bar:** `Best: <Subject> <acc>%` (or Brainprint progress) + `Brainprint ↗`.
 - **Card 3 — Play Again:** a padded surface card holding one full-width pink-outlined `Play Again`
   button. A centred `Home` text link returns to the unified daily summary.
@@ -475,7 +499,7 @@ here with a reason.
 | Exception | Value | Why |
 |---|---|---|
 | Receipt hero numeral `.tc-score` | 48px / 1.1 / −0.01em | The one number the whole run feeds; anchors the completed card |
-| Endless result numeral `.er-score` | 40px | One step below the receipt hero, same role |
+| Summary hero numerals `.ds-hero` | `--fs-40` via token | Score + parallel metric; `--lh-icon`, −0.01em |
 | Untimed pill / gear offset | `top: 22px` | Optical centring of a 40px control on the 24px brand mark |
 | Header inventory glyphs | 14px, solid, 4px gaps | Fits `ENDLESS · Q12` + 3 glyphs + score + close in 328px |
 | Question stems | 1.5 line-height | Reading text; everything else caps at 1.4 |
@@ -488,7 +512,7 @@ here with a reason.
 
 | Thing | Location |
 |---|---|
-| Tokens | `index.html` → `:root { … }` (60 custom properties) |
+| Tokens | `index.html` → `:root { … }` (61 custom properties) |
 | Fonts | base64 `@font-face` for Lexend Zetta; Google Fonts link for Lexend 400/700 |
 | Component CSS | one `<style>` block, grouped by screen, in document order |
 | Settings (timer, sound) | `stats.settings` inside `knowit_stats_v3`; exported by the backup code |

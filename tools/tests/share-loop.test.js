@@ -180,7 +180,7 @@ const SITE = 'https://yaronbada.github.io/knowit/';
     viewTodaysResults();
     return {
       resultsActive: document.getElementById('screen-results').classList.contains('active'),
-      hero: document.getElementById('ds-score').textContent,
+      hero: document.getElementById('result-score').textContent,
       cardVisible: !!document.getElementById('ds-card') && document.getElementById('ds-card').offsetParent !== null,
       meta: document.getElementById('ds-meta').textContent,
     };
