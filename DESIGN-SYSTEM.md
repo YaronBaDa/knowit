@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v91 (`knowit-v91`) — bare live score chip (RATING/RUN label removed), 3-card Daily Summary, flat bet tiles.
+Last updated: v92 (`knowit-v92`) — unified post-daily summary, one header/streak/brain lockup, canonical 20px rubric strip, 3-card Endless summary, challenge modal polish.
 
 ---
 
@@ -209,15 +209,22 @@ Active = `--accent-brand-tint` fill + 1px `rgba(244,84,176,.32)` + pink bold lab
 | Category pill | 24 | 9999 | 14/400, `--text-secondary`, 12px icon, gap 4 |
 | Redeem tag | 24 | 999 | 14/700, mint on mint tint, 1px mint 40% |
 | Untimed pill | 32 | 999 | 14/400, `--text-secondary`, 14px icon, gap 6 |
+| Streak pill (header) | 32 | 999 | 14/700 `tabular-nums`, 14px flame `--accent-brand`, gap 4, padding 0 12; fill `rgba(244,84,176,.14)`, 1px border `rgba(244,84,176,.28)`; text `${n}-day` |
 | Lives / best-run chips | 24–32 | 999 | 14, often `tabular-nums` |
+
+**One canonical streak pill.** It lives only in the top-right app header — Landing (when streak ≥ 1),
+Unified Summary and Endless — always 8px left of the Settings/utility button. No streak text or
+pill appears inside cards or the footer.
 
 ### 7.5 Cards
 
 `#1F181C`, radius 16, 1px `rgba(255,255,255,.08)`, padding 20 (16 in dense contexts), `--shadow`.
 Intrinsic internal rhythm: groups separated by **20px**, elements inside a group by **4–8px**.
 
-The **Brainprint bridge** is a fixed 56px row: radius 16, padding 16×12, label 14/400 secondary on
-the left, `Brainprint ↗` 14/700 primary on the right, 8px gap, label ellipsises rather than wraps.
+The **Brainprint bridge** is a fixed 56px row: radius 16, padding 16×12, asterisk 14px + label
+14/400 secondary on the left, `Brainprint ↗` 14/700 primary on the right, 8px gap. Inline bars use
+compact subject names — `Science`, `Geography`, `History`, `Sports`, `Pop`, `Arts` — so
+`Blindspot: Science (1/3)` and `Best: Geography 86%` never ellipsise at 360px.
 
 ### 7.6 Sheets & modals
 
@@ -238,8 +245,15 @@ the left, `Brainprint ↗` 14/700 primary on the right, 8px gap, label ellipsise
   the tap, never on load. Reminders are anonymous - the push endpoint is the identity.
 - **Bottom sheet** (Settings): anchored bottom, full width to 480px, top radius 20, 1px top border,
   padding `12px 20px max(24px, env(safe-area-inset-bottom))`, 36×4 drag handle, title row
-  (20/700 + 40px ✕), then rows of `16px 0` with `rgba(255,255,255,.08)` dividers.
-- **Dialog** (Backup, Auth): centred, max 340–360px, radius 20, internal header with 40px ✕.
+  (24px brain + 8px + 20/700 title, 40×40 `.icon-btn` ✕ on the right), then rows of `16px 0` with
+  `rgba(255,255,255,.08)` dividers.
+- **Dialog** (Backup, Auth): centred, max 340–360px, radius 20, internal header with the same
+  24px brain + title lockup and the same 40×40 `.icon-btn` ✕.
+- **Challenge invite** (`#duel-modal`): centred dialog — eyebrow pill `⚔ CHALLENGE · #N` (28px
+  tall, radius 999, surface-subtle, 14/700 uppercase secondary with a pink swords glyph), the
+  challenger line (`Maya scored 130` 20/700 over `Smug. · 1m 16s · beat them` 14/400 secondary),
+  the rules line, name input, full-width centred `Accept Challenge` primary, then a centred
+  borderless 44px `Just play solo` secondary button.
 - Backdrop: `rgba(10,7,9,.72)` + 4px blur for sheets, `rgba(20,15,18,.94)` + 3px blur for dialogs.
 
 ### 7.7 Game header (playing screen)
@@ -247,9 +261,16 @@ the left, `Brainprint ↗` 14/700 primary on the right, 8px gap, label ellipsise
 Single 60px row, two clusters:
 
 ```
-[logo 24] [mode label 14] [inventory]        [score chip] [close 40]
+[brain 24] [mode label 14] [inventory]        [score chip] [close 40]
 ```
 
+- **Header chrome, every screen:** the brand mark is `knowit-symbol` at exactly **24×24**
+  (`--accent-brand`), in a **brand lockup** with an 8px gap to the KNOWIT wordmark wherever the
+  wordmark appears (Landing, Unified Summary, Review, Brainprint, Settings, Backup). In Gameplay
+  the 24px brain stands alone as the home/exit anchor (`#hdr-home`, same confirm path as ✕).
+- **Utility buttons:** every top-right header control (Settings gear, all ✕ closes) is the same
+  `icon-btn`: **40×40**, radius **12**, `--bg-surface`, 1px `--border-subtle`, 16/700 glyph,
+  inline-flex centred, 8px gap from the streak pill. No bare unboxed glyphs, no circles.
 - Left cluster: **4px gaps**, `flex: 1 1 auto; min-width: 0`. The mode label is `14/400`,
   `nowrap`, `overflow: visible` — it must never ellipsise while the row still has room.
 - Inventory sits 4px after the label (`margin-left: 4px`), `inline-flex`, 4px gap, and is the only
@@ -269,6 +290,10 @@ Single 60px row, two clusters:
 - Both modes share the chip: Daily shows the 100-anchored set rating, Endless shows the live run
   rating (also anchored at 100). In Endless the numeral takes a heat tint at **120** (`--accent-bet`)
   and **145** (`--accent-brand`); the delta flash carries the active stake (±5/±10, ±10/±20, ±15/±30).
+- `q-timer-row` keeps its box when answered (`visibility: hidden; opacity: 0`), so the 1×10 strip,
+  category pill and question stem never shift when the clock leaves.
+- Swiping right past the bet commit threshold (56px) pulses the next live bolt in `#header-pips`
+  once: 250ms `scale(1) → 1.4 → 1` with an 8px amber drop-shadow (`pipPulse`).
 
 Width budget at 360px (328px of content): logo 24 + 4 + label ≈105 (`ENDLESS · Q15`) + 4 +
 bolts or hearts 50 + chip 33 (`3ch`) + 8 + close 40, with ≈64px of slack left over. Worst case
@@ -278,11 +303,18 @@ close fixed at x 304.
 
 ### 7.8 Rubric tiles
 
-24px tall, radius **4**, no border, **no shadow — never a frame**, 4px gap (10 columns on the
-receipt), 6px gap in endless rows. Flat fill: mint = correct, coral = wrong. The glyph is 12px in
-dark ink (`--on-brand`): checkmark on a correct tile, X on a miss, broken heart on an endless
-miss, and a **bolt** on any bet tile. A bet tile is distinguished by that bolt alone — there is
-no amber outline or glow on any surface.
+**20px tall**, radius **4**, 4px gap, **no border, no shadow — never a frame**. ONE strip geometry
+everywhere: the in-game progress strip, the Unified Summary 1×10 strip, the Endless summary grid
+(10 columns, wrapping rows) and the Review scrubber (`.rv-tile`). Flat fill: mint = correct, coral
+= wrong. The glyph is 12px in dark ink (`--on-brand`): **checkmark** on a non-bet correct tile,
+**X** on any miss (daily or endless), and a **bolt** on any bet tile — a bet tile is distinguished
+by that bolt alone; no amber outline or glow on any surface.
+
+Summary tiles are real `<button>`s with `data-idx` (cursor pointer, `:active` scale .94); pressing
+tile *i* opens `#screen-review` at question *i*. Pending gameplay tiles are plain divs (no
+`data-idx`); the current tile is a brighter neutral fill, never an outlined frame. The Review
+scrubber marks the active tile with an **inset** 2px `--text-primary` outline (`outline-offset:
+-2px`) so it never crowds the meta row below.
 
 ### 7.9 Feedback strip
 
@@ -290,20 +322,55 @@ In flow above the answer dock (never overlaying the question): `margin-top: 8px`
 `padding: 12px 16px`, radius 12, `--bg-surface` with a **semantic 1px border** (mint / coral /
 amber), 16/700 verdict plus 14/400 insight line.
 
-### 7.10 Daily Summary (Results, daily mode)
+### 7.10 Unified post-daily summary (Results — daily)
 
-Three cards in a 12px stack inside the 340px column: **Today's Set** (`--bg-surface`, radius 16,
-20px padding, 20px group gap) — eyebrow row `TODAY'S SET · #N` / `NEXT IN …`; a parallel hero row
-with the 32px/700 rating over `Base: 100 · <tier>` on the left and `Top N%` over `Today`, same
-32px/700 numerals, right-aligned (the column is hidden when the worker has no percentile); a
-`--bg-surface-subtle` 12px-radius well holding the 1×10 tile strip above
-`<correct>/10 · <time> · <hits>/<bets> bets` and `Review answers ›`; then the share row — primary
-`Challenge a Friend` plus the 48px copy button. **Bridge** — one row (`--bg-surface`, radius 16,
-12px 16px padding): asterisk + `Blindspot: <subject> (x/y)` (or Brainprint progress) on the left,
-unclipped `Brainprint ↗` on the right. **Endless** — `--bg-surface`, radius 16, 16px 20px padding:
-pink `ENDLESS MODE` / `3 LIVES` top row, the card heading over `Best run: N`, full-width outline
-CTA. The Results header holds the streak pill immediately left of the settings gear (8px gap);
-the footer is the single centred `Home` link.
+`#screen-results` **is** the post-daily home. It replaces the old completed landing hub: a finished
+Daily Q10 lands here, Review/Brainprint close back here, and reopening the app after completing
+today routes here (`viewTodaysResults`). There is **no footer Home link** — the screen is home.
+Opening an old duel/replay reuses the same view with replayed answers and no hero roll.
+
+Three cards in a 12px stack inside the 340px column (`text-align: left`):
+
+- **Card 1 — Today's Set** (`--bg-surface`, radius 16, 20px padding, 20px group gap):
+  - *Group A, eyebrow row:* `TODAY'S SET · #N` left, `NEXT IN …` right — 14/400 uppercase, 0.04em,
+    `--text-secondary`, `tabular-nums`, 8px gap.
+  - *Group B, parallel hero split:* left column = **32/700 rating** (`--lh-heading`, −0.01em,
+    `tabular-nums`) over a 14/400 caption: a clean 14px stroked tier icon + `Base: 100` + `·` +
+    tier title (`Smug.`, `Smug-ish.`, `Humbled.`, `Stumped.`, `Insufferable.`…). Right column =
+    **32/700 `Top N%`** over right-aligned `Today`, identical font size/weight/baseline; the whole
+    column is `display:none` until `/agg` returns a usable percentile (percentile ≥ 10). The right
+    column never shrinks; the left caption fits one line when it can and otherwise stacks cleanly
+    as `[icon] Base: 100` over the tier word (`is-stacked`, no dangling `·`).
+  - *Group C, unboxed strip:* the 1×10 tile strip sits **directly on Card 1** — no well, no inner
+    card. 12px below it: `<correct>/10 · <time> · <hits>/3 bets` (the denominator is always the
+    3 daily bets, never the bets placed) + `Review answers ›` 14/700. Every played tile is a
+    button that opens Review at that index.
+  - *Group D, share row:* primary pink `Challenge a Friend` (flex 1, 48px tall, radius 12) +
+    48×48 radius-12 copy icon button, 12px gap.
+- **Card 2 — Career bridge bar** (`--bg-surface`, radius 16, 12px 16px padding): 14px asterisk +
+  compact `Blindspot: <Subject> (x/y)` (or `No blindspot today.` / Brainprint progress) on the
+  left, `Brainprint ↗` 14/700 nowrap on the right.
+- **Card 3 — Endless** (`--bg-surface`, radius 16, 16px 20px padding): pink `ENDLESS MODE` /
+  secondary `3 LIVES` eyebrow row, 20/700 heading, `Best run: N` 14/400, full-width pink-outlined
+  `Play Endless` (text only — no heart icon).
+
+Install hint (`a2hs`, streak ≥ 3) mounts under the cards inside the same scroll body (hidden on
+the Endless summary). On fresh completion the hero rolls **100 → final over 450ms** (`rAF`,
+ease-out cubic, `tabular-nums`); reduced motion and replays print the final value immediately.
+
+### 7.11 Endless run summary (`#screen-results.is-endless`)
+
+The same 3-card gestalt as §7.10, with the daily blocks hidden:
+
+- **Card 1 — Endless Run:** eyebrow `ENDLESS RUN` / `BEST RUN: N`; parallel hero split with
+  **Questions survived** (`er-score`) over `Questions` on the left and **Peak rating** (`er-peak`)
+  over `[stroked icon] Base: 100 · <tier>` on the right, both 32/700; the unboxed rubric strip
+  (10-column grid, wrapping rows, every tile opens Review); meta
+  `<correct>/<total> · <time> · <hits>/<bets> bets` + `Review answers ›`; share row — pink
+  `Share Run` + 48×48 copy button.
+- **Card 2 — Bridge bar:** `Best: <Subject> <acc>%` (or Brainprint progress) + `Brainprint ↗`.
+- **Card 3 — Play Again:** a padded surface card holding one full-width pink-outlined `Play Again`
+  button. A centred `Home` text link returns to the unified daily summary.
 
 ---
 
@@ -347,7 +414,9 @@ the footer is the single centred `Home` link.
 | Share / copy confirmation | 200ms, `scale(.97) → 1.02 → 1` + two-note chime | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 | Receipt tile cascade | 200ms, `scale(.76) → 1`, 30ms per tile | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 | Verdict headline | 220ms from `translateY(4px)`, 180ms after the tiles | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
-| Hero count-up | 420ms ease-out cubic, rAF, `tabular-nums` | — |
+| Hero count-up (endless) | 420ms ease-out cubic, rAF, `tabular-nums` | — |
+| Daily hero roll-up (100 → final) | 450ms ease-out cubic, rAF, `tabular-nums`; skipped under reduced motion and on replays | — |
+| Bet-arm bolt pulse (`#header-pips`) | 250ms, `scale(1) → 1.4 → 1` + 8px amber drop-shadow | `ease` |
 | Endless heat pulse | 220ms, `scale(1) → 1.16 → 1` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 
 **Gameplay motion rules.** Question changes are two-way and unmistakable: the stem and dock exit

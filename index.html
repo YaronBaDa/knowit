@@ -169,11 +169,15 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 #daily-live-score.tier-3 { color: var(--accent-brand); }
 .header-actions { display: flex; align-items: center; gap: 0; margin-left: auto; }   /* spacing owned by the chip's margin-right */
 .icon-btn {
-  width: var(--btn-h-sm); height: var(--btn-h-sm); border-radius: var(--btn-r); border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.04); color: var(--ink); font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold); cursor: pointer;
-  padding: 0; display: flex; align-items: center; justify-content: center; transition: transform .12s;
+  width: var(--btn-h-sm); height: var(--btn-h-sm); border-radius: var(--btn-r);
+  background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-primary);
+  font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold); cursor: pointer;
+  padding: 0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform .12s;
 }
 .icon-btn:active { transform: scale(0.92); }
+/* App bar: one brand lockup (24px brain + wordmark, 8px gap) and one right-hand tool cluster */
+.brand-lockup { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.header-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
 
 /* Boot lockup — symbol above the wordmark, both centred, tight gap */
 .boot {
@@ -200,7 +204,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .logo-mark svg { width: 100%; height: 100%; display: block; color: var(--accent-brand); }
 .logo-mark-sm {
   display: flex; align-items: center; justify-content: center;
-  width: 28px; height: 28px;
+  width: 24px; height: 24px;
   background: none; border: none; border-radius: 0;
   flex-shrink: 0;
 }
@@ -280,10 +284,9 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   display: flex; flex-direction: column; gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; }
 .bk-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 20px;
   border-bottom: 1px solid var(--border); flex-shrink: 0; }
-.bk-close { width: var(--btn-h-sm); height: var(--btn-h-sm); margin: -8px -8px -8px 0; border: 0; border-radius: 12px;
-  background: none; color: var(--text-secondary); font-family: var(--font-sans); font-size: 16px; line-height: 1;
-  display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
-.bk-close:active { background: rgba(255, 255, 255, 0.06); color: var(--text-primary); }
+.bk-close { flex-shrink: 0; margin: 0; }
+.bk-close:active { transform: scale(0.94); }
+.bk-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .bk-body { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
 .bk-group { display: flex; flex-direction: column; gap: 12px; }
 .bk-label { font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold); letter-spacing: 0.04em;
@@ -441,7 +444,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 #screen-landing.is-completed #btn-practice { display: none !important; }
 #screen-landing.is-completed .hub-head { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 340px; flex-shrink: 0; padding-bottom: 8px; }
 .hub-brand { display: flex; align-items: center; gap: 8px; }
-.hub-wordmark { font-size: 16px; color: var(--text-primary); }
+.hub-wordmark { font-size: 16px; color: var(--text-primary); display: inline-flex; align-items: center; }
 
 
 /* Stack — receipts keep natural height, the Endless stage takes the rest */
@@ -610,27 +613,28 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 
 /* ---- Unified rubric tile: ONE design for in-game, home and results ---- */
 .rubric-tile {
-  height: 24px; border-radius: 4px; border: none; box-shadow: none;
+  height: 20px; border-radius: 4px; border: none; box-shadow: none;
   display: flex; align-items: center; justify-content: center;
   background: rgba(255, 255, 255, 0.06);
+  padding: 0; margin: 0; appearance: none; -webkit-appearance: none;
+  font: inherit; color: inherit; cursor: default;
 }
 .rubric-tile svg { width: 12px; height: 12px; display: block; }
 /* in-game pending states */
-.rubric-current { background: #2B2227; border: 1.5px solid rgba(255, 255, 255, 0.45); }
+.rubric-current { background: rgba(255, 255, 255, 0.18); border: none; }
 .rubric-upcoming { background: rgba(255, 255, 255, 0.06); border: none; }
 /* completed states — identical on every surface, flat and borderless */
 .rubric-correct, .rubric-correct-bet, .rubric-endless-correct { background: var(--accent-correct); border: none; box-shadow: none; }
 /* Bet tiles carry no frame: the bolt glyph (RUBRIC_ICON) is the only distinction. */
-.rubric-incorrect, .rubric-incorrect-bet, .rubric-endless-incorrect { background: var(--accent-incorrect); border: none; box-shadow: none; cursor: pointer; }
-/* the home strip is a summary, not a control */
-.tc-grid .rubric-tile { cursor: default; }
+.rubric-incorrect, .rubric-incorrect-bet, .rubric-endless-incorrect { background: var(--accent-incorrect); border: none; box-shadow: none; }
+.rubric-tile[data-idx] { cursor: pointer; }
+.rubric-tile[data-idx]:active { transform: scale(0.94); }
 .tc-actions .btn-secondary {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--text-primary);
 }
 .tc-actions .btn-secondary svg { width: 12px; height: 12px; flex-shrink: 0; opacity: .85; }
-#screen-landing.is-completed #landing-stats { display: none; }
-#screen-landing:not(.is-completed) #landing-stats { display: none !important; }
+.landing-body #landing-stats { flex-shrink: 0; }
 
 /* Question */
 .question-stage { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; min-height: 0; overflow-y: auto; padding-top: 8px; padding-bottom: 8px; }
@@ -944,6 +948,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 /* Share / results */
 .results-body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; text-align: center; gap: 12px; min-height: 0; overflow-y: auto; padding-bottom: 16px; }
+#screen-results .a2hs { max-width: 340px; width: 100%; margin-top: 0; box-shadow: none; text-align: left; }
 
 /* Hero score */
 .results-hero { display: flex; flex-direction: column; align-items: center; }
@@ -1021,7 +1026,14 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 
 /* ---- Daily Summary (Results, daily mode): three-card gestalt ---- */
 .result-tools { display: flex; align-items: center; gap: 8px; }
-.streak-pill { gap: 4px; font-weight: var(--fw-bold); color: var(--text-primary); }
+/* Canonical streak pill: one component, one place — top-right header, 8px left of Settings */
+.streak-pill {
+  display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px;
+  border-radius: 9999px; background: rgba(244, 84, 176, 0.14); border: 1px solid rgba(244, 84, 176, 0.28);
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold);
+  line-height: var(--lh-icon); color: var(--text-primary); white-space: nowrap; flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
 .streak-pill svg { width: 14px; height: 14px; flex-shrink: 0; display: block; color: var(--accent-brand); }
 .daily-summary {
   width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px;
@@ -1040,23 +1052,29 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 .ds-hero-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 .ds-hero-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.ds-hero-right { align-items: flex-end; text-align: right; }
+.ds-hero-right { align-items: flex-end; text-align: right; flex-shrink: 0; }
 .ds-hero {
   font-family: var(--font-sans); font-size: var(--fs-32); font-weight: var(--fw-bold);
   line-height: var(--lh-heading); letter-spacing: -0.01em; color: var(--text-primary);
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .ds-hero-sub {
-  display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; justify-content: flex-start;
   font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
   line-height: var(--lh-body); letter-spacing: 0; color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
+.ds-hero-right .ds-hero-sub { justify-content: flex-end; }
 .ds-hero-sub svg { width: 14px; height: 14px; flex-shrink: 0; display: block; color: var(--text-secondary); }
-.ds-region {
-  background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); border-radius: 12px;
-  padding: 12px; display: flex; flex-direction: column; gap: 12px;
-}
+.ds-tier-icon { display: inline-flex; flex-shrink: 0; }
+.ds-tier-base, .ds-tier-sep, .ds-tier-name { white-space: nowrap; }
+/* When "Base: 100 · <tier>" cannot fit on one line it wraps as a clean pair of lines, never
+   leaving the icon orphaned or a dangling separator. */
+.ds-hero-sub.is-stacked { flex-wrap: wrap; row-gap: 0; }
+.ds-hero-sub.is-stacked .ds-tier-sep { display: none; }
+.ds-hero-sub.is-stacked .ds-tier-name { flex-basis: 100%; }
+.ds-hero-right .ds-hero-sub.is-stacked .ds-tier-name { text-align: right; }
+.ds-strip-wrap { display: flex; flex-direction: column; gap: 12px; }
 .ds-strip { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%; }
 .ds-strip .rubric-tile[data-idx] { cursor: pointer; }
 .ds-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -1107,53 +1125,20 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 .ds-endless .btn-outline-brand svg { width: 16px; height: 16px; flex-shrink: 0; }
 
-/* ---- Endless run summary: its own three-zone layout; daily blocks are hidden here ---- */
-#screen-results.is-endless .daily-summary,
-#screen-results.is-endless .results-footer { display: none !important; }
-#screen-results.is-endless .results-body { gap: 16px; padding-bottom: 0; justify-content: flex-start; }
+/* ---- Endless run summary: same 3-card gestalt as the daily summary ---- */
+#screen-results.is-endless .daily-summary { display: none !important; }
+#screen-results.is-endless .results-body { gap: 12px; padding-bottom: 16px; justify-content: flex-start; }
+#screen-results.is-endless .a2hs { display: none !important; }
 .endless-result { display: none; }
 #screen-results.is-endless .endless-result {
   width: 100%; max-width: 340px; flex: 1 1 auto; min-height: 0;
-  display: flex; flex-direction: column; justify-content: flex-start; gap: 16px; text-align: left;
+  display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; text-align: left;
 }
-.er-card {
-  width: 100%; background: #1F181C; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px;
-  padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
-  flex: 0 0 auto;
-}
-.er-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.er-group.body { gap: 8px; }
-.er-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.er-eyebrow { font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold); line-height: var(--lh-body); letter-spacing: 0.04em; color: #F454B0; }
-.er-best { font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular); line-height: var(--lh-body); color: var(--text-secondary); white-space: nowrap; }
-.er-score { font-family: var(--font-sans); font-size: 40px; font-weight: var(--fw-bold); line-height: var(--lh-heading); letter-spacing: -0.01em; color: #F3F4F6; font-variant-numeric: tabular-nums; }
-.er-verdict { font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold); line-height: var(--lh-heading); color: var(--text-secondary); }
-.er-near { font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular); line-height: var(--lh-body); color: var(--accent-bet); }
-/* Flat rubric strip: no well, no bevel, no shadows, no trailing slot */
-.er-tiles { display: flex; flex-wrap: nowrap; gap: 6px; width: 100%; }
-.er-tiles.wraps { flex-wrap: wrap; }
-.er-tile {
-  flex: 1 1 0; min-width: 0; height: 24px; border-radius: 4px;
-  border: none; box-shadow: none; outline: none;
-  display: flex; align-items: center; justify-content: center; background: none;
-}
-.er-tiles.wraps .er-tile { flex: 0 0 24px; }
-.er-tiles .rubric-tile { flex: 1 1 0; min-width: 0; }
-.er-tiles.wraps .rubric-tile { flex: 0 0 24px; }
-.er-tile.ok { background: var(--accent-correct); }
-.er-tile.bad { background: var(--accent-incorrect); cursor: pointer; }
-.er-tile.bad:active { transform: scale(0.94); }
-.er-tile svg { width: 12px; height: 12px; display: block; }
-.er-meta { font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular); line-height: var(--lh-body); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.er-meta-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; }
-.er-review { flex-shrink: 0; background: none; border: 0; padding: 0; cursor: pointer; }
-
-.er-card { margin-top: auto; }
-#screen-results.is-endless .bp-bridge { margin-bottom: auto; }
-.er-dock { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; margin-top: 0; }
-/* Full width, every action: the dock is the thumb zone and nothing in it is optional to reach */
-.er-dock > .btn-primary, .er-dock > .btn-secondary { width: 100%; max-width: none; }
-.er-dock > .link-home { align-self: center; margin-top: 4px; }
+.er-tiles { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%; }
+.er-card3 { padding: 16px 20px; }
+.er-card3 .btn-outline-brand { display: flex; align-items: center; justify-content: center; }
+.er-card3 .btn-outline-brand svg { display: none; }
+#er-home { align-self: center; margin-top: 4px; }
 
 /* Share text stays constructed but hidden from UI */
 .share-text { display: none; }
@@ -1224,15 +1209,11 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   flex: 0 0 auto; height: 44px; padding: 0 16px; padding-top: env(safe-area-inset-top);
   box-sizing: content-box;
 }
-.bp-topbar-left { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.bp-topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .bp-wordmark { font-size: 16px; }
 .bp-eyebrow { font-family: var(--font-sans); font-size: 14px; font-weight: var(--fw-regular); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); }
-.bp-close {
-  width: var(--btn-h-sm); height: var(--btn-h-sm); display: inline-flex; align-items: center; justify-content: center;
-  background: none; border: none; border-radius: var(--btn-r); color: var(--text-secondary);
-  font-family: var(--font-sans); font-size: 20px; line-height: var(--lh-icon); padding: 0; cursor: pointer; flex-shrink: 0;
-}
-.bp-close:active { color: var(--text-primary); background: rgba(255, 255, 255, 0.06); }
+.bp-close { flex-shrink: 0; }
+.bp-close:active { transform: scale(0.94); }
 .bp-body {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
   display: flex; flex-direction: column; justify-content: space-between;
@@ -1293,8 +1274,30 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 /* Modal primary action stays in reach while the body scrolls behind it */
 /* Duel pre-game modal */
-#duel-modal .modal-card { padding-bottom: 20px; }
-.duel-modal-vs { font-family: var(--font-sans); font-size: 20px; font-weight: var(--fw-bold); line-height: var(--lh-heading); color: var(--text-primary); margin-bottom: 8px; }
+#duel-modal .modal-card { padding-bottom: 12px; }
+.duel-modal-card { align-items: center; text-align: center; }
+.duel-eyebrow {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  height: 28px; padding: 0 12px; margin: 0 auto 16px; border-radius: 9999px;
+  background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle);
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold);
+  line-height: var(--lh-icon); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary);
+  white-space: nowrap;
+}
+.duel-eyebrow svg { flex-shrink: 0; color: var(--accent-brand); display: block; }
+.duel-modal-vs { display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: var(--font-sans); line-height: var(--lh-heading); color: var(--text-primary); margin-bottom: 8px; }
+.duel-vs-main { font-size: var(--fs-20); font-weight: var(--fw-bold); }
+.duel-vs-sub { font-size: var(--fs-14); font-weight: var(--fw-regular); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+#duel-modal .duel-cta { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; padding-bottom: 0; }
+.duel-cta .btn-primary { width: 100%; max-width: none; }
+.duel-justplay {
+  align-self: center; height: 44px; padding: 0 16px; border: 0; border-radius: var(--btn-r);
+  background: none; color: var(--text-secondary); cursor: pointer;
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold); line-height: var(--lh-icon);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.duel-justplay:active { color: var(--text-primary); }
+.duel-name-input { text-align: center; }
 .duel-modal-line { font-family: var(--font-sans); font-size: 14px; font-weight: var(--fw-regular); line-height: var(--lh-body); color: var(--text-secondary); margin-bottom: 16px; }
 .duel-modal-note { color: var(--accent-bet); }
 .duel-name-label { display: block; font-family: var(--font-sans); font-size: 14px; font-weight: var(--fw-regular); color: var(--text-secondary); margin-bottom: 8px; }
@@ -1375,7 +1378,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 /* The label is short by design ("ENDLESS · Q12"); it never needs an ellipsis, and hiding overflow
    is what used to clip it while there was still room in the row. */
 .header-status .meta { white-space: nowrap; overflow: visible; text-overflow: clip; }
-.hdr-mark { width: 24px; height: 24px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+.hdr-mark { width: 24px; height: 24px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: var(--accent-brand); cursor: pointer; }
+.hdr-mark svg { color: var(--accent-brand); }
 .hdr-mark svg { width: 24px; height: 24px; display: block; }
 .header-pips {
   display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; flex-shrink: 0;
@@ -1389,6 +1393,12 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .header-pip.spent { color: rgba(255, 255, 255, 0.16); opacity: 1; animation: pipSpent .35s ease; }
 .header-pip.pip-gain { animation: pipGain 220ms cubic-bezier(0.22, 0.61, 0.36, 1); }
 @keyframes pipGain { 0% { transform: scale(1); } 45% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.header-pip.pip-pulse { animation: pipPulse 250ms ease; }
+@keyframes pipPulse {
+  0% { transform: scale(1); filter: none; }
+  50% { transform: scale(1.4); filter: drop-shadow(0 0 8px rgba(224, 168, 85, 0.9)); }
+  100% { transform: scale(1); filter: none; }
+}
 @keyframes pipSpent { 0% { transform: scale(1.5); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 
 /* Swipe-to-bet day-1 tip */
@@ -1443,22 +1453,15 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
 .rv-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.rv-left .logo-mark-sm { width: 28px; height: 28px; flex: 0 0 28px; }
+.rv-left .logo-mark-sm { width: 24px; height: 24px; flex: 0 0 24px; }
 .rv-left svg { width: 100%; height: 100%; display: block; }
-.rv-word { font-family: var(--font-display); font-size: 14px; font-weight: var(--fw-bold); line-height: var(--lh-icon); letter-spacing: 0.04em; color: #F3F4F6; flex-shrink: 0; }
+.rv-word { font-family: var(--font-display); font-size: 16px; font-weight: var(--fw-bold); line-height: var(--lh-icon); letter-spacing: 0.04em; color: #F3F4F6; flex-shrink: 0; }
 .rv-eyebrow {
   font-family: var(--font-sans); font-size: 14px; font-weight: var(--fw-regular);
   line-height: var(--lh-icon); color: var(--text-secondary); white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis;
 }
-.rv-close {
-  width: var(--btn-h-sm); height: var(--btn-h-sm); flex: 0 0 var(--btn-h-sm); padding: 0; border-radius: var(--btn-r);
-  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #F3F4F6; font-family: var(--font-sans); font-size: 16px; line-height: var(--lh-icon);
-  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-  transition: transform .12s, background .12s;
-}
-.rv-close:hover { background: rgba(255, 255, 255, 0.10); }
+.rv-close { flex-shrink: 0; }
 .rv-close:active { transform: scale(0.94); }
 
 /* 1x10 scrubber — two-way synced with the track */
@@ -1467,33 +1470,33 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   width: 100%; margin-top: 8px;
 }
 .rv-tile {
-  height: 24px; border-radius: 4px; cursor: pointer; padding: 0;
-  font-family: var(--font-sans); font-size: var(--fs-14);
+  height: 20px; border-radius: 4px; cursor: pointer; padding: 0; margin: 0; box-shadow: none;
+  font-family: var(--font-sans); font-size: var(--fs-14); line-height: var(--lh-icon);
   display: flex; align-items: center; justify-content: center;
-  border: 2px solid transparent; transition: border-color .12s, transform .12s;
+  border: none; transition: outline-color .12s, transform .12s; outline: 2px solid transparent; outline-offset: -2px;
 }
 .rv-tile.ok { background: var(--accent-correct); }
 .rv-tile.bad { background: var(--accent-incorrect); }
 .rv-tile svg { width: 12px; height: 12px; display: block; }
-.rv-tile.active { border-color: #F3F4F6; }
+.rv-tile.active { outline-color: var(--text-primary); }
 .rv-tile:active { transform: scale(0.94); }
 
 /* Track */
 .rv-track {
   flex: 1 1 auto; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden;
   scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none;
-  margin: 0; padding: 0;
+  margin: 4px 0 0; padding: 0;
 }
 .rv-track::-webkit-scrollbar { display: none; }
 .rv-slide {
   flex: 0 0 100%; width: 100%; scroll-snap-align: center;
   display: flex; flex-direction: column; justify-content: flex-start;
-  padding: 8px 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 0 0 8px; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
 .rv-meta {
   display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  margin-bottom: 12px; flex-shrink: 0;
+  margin-bottom: 0; flex-shrink: 0;
   font-family: var(--font-sans); font-size: 14px; line-height: var(--lh-icon); color: var(--text-secondary);
 }
 .rv-meta-left { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1505,7 +1508,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .rv-card {
   background: #1F181C; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;
   padding: 16px; display: flex; flex-direction: column; gap: 16px;
-  margin: auto 0; flex: 0 0 auto;
+  margin: 0; flex: 0 0 auto;
 }
 .rv-label {
   font-family: var(--font-sans); font-size: 14px; font-weight: var(--fw-regular);
@@ -1690,7 +1693,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 
 /* .type-hud */
-#header-meta, .game-header .meta, #landing-puzzle, .streak-pill,
+#header-meta, .game-header .meta, #landing-puzzle,
 .stat-chip, #q-timer-text, .results-footer-meta {
   font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular); line-height: var(--lh-icon);
   letter-spacing: 0; font-variant-numeric: tabular-nums;
@@ -1750,100 +1753,30 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 
   <!-- LANDING -->
   <div id="screen-landing" class="screen active">
-    <div class="home-tools" id="home-tools">
-      <button class="untimed-pill" id="header-untimed-pill" type="button" hidden>
+    <div class="game-header app-bar" id="landing-header">
+      <div class="brand-lockup">
+        <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg></span>
+        <span class="hub-wordmark">KNOWIT</span>
+      </div>
+      <div class="header-tools">
+        <button class="untimed-pill" id="header-untimed-pill" type="button" hidden>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
         <span>Untimed</span>
       </button>
-      <button class="icon-btn" id="btn-settings" type="button" aria-label="Settings">
+        <span class="untimed-pill streak-pill" id="landing-streak" style="display:none;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span id="landing-streak-text"></span></span>
+        <button class="icon-btn" id="btn-settings" type="button" aria-label="Settings">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.35.42.63.77.77.3.12.62.19.94.19H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
+      </div>
     </div>
 
-    <div class="landing-body">
-      <!-- completed-day header row: brand only -->
-      <div class="hub-head" id="hub-head">
-        <div class="hub-brand">
-          <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg></span>
-          <span class="hub-wordmark">KNOWIT</span>
-        </div>
-      </div>
-
+    <div class="landing-body" id="landing-body">
       <!-- pre-completion hero -->
       <div class="logo-mark" aria-hidden="true">
         <svg viewBox="0 0 48 48" role="img" aria-label="KNOWIT" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg>
       </div>
       <h2>KNOWIT</h2>
       <p class="landing-tagline">10 daily trivia questions.<br>Same set for everyone.</p>
-
-
-      <div class="daily-locked" id="daily-lock" style="display:none;">
-        <b>Today's set complete.</b>
-      </div>
-
-      <!-- completed-day zones: receipt, brainprint bridge, endless hero -->
-      <div class="hub-cards completed-stack" id="hub-cards">
-        <!-- Zone 2 · TODAY'S SET receipt -->
-        <div class="trophy-card" id="trophy-card">
-          <div class="tc-streak-row">
-            <span class="tc-streak" id="hub-streak"><span class="tc-flame" id="hub-flame" aria-hidden="true"></span><span id="hub-streak-text"></span></span>
-            <span class="tc-next" id="hub-next">Next set in --</span>
-          </div>
-
-          <!-- Group 1 · hero: eyebrow, rating over verdict, one quip -->
-          <div class="tc-group tc-group-hero">
-            <div class="tc-eyebrow" id="trophy-eyebrow">TODAY'S SET · #1</div>
-            <div class="tc-hero">
-              <span class="tc-score" id="hub-points">—</span>
-              <span class="tc-avg">Avg: 100</span>
-            </div>
-            <div class="tc-rank" id="trophy-rank"></div>
-            <div class="tc-voice" id="hub-voice" style="display:none;"></div>
-          </div>
-
-          <!-- Group 2 · telemetry row + rubric strip -->
-          <div class="tc-group tc-group-stats">
-            <div class="tc-meta-row">
-              <div class="tc-subline" id="hub-subline">—</div>
-              <button class="tc-inline-link" id="btn-view-results" type="button">Review answers</button>
-            </div>
-            <div class="tc-agg" id="hub-agg" style="display:none;"></div>
-            <div class="tc-grid" id="trophy-grid"></div>
-            <div class="tc-nudge" id="hub-nudge" style="display:none;">No bets placed. A bet on a sure answer scores double.</div>
-          </div>
-          <div class="tc-cta-row">
-            <button class="btn-primary" id="btn-hub-challenge">Challenge a Friend</button>
-          </div>
-        </div>
-
-        <!-- Zone 3 · career Brainprint bridge -->
-        <button class="bp-bridge" id="bp-bridge" type="button">
-          <span class="bp-bridge-label" id="bp-bridge-label">Best subject: —</span>
-          <span class="bp-bridge-cta tc-inline-link" id="bp-bridge-cta">Brainprint ↗</span>
-        </button>
-
-        <!-- Zone 4 · Endless stage (compact, secondary) -->
-        <div class="endless-teaser" id="endless-teaser" style="display:none;">
-          <div class="et-top">
-            <span class="et-eyebrow">ENDLESS MODE</span>
-            <span class="et-lives">3 LIVES</span>
-          </div>
-          <div class="et-mid">
-            <div class="et-headline" id="et-headline">Want to keep going?</div>
-            <div class="et-sub" id="gt-line">Best run: 0</div>
-          </div>
-          <button class="btn-outline-brand" id="btn-endless">Play Endless</button>
-        </div>
-
-        <!-- Retention: add-to-home-screen hint (streak >= 3, not installed, not dismissed) -->
-        <div class="a2hs" id="a2hs" style="display:none;">
-          <div class="a2hs-copy">
-            <div class="a2hs-text" id="a2hs-text"></div>
-            <button class="a2hs-install" id="a2hs-install" type="button" style="display:none;">Install</button>
-          </div>
-          <button class="a2hs-x" id="a2hs-x" type="button" aria-label="Dismiss install hint">✕</button>
-        </div>
-      </div>
 
       <div class="stats-bar" id="landing-stats"></div>
 
@@ -1852,13 +1785,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 
     <!-- thumb-zone footer: Daily #N + primary CTA -->
     <div class="landing-footer" id="landing-footer">
-      <!-- Footer meta: one centred stack, two single-line rows -->
+      <!-- Footer meta: one centred line -->
       <div class="lf-meta" id="lf-meta">
-        <div class="landing-streak-bar" id="streak-bar" style="display:none;">
-          <span class="fire" id="streak-fire"></span>
-          <span id="streak-text"></span>
-          <span class="freeze-tag" id="streak-freeze" style="display:none;"></span>
-        </div>
         <div class="lf-sub" id="landing-puzzle"></div>
       </div>
       <button class="btn-primary" id="btn-daily">Play Today's Set</button>
@@ -1872,7 +1800,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   <div id="screen-playing" class="screen">
     <div class="game-header">
       <div class="header-status">
-        <span class="hdr-mark" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg></span>
+        <button class="hdr-mark" id="hdr-home" type="button" aria-label="Home"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#knowit-symbol"></use></svg></button>
         <div class="meta" id="header-meta">#1020 · Q1/10</div>
         <div class="header-pips" id="header-pips" role="img" aria-label="3 bets left" style="display:none;"></div>
         <div class="header-lives" id="endless-lives" role="img" aria-label="3 lives" style="display:none;"></div>
@@ -1952,35 +1880,46 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
     </div>
     <div class="results-body">
 
-      <!-- Endless run summary: card → Brainprint bridge → dock (daily blocks are hidden) -->
+      <!-- Endless run summary: same 3-card gestalt as the daily summary (daily blocks are hidden) -->
       <div class="endless-result" id="endless-result">
-        <div class="er-card" id="er-card">
-          <div class="er-group">
-            <div class="er-top">
-              <span class="er-eyebrow">ENDLESS MODE</span>
-              <span class="er-best" id="er-best">Best run: 0</span>
-            </div>
-            <div class="er-score" id="er-score">0</div>
-            <div class="er-verdict" id="er-verdict">0/0 correct</div>
-            <div class="er-near" id="er-near" style="display:none;"></div>
+        <section class="ds-card" id="er-card" aria-label="Endless run summary">
+          <div class="ds-eyebrow-row">
+            <span class="ds-eyebrow">ENDLESS RUN</span>
+            <span class="ds-eyebrow" id="er-best">BEST RUN: 0</span>
           </div>
-          <div class="er-group body">
-            <div class="er-tiles" id="er-tiles"></div>
-            <div class="er-meta-row">
-              <span class="er-meta" id="er-meta"></span>
-              <button class="er-review tc-inline-link" id="er-review" type="button">Review answers</button>
+          <div class="ds-hero-row">
+            <div class="ds-hero-col">
+              <span class="ds-hero" id="er-score">0</span>
+              <span class="ds-hero-sub">Questions</span>
+            </div>
+            <div class="ds-hero-col ds-hero-right">
+              <span class="ds-hero" id="er-peak">0</span>
+              <span class="ds-hero-sub" id="er-peak-sub">Base: 100 · —</span>
             </div>
           </div>
-        </div>
-        <button class="bp-bridge" id="er-bridge" type="button">
-          <span class="bp-bridge-label" id="er-bridge-label">Best subject: —</span>
-          <span class="bp-bridge-cta tc-inline-link">Brainprint ↗</span>
+          <div class="ds-strip-wrap">
+            <div class="ds-strip er-tiles" id="er-tiles"></div>
+            <div class="ds-meta-row">
+              <span class="ds-meta" id="er-meta"></span>
+              <button class="tc-inline-link" id="er-review" type="button">Review answers ›</button>
+            </div>
+          </div>
+          <div class="ds-share-row">
+            <button class="btn-primary" id="er-share" type="button">Share Run</button>
+            <button class="btn-secondary copy-btn" id="er-copy" aria-label="Copy result" type="button"></button>
+          </div>
+        </section>
+        <button class="bp-bridge ds-bridge" id="er-bridge" type="button">
+          <span class="bp-bridge-label ds-bridge-left">
+            <svg class="ds-asterisk" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg>
+            <span id="er-bridge-label">Best subject: —</span>
+          </span>
+          <span class="bp-bridge-cta tc-inline-link" id="er-bridge-cta">Brainprint ↗</span>
         </button>
-        <div class="er-dock">
-          <button class="btn-primary" id="er-again" type="button">Play Again</button>
-          <button class="btn-secondary" id="er-share" type="button">Share result</button>
-          <button class="link-home" id="er-home" type="button">Home</button>
-        </div>
+        <section class="ds-endless er-card3" aria-label="Play again">
+          <button class="btn-outline-brand" id="er-again" type="button">Play Again</button>
+        </section>
+        <button class="link-home" id="er-home" type="button">Home</button>
       </div>
       <div class="daily-summary" id="daily-summary">
       <!-- Duel result card (duel runs only) -->
@@ -2017,7 +1956,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
             <span class="ds-hero-sub">Today</span>
           </div>
         </div>
-        <div class="ds-region">
+        <div class="ds-strip-wrap">
           <div class="ds-strip" id="ds-strip"></div>
           <div class="ds-meta-row">
             <span class="ds-meta" id="ds-meta"></span>
@@ -2053,14 +1992,19 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
       </section>
       </div>
 
+      <!-- Retention: add-to-home-screen hint (streak >= 3, not installed, not dismissed) -->
+      <div class="a2hs" id="a2hs" style="display:none;">
+          <div class="a2hs-copy">
+            <div class="a2hs-text" id="a2hs-text"></div>
+            <button class="a2hs-install" id="a2hs-install" type="button" style="display:none;">Install</button>
+          </div>
+          <button class="a2hs-x" id="a2hs-x" type="button" aria-label="Dismiss install hint">✕</button>
+        </div>
+
       <!-- Share text: constructed but hidden -->
       <div class="share-text" id="share-text"></div>
     </div>
 
-    <!-- Footer: the single Home navigation link -->
-    <div class="results-footer" id="results-footer">
-      <button class="link-home" id="btn-home">Home</button>
-    </div>
   </div>
 
   <!-- Review Answers — swipeable question carousel -->
@@ -2071,7 +2015,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
         <span class="rv-word">KNOWIT</span>
         <span class="rv-eyebrow" id="rv-eyebrow">· #1 REVIEW</span>
       </span>
-      <button class="rv-close" id="rv-close" type="button" aria-label="Close review">✕</button>
+      <button class="icon-btn rv-close" id="rv-close" type="button" aria-label="Close review">✕</button>
     </div>
     <div class="rv-scrubber" id="rv-scrubber" role="tablist" aria-label="Questions"></div>
     <div class="rv-track" id="rv-track"></div>
@@ -2084,25 +2028,32 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   </div>
 
   <!-- Review modal -->
-  <!-- Duel pre-game modal -->
+  <!-- Challenge invite modal -->
   <div class="modal-backdrop" id="duel-modal" style="display:none;">
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="duel-modal-vs">
+    <div class="modal-card duel-modal-card" role="dialog" aria-modal="true" aria-labelledby="duel-modal-vs">
+      <span class="duel-eyebrow" id="duel-eyebrow">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg>
+        <span id="duel-eyebrow-text">CHALLENGE</span>
+      </span>
       <div class="duel-modal-vs" id="duel-modal-vs"></div>
       <div class="duel-modal-line">Swipe right on an answer to bet: +10 if right, −10 if wrong. You get 3.</div>
       <div class="duel-modal-line duel-modal-note" id="duel-modal-note" style="display:none;"></div>
       <label class="duel-name-label" for="duel-name">Your name (for your own challenge link)</label>
       <input class="duel-name-input" id="duel-name" type="text" maxlength="16" autocomplete="nickname" placeholder="Optional">
-      <div class="modal-cta">
-        <button class="btn-primary" id="duel-accept">Accept challenge</button>
-        <button class="link-home" id="duel-justplay" type="button">Just play</button>
+      <div class="modal-cta duel-cta">
+        <button class="btn-primary" id="duel-accept">Accept Challenge</button>
+        <button class="duel-justplay" id="duel-justplay" type="button">Just play solo</button>
       </div>
     </div>
   </div>
   <div class="modal-backdrop" id="backup-modal" style="display:none;">
     <div class="modal-card bk-card" role="dialog" aria-modal="true" aria-labelledby="backup-title">
       <div class="bk-head">
-        <div class="backup-title" id="backup-title">Move to a new phone</div>
-        <button class="bk-close" id="backup-close" type="button" aria-label="Close">✕</button>
+        <div class="bk-title-row">
+          <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg></span>
+          <div class="backup-title" id="backup-title">Move to a new phone</div>
+        </div>
+        <button class="icon-btn bk-close" id="backup-close" type="button" aria-label="Close">✕</button>
       </div>
       <div class="bk-body">
         <p class="bk-lead">Your streak, stats and today's run are saved on this phone only — there is no account. A code carries them across.</p>
@@ -2138,8 +2089,11 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-head">
-        <div class="backup-title" id="settings-title">Settings</div>
-        <button class="bk-close" id="settings-close" type="button" aria-label="Close">✕</button>
+        <div class="bk-title-row">
+          <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg></span>
+          <div class="backup-title" id="settings-title">Settings</div>
+        </div>
+        <button class="icon-btn bk-close" id="settings-close" type="button" aria-label="Close">✕</button>
       </div>
 
       <div class="sheet-body">
@@ -2180,8 +2134,11 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   <div class="modal-backdrop" id="auth-modal" style="display:none;">
     <div class="modal-card bk-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
       <div class="bk-head">
-        <div class="backup-title" id="auth-title">Sign in</div>
-        <button class="bk-close" id="auth-close" type="button" aria-label="Close">✕</button>
+        <div class="bk-title-row">
+          <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg></span>
+          <div class="backup-title" id="auth-title">Sign in</div>
+        </div>
+        <button class="icon-btn bk-close" id="auth-close" type="button" aria-label="Close">✕</button>
       </div>
       <div class="bk-body">
         <p class="bk-lead" id="auth-lead">Sign in with your email and your streak follows you to any phone. No password to remember.</p>
@@ -2219,10 +2176,11 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   <div id="brainprint-modal" style="display:none;" aria-hidden="true">
     <div class="bp-topbar">
       <div class="bp-topbar-left">
+        <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg></span>
         <span class="bp-wordmark type-brand" aria-label="KNOWIT">KNOWIT</span>
         <span class="bp-eyebrow" id="bp-eyebrow">BRAINPRINT</span>
       </div>
-      <button class="bp-close" id="bp-close" aria-label="Close Brainprint" type="button">✕</button>
+      <button class="icon-btn bp-close" id="bp-close" aria-label="Close Brainprint" type="button">✕</button>
     </div>
     <div class="bp-body">
       <div class="bp-type-block">
@@ -4709,9 +4667,8 @@ const RUBRIC_ICON = {
   'incorrect': 'xInk12',
   'correct-bet': 'boltInk',
   'incorrect-bet': 'boltInk',
-  'endless-incorrect': 'heartBroken',
+  'endless-incorrect': 'xInk12',
 };
-const RUBRIC_CLICKABLE = /^(incorrect|incorrect-bet|endless-incorrect)$/;
 function applyRubricTile(el, stateName, idx) {
   if (!el) return el;
   const st = ['correct', 'incorrect', 'correct-bet', 'incorrect-bet', 'endless-correct', 'endless-incorrect', 'current', 'upcoming'].includes(stateName)
@@ -4719,7 +4676,7 @@ function applyRubricTile(el, stateName, idx) {
   el.className = 'rubric-tile rubric-' + st;
   const icon = RUBRIC_ICON[st];
   el.innerHTML = icon ? ICONS[icon] : '';
-  if (idx !== undefined && RUBRIC_CLICKABLE.test(st)) el.dataset.idx = idx;
+  if (idx !== undefined && idx !== null) el.dataset.idx = String(idx);
   else el.removeAttribute('data-idx');
   return el;
 }
@@ -4747,10 +4704,10 @@ function applyOutcomeBadge(btn, kind, value) {
   el.innerHTML = spec.html;
   body.appendChild(el);
 }
-function rubricStateFor(answer, endless) {
+function rubricStateFor(answer) {
   if (!answer) return 'upcoming';
-  if (answer.correct) return endless ? 'endless-correct' : (answer.bet ? 'correct-bet' : 'correct');
-  return endless ? 'endless-incorrect' : (answer.bet ? 'incorrect-bet' : 'incorrect');
+  if (answer.correct) return answer.bet ? 'correct-bet' : 'correct';
+  return answer.bet ? 'incorrect-bet' : 'incorrect';
 }
 let homeAnimPending = true;   // one-shot: the receipt cascades when the landing screen opens, not on re-renders
 function showScreen(name) {
@@ -4762,7 +4719,6 @@ function showScreen(name) {
 }
 // Keeps the 28px headline on one line: tighten tracking first, then a hair of
 // horizontal compression. Never touches font-size, so the card height is stable.
-window.addEventListener('resize', () => { if (document.getElementById('trophy-card').offsetParent) fitVoiceHeadline(); });
 
 function fitVoiceHeadline() {
   const el = $('trophy-rank');
@@ -4777,6 +4733,8 @@ function fitVoiceHeadline() {
   const k = Math.min(1, (avail - 1) / el.scrollWidth);
   el.style.transform = `scaleX(${k.toFixed(3)})`;
 }
+
+window.addEventListener('resize', () => { fitTierLine($('ds-tier')); fitTierLine($('er-peak-sub')); });
 
 // Boot lockup: fade out once the app has painted, never leave it covering the UI.
 function dismissBoot() {
@@ -4817,166 +4775,17 @@ function initMascotFallback() {
   }
 }
 function renderLanding() {
-  const completedToday = stats.completedDaily === getToday();
-  $('screen-landing').classList.toggle('is-completed', completedToday);
+  // The landing screen is the pre-completion home only. Once today's set is done, the unified
+  // post-daily summary (#screen-results) is home and routing sends the player there instead.
   renderLandingStats();
   renderStreakBar();
 
-  $('landing-footer').style.display = completedToday ? 'none' : 'flex';
-  $('btn-daily').style.display = completedToday ? 'none' : 'block';
-  $('daily-lock').style.display = 'none';
-
-  // Resume label when a run is in progress for today
-  if (!completedToday) {
-    const prog = loadProgress();
-    const canResume = !!(prog && prog.date === getToday() && prog.puzzle === getDailyNum() && Array.isArray(prog.answers));
-    $('btn-daily').textContent = canResume ? `Resume Today's Set (Q${prog.answers.length+1}/10)` : "Play Today's Set";
-  } else {
-    $('btn-daily').textContent = "Play Today's Set";
-  }
-
-  // Endless card: only after the daily is done
-  $('endless-teaser').style.display = completedToday ? 'flex' : 'none';
-  if (completedToday) initMascotFallback();
-
-  if (completedToday) renderHub();
+  $('landing-footer').style.display = 'flex';
+  const prog = loadProgress();
+  const canResume = !!(prog && prog.date === getToday() && prog.puzzle === getDailyNum() && Array.isArray(prog.answers));
+  $('btn-daily').textContent = canResume ? `Resume Today's Set (Q${prog.answers.length+1}/10)` : "Play Today's Set";
 
   lastRenderedDay = getToday();
-}
-// Completed-day hub: habit bar → receipt → Brainprint bridge → Endless stage → install hint
-function renderHub() {
-  // Card header: streak (left) and the rollover countdown (right) share one line
-  const eff = Math.max(0, effectiveStreak(stats));
-  const streakWrap = $('hub-streak');
-  if (eff > 0) {
-    streakWrap.style.display = 'inline-flex';
-    $('hub-flame').innerHTML = ICONS.flame;
-    $('hub-streak-text').innerHTML = `<span class="tc-streak-num">${eff}</span>-day streak`;
-  } else {
-    streakWrap.style.display = 'none';
-    $('hub-flame').innerHTML = '';
-    $('hub-streak-text').textContent = '';
-  }
-  $('hub-next').textContent = nextSetIn();
-
-  // TODAY'S SET receipt
-  const savedRes0 = loadResult();
-  const untimedReceipt = !!(savedRes0 && savedRes0.date === getToday() && savedRes0.untimed === true);
-  const hubCta = $('btn-hub-challenge');
-  if (hubCta) hubCta.innerHTML = `${ICONS.swords}<span class="btn-label">${shareCtaLabel()}</span>`;
-  $('trophy-eyebrow').textContent = untimedReceipt
-    ? `TODAY'S SET · #${getDailyNum()} · UNTIMED`
-    : `TODAY'S SET · #${getDailyNum()}`;
-  const savedRes = loadResult();
-  const hasRes = !!(savedRes && savedRes.date === getToday() && Array.isArray(savedRes.answers));
-  const scoreEl = $('hub-points'), subEl = $('hub-subline');
-  const nudgeEl = $('hub-nudge'), rankEl = $('trophy-rank');
-  const voiceEl = $('hub-voice');
-  const gridEl = $('trophy-grid');
-  gridEl.innerHTML = '';
-  let points = 0;
-  let rating = DAILY_BASE_RATING;
-
-  if (hasRes) {
-    const answers = savedRes.answers;
-    points = sumPoints(answers);
-    const correct = answers.filter(a => a.correct).length;
-    const total = answers.length || 10;
-    const secs = Math.min(
-      Number.isFinite(savedRes.durationSec) ? savedRes.durationSec : cappedSeconds(answers, 'daily'),
-      answers.length * (DAILY_QUESTION_LIMIT_MS / 1000)
-    );
-    const betUsed = answers.filter(a => a.bet).length;
-    const betHit = answers.filter(a => a.bet && a.correct).length;
-    // Hero numeral is the 100-anchored KNOWIT Rating (old saves are lifted on display)
-    rating = resultRating(answers);
-    const arch = getArchetype(correct, total, secs, betUsed, betHit, rating);
-    if (homeAnimPending) animateCountUp(scoreEl, rating, { negSign: true });
-    else scoreEl.textContent = String(rating);
-    subEl.textContent = `${correct}/${total} · ${fmtDuration(secs)}` + (betUsed > 0 ? ` · ${betHit}/${betUsed} bets` : '');
-    // Voice: band headline in place of the verdict, one caption under the points
-    const puzzleNo = savedRes.puzzle || getDailyNum();
-    rankEl.textContent = voiceHeadline(correct, puzzleNo) || arch.name;
-    const lineText = voiceLine(answers, puzzleNo);
-    if (voiceEl) {
-      voiceEl.textContent = lineText;
-      voiceEl.style.display = lineText ? 'block' : 'none';
-    }
-    fitVoiceHeadline();
-
-    const showNudge = betUsed === 0 && correct >= 6 && stats.played <= 10;
-    nudgeEl.style.display = showNudge ? 'block' : 'none';
-
-    for (let i = 0; i < 10; i++) {
-      const cell = document.createElement('div');
-      const a = answers[i];
-      applyRubricTile(cell, a ? rubricStateFor(a, false) : 'upcoming', i);
-      if (homeAnimPending && !prefersReducedMotion()) { cell.style.setProperty('--i', String(i)); cell.classList.add('tile-cascade'); }
-      gridEl.appendChild(cell);
-    }
-    if (homeAnimPending) popVerdict(rankEl);
-    gridEl.style.display = '';
-    const rvBtnOn = $('btn-view-results');
-    if (rvBtnOn) rvBtnOn.style.display = '';
-
-    loadHubAggregate(savedRes.puzzle || getDailyNum(), aggPoints(answers));
-  } else {
-    // No receipt on this device (restored stats, or the result key was lost). The most recent
-    // score must still be visible - never an empty hero.
-    const lastRating = Number(stats.lastRating);
-    const completedToday = stats.completedDaily === getToday();
-    const hasSavedScore = completedToday && Number.isFinite(lastRating) && lastRating > 0;
-    if (hasSavedScore) {
-      if (homeAnimPending) animateCountUp(scoreEl, lastRating, { negSign: true });
-      else scoreEl.textContent = String(lastRating);
-      subEl.textContent = Number(stats.lastTotal) > 0
-        ? `${Number(stats.lastCorrect) || 0}/${Number(stats.lastTotal)}`
-        : 'Last score';
-      if (homeAnimPending) popVerdict(rankEl);
-    } else if (completedToday) {
-      // Legacy gap: the day is complete but this device never stored a score (the field is new).
-      // Show the documented baseline rather than a bar that reads as a broken value, and say so.
-      scoreEl.textContent = String(DAILY_BASE_RATING);
-      subEl.textContent = 'Baseline · no saved breakdown';
-    } else {
-      scoreEl.textContent = '—';
-      subEl.textContent = '—';
-    }
-    gridEl.style.display = 'none';           // no tiles to show without a receipt
-    const rvBtn = $('btn-view-results');
-    if (rvBtn) rvBtn.style.display = 'none';   // nothing to review either
-    // Fill the space with the reason instead of leaving it blank
-    nudgeEl.textContent = completedToday
-      ? 'The question-by-question review for this set is not on this device.'
-      : 'No bets placed. A bet on a sure answer scores double.';
-    nudgeEl.style.display = completedToday ? 'block' : 'none';
-    rankEl.textContent = "Today's set complete.";
-    if (voiceEl) { voiceEl.style.display = 'none'; voiceEl.textContent = ''; }
-    $('hub-agg').style.display = 'none';
-    $('hub-agg').textContent = '';
-  }
-
-  homeAnimPending = false;
-
-  // Zone 3 — career Brainprint bridge
-  const bp = brainprintData();
-  const bLabel = $('bp-bridge-label'), bCta = $('bp-bridge-cta');
-  if (bp.unlocked && bp.strongest) {
-    bLabel.innerHTML = `Best subject: <span class="bp-subject">${escapeHtml(bp.strongest.category)} ${bp.strongest.accuracy}%</span>`;
-    bCta.textContent = 'Brainprint ↗';
-  } else {
-    // Same progress copy the locked trigger uses elsewhere
-    bLabel.textContent = 'Brainprint';
-    bCta.textContent = brainprintLockCopy(bp);
-  }
-
-  // Zone 4 — Endless stage: redeem a losing day, otherwise the usual invitation
-  $('et-headline').textContent = (!hasRes || rating < DAILY_BASE_RATING) ? 'Redeem yourself' : 'Want to keep going?';
-  const bestRun = stats.bestEndless || 0;
-  $('gt-line').textContent = `Best run: ${bestRun}`;
-
-  // Housekeeping: seed the install hint (streak >= 3, not installed, not dismissed)
-  renderInstallHint();
 }
 
 // ---- Add-to-home-screen hint (retention) ----
@@ -5008,12 +4817,7 @@ function renderInstallHint() {
 
 function renderLandingStats() {
   const el = $('landing-stats');
-  if (stats.completedDaily === getToday()) {
-    // lifetime numbers now live inside the Today's Run card
-    el.style.display = 'none';
-    el.textContent = '';
-    return;
-  }
+  if (!el) return;
   el.style.display = stats.played === 0 ? 'none' : 'flex';
   el.innerHTML = `
     <div class="stat-chip">Played<b>${stats.played}</b></div>
@@ -5021,38 +4825,15 @@ function renderLandingStats() {
   `;
 }
 function renderStreakBar() {
-  const bar = $('streak-bar');
-  const fire = $('streak-fire');
-  const tag = $('streak-freeze');
-  const sub = $('landing-puzzle');
+  // One canonical streak pill, in the app header only. The footer carries just the day line.
+  const pill = $('landing-streak'), pillText = $('landing-streak-text'), sub = $('landing-puzzle');
   const eff = effectiveStreak(stats);
   const dayNum = getDailyNum();
-  if (eff > 0) {
-    // Line 1: flame + streak (bold, primary) + "· Freeze ready" (regular, secondary)
-    bar.style.display = 'flex';
-    $('streak-text').textContent = `${eff}-day streak`;
-    fire.innerHTML = ICONS.flame;
-    fire.classList.remove('broken');
-    if (stats.freezes > 0) {
-      tag.innerHTML = `${ICONS.snowflake}<span>· Freeze ready</span>`;
-      tag.style.display = 'inline-flex';
-    } else {
-      tag.innerHTML = '';
-      tag.style.display = 'none';
-    }
-    // Line 2: the day and the habit cue
-    sub.textContent = `Daily #${dayNum} · Play today to keep it`;
-    sub.style.display = stats.completedDaily === getToday() ? 'none' : 'block';
-  } else {
-    // No live streak: a single line, the day only
-    bar.style.display = 'flex';
-    fire.innerHTML = '';
-    $('streak-text').textContent = `Daily #${dayNum}`;
-    tag.innerHTML = '';
-    tag.style.display = 'none';
-    sub.style.display = 'none';
-    sub.textContent = '';
+  if (pill && pillText) {
+    if (eff > 0) { pillText.textContent = `${eff}-day`; pill.style.display = 'inline-flex'; }
+    else { pill.style.display = 'none'; pillText.textContent = ''; }
   }
+  if (sub) sub.textContent = `Daily #${dayNum}`;
 }
 
 // ---- Question sourcing ----
@@ -5571,7 +5352,7 @@ function answerWithBet(idx, bet) {
   handleAnswer(idx);
 }
 function attachSwipe(btn, idx) {
-  let startX = 0, startY = 0, dx = 0, dy = 0, active = false, isHorizontal = false, suppressClick = false;
+  let startX = 0, startY = 0, dx = 0, dy = 0, active = false, isHorizontal = false, suppressClick = false, pulsed = false;
   const body = btn.querySelector('.option-body');
   const reveal = btn.querySelector('.bet-reveal');
   const THRESHOLD = 56;
@@ -5586,7 +5367,7 @@ function attachSwipe(btn, idx) {
     if (state.waiting) return;
     if (state.betsLeft <= 0) return; // let click handle the tap
     const t = e.touches[0];
-    startX = t.clientX; startY = t.clientY; dx = 0; dy = 0; active = true; isHorizontal = false;
+    startX = t.clientX; startY = t.clientY; dx = 0; dy = 0; active = true; isHorizontal = false; pulsed = false;
   }, { passive: true });
 
   btn.addEventListener('touchmove', (e) => {
@@ -5605,6 +5386,8 @@ function attachSwipe(btn, idx) {
     body.style.transition = 'none';
     body.style.transform = `translateX(${amt}px)`;
     if (reveal) reveal.style.opacity = String(Math.min(1, amt / THRESHOLD));
+    // Crossing the commit threshold pulses the next live bolt in the header (crisp arming cue)
+    if (dx >= THRESHOLD && !pulsed && state.betsLeft > 0 && !state.waiting) { pulsed = true; pulseBetBolt(); }
   }, { passive: false });
 
   btn.addEventListener('touchend', () => {
@@ -5637,6 +5420,18 @@ function attachSwipe(btn, idx) {
       if (reveal) reveal.style.opacity = '0';
     }
   }, { passive: true });
+}
+function pulseBetBolt() {
+  if (prefersReducedMotion()) return;
+  const pips = $('header-pips');
+  if (!pips) return;
+  const bolt = pips.querySelector('.header-pip:not(.spent)');
+  if (!bolt) return;
+  bolt.classList.remove('pip-pulse');
+  void bolt.offsetWidth;
+  bolt.classList.add('pip-pulse');
+  clearTimeout(pulseBetBolt._t);
+  pulseBetBolt._t = setTimeout(() => bolt.classList.remove('pip-pulse'), 280);
 }
 function updateBetUI() {
   const pips = $('header-pips');
@@ -6150,6 +5945,20 @@ function loadHubAggregate(puzzleNum, points) {
     })
     .catch(() => {});
 }
+// Replays (reopening today's unified summary) only read the aggregate — never a second submit.
+let REPLAY_AGG_TRIED = false;
+function loadResultsAggregate(puzzleNum, points) {
+  if (!API_BASE || REPLAY_AGG_TRIED) return;
+  REPLAY_AGG_TRIED = true;
+  if (LAST_AGG && LAST_AGG.puzzle === puzzleNum && LAST_AGG.points === points) {
+    renderAggregates(LAST_AGG.data, puzzleNum);
+    return;
+  }
+  fetchWithTimeout(API_BASE + '/agg?puzzle=' + puzzleNum + '&points=' + points, {}, 2000)
+    .then(r => (r && r.ok ? r.json() : null))
+    .then(d => { if (d) { LAST_AGG = { puzzle: puzzleNum, points, data: d }; renderAggregates(d, puzzleNum); } })
+    .catch(() => {});
+}
 // Server percentile = share of players beaten (0-100). Wording depends on where it lands.
 function percentileCopy(pct) {
   const p = Math.round(Number(pct));
@@ -6180,6 +5989,7 @@ function renderAggregates(d, puzzleNum, lineEl) {
     const top = Math.min(99, Math.max(1, 100 - Math.round(pct)));
     $('ds-top').textContent = `Top ${top}%`;
     col.style.display = '';
+    fitTierLine($('ds-tier'));
     // The percentile only exists now, so refresh the share payload behind the stored text
     if (state.mode === 'daily' && !state.replayDay) {
       const payload = buildDailySharePayload(state.answers, puzzleNum, stats.streak, undefined, top, !timerEnabled());
@@ -6190,6 +6000,7 @@ function renderAggregates(d, puzzleNum, lineEl) {
   } else {
     col.style.display = 'none';
     $('ds-top').textContent = '';
+    fitTierLine($('ds-tier'));
   }
 }
 
@@ -6236,60 +6047,40 @@ function buildDailySharePayload(answers, puzzleNum, streak, channel, topPct, unt
 function renderEndlessSummary(o) {
   const survived = Number.isFinite(o.survived) ? o.survived : o.correct;
   const peak = Number.isFinite(o.peak) ? o.peak : 0;
-  $('er-best').textContent = `Best run: ${stats.bestEndless} · Peak: ${Number(stats.bestEndlessPeak) || 0}`;
-  animateCountUp($('er-score'), survived);
-  $('er-verdict').textContent = `Peak: ${peak} · ${o.correct}/${o.total} correct`;
-  popVerdict($('er-verdict'));
-  const diff = stats.bestEndless - survived;
-  const near = $('er-near');
-  const recovered = state.endlessRecovered || 0;
-  if (recovered > 0) {
-    near.textContent = `Redeemed ${recovered} missed question${recovered === 1 ? '' : 's'}.`;
-    near.style.display = 'block';
-  } else if (diff === 1 || diff === 2) {
-    near.textContent = `${diff} away from tying your best run.`;
-    near.style.display = 'block';
-  } else {
-    near.style.display = 'none';
-    near.textContent = '';
-  }
+  const betPlaced = state.answers.filter(a => a.bet).length;
+  const betHit = state.answers.filter(a => a.bet && a.correct).length;
 
-  // Flat strip: one tile per question attempted, misses carry the broken heart
+  // Card 1 — eyebrow row, parallel hero split (Questions survived | Peak rating), strip, share row
+  $('er-best').textContent = `BEST RUN: ${stats.bestEndless}`;
+  if (prefersReducedMotion()) $('er-score').textContent = String(survived);
+  else animateCountUp($('er-score'), survived);
+  $('er-peak').textContent = String(peak);
+  $('er-peak-sub').innerHTML = tierLineHTML(ratingTierTitle(peak), 'target');
+  fitTierLine($('er-peak-sub'));
+
+  // Tiles: flat rectangular rubric strip in rows of ten; every tile opens its review slide
   const host = $('er-tiles');
   host.innerHTML = '';
-  host.classList.toggle('wraps', state.answers.length > 10);
   state.answers.forEach((a, i) => {
-    // Same rubric tiles as the daily strip, so bet hits and bet misses carry amber frames here too
-    const tile = document.createElement('div');
-    const st = rubricStateFor(a, false);
-    applyRubricTile(tile, st, i);
-    if (!a.correct) {
-      tile.dataset.idx = String(i);
-      tile.setAttribute('role', 'button');
-      tile.setAttribute('tabindex', '0');
-      tile.setAttribute('aria-label', `Question ${i + 1}: missed, open review`);
-    }
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    applyRubricTile(tile, rubricStateFor(a), i);
+    tile.setAttribute('aria-label', `Question ${i + 1}: ${a.correct ? 'correct' : 'missed'}, open review`);
     host.appendChild(tile);
   });
   cascadeTiles(host);
-  $('er-meta').textContent = fmtTimeSec(o.totalTimeSec);   // the hero already states the score
+  $('er-meta').textContent = `${o.correct}/${o.total} · ${fmtTimeSec(o.totalTimeSec)} · ${betHit}/${betPlaced} bets`;
 
-  // Bridge: best subject of this run
-  const cats = {};
-  state.answers.forEach(a => {
-    const u = normalizeCategory(a.category);
-    if (!cats[u]) cats[u] = { total: 0, correct: 0 };
-    cats[u].total++;
-    if (a.correct) cats[u].correct++;
-  });
+  // Card 2 — best subject of the career, or the Brainprint progress fallback
   const career = brainprintData();
   const erLabel = $('er-bridge-label');
+  const erCta = $('er-bridge-cta');
   if (career.unlocked && career.strongest) {
-    erLabel.innerHTML = `Best subject: <span class="bp-subject">${escapeHtml(career.strongest.category)} ${career.strongest.accuracy}%</span>`;
+    erLabel.innerHTML = `Best: <span class="bp-subject">${escapeHtml(shortCategory(career.strongest.category))} ${career.strongest.accuracy}%</span>`;
+    if (erCta) erCta.textContent = 'Brainprint ↗';
   } else {
     erLabel.textContent = 'Brainprint';
-    const cta = document.querySelector('#er-bridge .bp-bridge-cta');
-    if (cta) cta.textContent = brainprintLockCopy(career);
+    if (erCta) erCta.textContent = brainprintLockCopy(career);
   }
 }
 
@@ -6345,12 +6136,12 @@ function finishGame(opts = {}) {
   showScreen('results');
   // A duel run is consumed on results — drop the URL param so a refresh can't replay it
   if (!unranked) clearDuelParam();
-  // Brand header stays KNOWIT; the streak pill (daily only) sits left of the settings gear
+  // Brand header stays KNOWIT; the one canonical streak pill sits left of the settings gear
   $('result-title').textContent = 'KNOWIT';
   const rStreak = $('result-streak');
   if (rStreak) {
     const effNow = Math.max(0, effectiveStreak(stats));
-    if (state.mode === 'daily' && effNow > 0) {
+    if (effNow > 0) {
       $('result-streak-text').textContent = `${effNow}-day`;
       rStreak.style.display = 'inline-flex';
     } else {
@@ -6391,7 +6182,7 @@ function finishGame(opts = {}) {
     renderEndlessSummary({ correct, total, totalTimeSec, survived: run, peak });
   }
 
-  // ---- Daily Summary (Results, daily mode): three-card gestalt ----
+  // ---- Daily Summary (unified post-daily home): three-card gestalt ----
   if (state.mode === 'daily') {
     const puzzleShown = state.replayDay || getDailyNum();
     const untimedRun = !timerEnabled();
@@ -6399,28 +6190,33 @@ function finishGame(opts = {}) {
       ? `REPLAY · #${state.replayDay}`
       : `TODAY'S SET · #${puzzleShown}${untimedRun ? ' · UNTIMED' : ''}`;
     $('ds-next').textContent = 'NEXT IN ' + fmtCountdown(msUntilNextSet());
-    animateCountUp($('ds-score'), dailyRating);
-    $('ds-tier').innerHTML = `${ICONS[dailyArch.icon]}<span>Base: 100 · ${escapeHtml(dailyArch.name)}</span>`;
+    // Hero rolls 100 → final on a fresh finish; replays print the final score immediately
+    if (opts.replay) $('ds-score').textContent = String(dailyRating);
+    else animateHeroScore($('ds-score'), DAILY_BASE_RATING, dailyRating);
+    $('ds-tier').innerHTML = tierLineHTML(dailyArch.name, dailyArch.icon);
+    fitTierLine($('ds-tier'));
     $('ds-top-col').style.display = 'none';
     $('ds-top').textContent = '';
-    $('ds-meta').textContent = `${correct}/${total} · ${fmtTimeSec(totalTimeSec)} · ${betHit}/${betUsed} bets`;
+    $('ds-meta').textContent = `${correct}/${total} · ${fmtTimeSec(totalTimeSec)} · ${betHit}/3 bets`;
     $('ds-best-run').textContent = `Best run: ${stats.bestEndless || 0}`;
 
-    // 1x10 recessed answer strip: flat tiles, bet tiles carry only the bolt glyph
+    // 1x10 rubric strip, unboxed on Card 1; every played tile jumps straight to its review slide
     const stripEl = $('ds-strip');
     stripEl.innerHTML = '';
     for (let i = 0; i < 10; i++) {
-      const cell = document.createElement('div');
+      const cell = document.createElement('button');
+      cell.type = 'button';
       const a = state.answers[i];
-      applyRubricTile(cell, a ? rubricStateFor(a, false) : 'upcoming', i);
+      applyRubricTile(cell, a ? rubricStateFor(a) : 'upcoming', a ? i : undefined);
+      cell.setAttribute('aria-label', `Question ${i + 1}: ${a ? (a.correct ? 'correct' : 'missed') + ', open review' : 'not played'}`);
       stripEl.appendChild(cell);
     }
     cascadeTiles(stripEl);
 
-    // Card 2 — this run's blindspot, or the Brainprint progress fallback
+    // Card 2 — this run's blindspot in compact subject names, or the Brainprint progress fallback
     const cats2 = {};
     state.answers.forEach(a => {
-      const u = normalizeCategory(a.category);   // per-run blindspot uses the same 6 umbrellas
+      const u = normalizeCategory(a.category);
       if (!cats2[u]) cats2[u] = { total: 0, correct: 0 };
       cats2[u].total++;
       if (a.correct) cats2[u].correct++;
@@ -6430,11 +6226,11 @@ function finishGame(opts = {}) {
     const bpNow = brainprintData();
     let bridgeLead;
     if (missed2.length) {
-      bridgeLead = `Blindspot: ${missed2[0][0]} (${missed2[0][1].correct}/${missed2[0][1].total})`;
+      bridgeLead = `Blindspot: ${shortCategory(missed2[0][0])} (${missed2[0][1].correct}/${missed2[0][1].total})`;
     } else if (!bpNow.unlocked) {
       bridgeLead = `Brainprint · ${brainprintLockCopy(bpNow)}`;
     } else {
-      bridgeLead = 'No blindspot. Misses spread across subjects.';
+      bridgeLead = 'No blindspot today.';
     }
     $('ds-bridge-text').textContent = bridgeLead;
   }
@@ -6456,6 +6252,9 @@ function finishGame(opts = {}) {
   $('share-text').textContent = state.shareFull;
   // Anonymous aggregates: one shot, daily only, never on a replay
   if (state.mode === 'daily' && !unranked) loadAggregates(state.answers.slice(), dailyNum);
+  else if (state.mode === 'daily' && opts.replay && stats.completedDaily === getToday()) {
+    loadResultsAggregate(dailyNum, aggPoints(state.answers));
+  }
 
   // Duel result card — both sides compare on the 100-anchored rating, time breaks a tie
   if (state.duel && state.mode === 'daily') {
@@ -6492,28 +6291,62 @@ function finishGame(opts = {}) {
   // Confetti for perfect daily
   if (!unranked && state.mode === 'daily' && correct === total) launchConfetti();
 
-  // Every finished run ends on Results — the hero verdict and the Share CTA are the payoff.
-  // A returning player (or Home) still lands on the post-completion hub via renderLanding().
+  // Install hint lives on the unified post-daily card (home screen no longer carries it)
+  if (state.mode === 'daily') renderInstallHint();
 }
 
-// Re-render today's saved results (no stats, no confetti, no storage writes)
+// Re-render today's saved results (no stats, no confetti, no storage writes). This is the
+// single unified post-daily home; returns false when today's set is not actually complete.
 function viewTodaysResults(duelOverride) {
   const r = loadResult();
-  if (!r || r.date !== getToday()) return;
-  state.mode = 'daily';
-  state.replayDay = null;
-  state.questions = getDailyQuestions();
-  // A challenge link opened after today's run compares against the LINK, not the stored duel
-  state.duel = duelOverride || r.duel || null;
-  state.answers = r.answers.map((a,i)=>({ ...a, q: (state.questions[i] && state.questions[i].id === a.id) ? state.questions[i] : null }));
+  if (r && r.date === getToday() && Array.isArray(r.answers) && r.answers.length) {
+    state.mode = 'daily';
+    state.replayDay = null;
+    state.questions = getDailyQuestions();
+    // A challenge link opened after today's run compares against the LINK, not the stored duel
+    state.duel = duelOverride || r.duel || null;
+    state.answers = r.answers.map((a,i)=>({ ...a, q: (state.questions[i] && state.questions[i].id === a.id) ? state.questions[i] : null }));
+  } else {
+    // No per-question receipt on this device (restored stats / evicted blob): still render the
+    // unified post-daily card from the stored hero numbers instead of dropping to a dead landing.
+    if (stats.completedDaily !== getToday()) return false;
+    const lastRating = Number(stats.lastRating);
+    const total = Math.max(1, Number(stats.lastTotal) || 10);
+    const correct = Math.max(0, Math.min(total, Number(stats.lastCorrect) || 0));
+    const answers = [];
+    for (let i = 0; i < total; i++) answers.push({ id: '', correct: i < correct, bet: false, category: '', picked: null, time: 0, points: i < correct ? 5 : -5 });
+    const target = Number.isFinite(lastRating) && lastRating > 0 ? Math.round(lastRating) : DAILY_BASE_RATING;
+    answers[answers.length - 1].points += target - resultRating(answers);   // hero matches the stored rating
+    state.mode = 'daily';
+    state.replayDay = null;
+    state.questions = [];
+    state.duel = duelOverride || null;
+    state.answers = answers;
+  }
   finishGame({ replay: true });
+  return true;
+}
+// The one way "home" resolves: the unified post-daily summary when today is done, otherwise the
+// fresh pre-completion landing.
+function showHome() {
+  state.replayDay = null;
+  if (stats.completedDaily === getToday()) { if (viewTodaysResults()) return; }
+  showScreen('landing');
+  renderLanding();
 }
 
 // ---- Duel pre-game modal ----
 function openDuelModal(duelP, opts = {}) {
   state.pendingDuel = duelP;
   const duelCap = 10 * (DAILY_QUESTION_LIMIT_MS / 1000);
-  $('duel-modal-vs').textContent = `${duelP.name} scored ${duelRating(duelP)} in ${fmtTimeSec(Math.min(duelP.time, duelCap))}. Beat them.`;
+  const rating = duelRating(duelP);
+  const tSec = Number(duelP.time);
+  const timeTag = (isFinite(tSec) && tSec > 0) ? ' · ' + fmtTimeSec(Math.min(tSec, duelCap)) : '';
+  const puzzleNo = duelP.puzzle || getDailyNum();
+  $('duel-eyebrow-text').textContent = `CHALLENGE · #${puzzleNo}`;
+  $('duel-modal-vs').innerHTML =
+    `<span class="duel-vs-main">${escapeHtml(duelP.name || 'Challenger')} scored ${rating}</span>`
+    + `<span class="duel-vs-sub">${escapeHtml(ratingTierTitle(rating))}${timeTag} · beat them</span>`;
   $('duel-name').value = getPlayerName();
   const note = $('duel-modal-note');
   if (opts.replayDay) {
@@ -6887,6 +6720,36 @@ function getArchetype(correct, total, totalTimeSec, betUsed, betHit, points) {
   if (rating >= 80) return { name: 'Humbled.', icon: 'skull', sub: 'A lot of feelings in a short quiz.' };
   return { name: 'Stumped.', icon: 'skull', sub: 'Come back tomorrow. Quietly.' };
 }
+function ratingTierTitle(rating) {
+  const r = Number(rating) || 0;
+  if (r >= 125) return 'Smug.';
+  if (r >= 105) return 'Smug-ish.';
+  if (r >= 80) return 'Humbled.';
+  return 'Stumped.';
+}
+// Compact subject names for the single-line Career bridge bars (they must never truncate)
+const CAT_SHORT = {
+  'Science & Nature': 'Science',
+  'Geography': 'Geography',
+  'History': 'History',
+  'Sports & Leisure': 'Sports',
+  'Pop Culture': 'Pop',
+  'Arts & Lit': 'Arts',
+};
+function shortCategory(name) { return CAT_SHORT[name] || name; }
+// Clean 14px stroked tier icon + "Base: 100 · Tier" caption under a hero numeral
+function tierLineHTML(title, iconKey) {
+  const svg = ICONS[iconKey] || ICONS.target;
+  return `<span class="ds-tier-icon" aria-hidden="true">${svg}</span>`
+    + `<span class="ds-tier-base">Base: 100</span><span class="ds-tier-sep">·</span>`
+    + `<span class="ds-tier-name">${escapeHtml(title)}</span>`;
+}
+// One line when it fits; otherwise icon + Base: 100 over the tier word (no dangling dot).
+function fitTierLine(el) {
+  if (!el) return;
+  el.classList.remove('is-stacked');
+  if (el.scrollWidth > el.clientWidth + 0.5) el.classList.add('is-stacked');
+}
 /* Live KNOWIT Rating in the daily header, with a 1200ms semantic delta flash. */
 // ---- Gameplay motion helpers ----
 function prefersReducedMotion() {
@@ -6944,6 +6807,23 @@ function animateCountUp(el, targetVal, opts) {
     write(Math.round(absTarget * (1 - Math.pow(1 - t, 3))));
     if (t < 1) el._countRAF = requestAnimationFrame(step);
     else { el._countRAF = null; write(absTarget); }
+  };
+  el._countRAF = requestAnimationFrame(step);
+}
+// Post-daily hero roll-up: from the 100 baseline to the final rating over 450ms (rAF, tabular).
+// Skipped under prefers-reduced-motion and on replays (callers print the final score directly).
+function animateHeroScore(el, fromVal, toVal) {
+  if (!el) return;
+  if (el._countRAF) { cancelAnimationFrame(el._countRAF); el._countRAF = null; }
+  const from = Math.round(Number(fromVal) || 0), to = Math.round(Number(toVal) || 0);
+  if (prefersReducedMotion() || from === to) { el.textContent = String(to); el.dataset.val = String(to); return; }
+  const t0 = performance.now(), dur = 450;
+  const step = now => {
+    const t = Math.min(1, (now - t0) / dur);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = String(Math.round(from + (to - from) * eased));
+    if (t < 1) el._countRAF = requestAnimationFrame(step);
+    else { el._countRAF = null; el.textContent = String(to); el.dataset.val = String(to); }
   };
   el._countRAF = requestAnimationFrame(step);
 }
@@ -7108,9 +6988,6 @@ document.addEventListener('keydown', e => {
 // ---- Buttons ----
 $('btn-daily').onclick = ()=>{ audio.click(); startDaily(); };
 $('btn-practice').onclick = ()=>{ audio.click(); startDaily(); };
-$('btn-view-results').onclick = ()=>{ audio.click(); openReviewCarousel(); };
-// Bridge bar: the whole row is the Brainprint affordance
-$('bp-bridge').onclick = () => { audio.click(); openBrainprint(); };
 // ---- Review Answers carousel ------------------------------------------------
 // A full-screen 1x10 rubric scrubber over a horizontally snapped 10-card track.
 // Tiles and track are two-way synced; the dock offers Previous / Next Miss / Done.
@@ -7151,8 +7028,9 @@ function openReviewCarousel(startIdx) {
 }
 
 function closeReviewCarousel() {
-  showScreen('landing');
-  renderLanding();
+  // Review always opens over Results; closing returns to the same daily or endless card stack.
+  state.replayDay = null;
+  showScreen('results');
 }
 
 function renderReviewScrubber() {
@@ -7301,14 +7179,6 @@ $('rv-next').onclick = () => {
   if (target === null) closeReviewCarousel(); else reviewGo(target);
 };
 
-// Home grid: a miss opens that question's review, a correct square does nothing
-function hubOpenReview(idx) {
-  openReviewCarousel(idx);
-}
-$('trophy-grid').addEventListener('click', e => {
-  const cell = e.target.closest('.rubric-tile[data-idx]');
-  if (cell && cell.dataset.idx !== undefined) { audio.click(); hubOpenReview(parseInt(cell.dataset.idx)); }
-});
 // Install hint buttons
 $('a2hs-x').onclick = () => {
   try { localStorage.setItem('knowit_a2hs_dismissed', '1'); } catch (e) {}
@@ -7335,9 +7205,10 @@ $('btn-close').onclick = ()=>{
     : 'Leave Endless mode? Your current streak will be lost.';
   if (confirm(msg)) {
     track('question_abandon', { q_index: state.currentQ });
-    stopQTimer(); showScreen('landing'); renderLanding();
+    stopQTimer(); showHome();
   }
 };
+$('hdr-home').onclick = () => $('btn-close').click();
 function setBtnLabel(btn, txt) {
   const l = btn.querySelector('.btn-label');
   if (l) l.textContent = txt; else btn.textContent = txt;
@@ -7416,7 +7287,6 @@ function shareChallenge(btn) {
   }
 }
 $('btn-challenge').onclick = ()=> shareChallenge($('btn-challenge'));
-$('btn-hub-challenge').onclick = ()=> shareChallenge($('btn-hub-challenge'));
 // Copy Result — clean emoji blocks for Reddit/Discord/group chats
 function copyGridOnly(btn) {
   const text = currentSharePayload().shareClean || $('share-text').textContent;
@@ -7447,13 +7317,14 @@ $('btn-copy').onclick = ()=> copyResult($('btn-copy'));
 // Inject inline SVG icons into action buttons (monochrome, matches core UI)
 $('btn-challenge').innerHTML = `${ICONS.swords}<span class="btn-label">${shareCtaLabel()}</span>`;
 $('btn-copy').innerHTML = ICONS.copy;
-$('btn-hub-challenge').innerHTML = `${ICONS.swords}<span class="btn-label">${shareCtaLabel()}</span>`;
-$('btn-endless-result').innerHTML = `${ICONS.heart}<span class="btn-label">Play Endless</span>`;
+$('btn-endless-result').textContent = 'Play Endless';
 // ---- Endless summary panel actions ----
+$('er-copy').innerHTML = ICONS.copy;
 $('er-again').onclick = () => { audio.click(); startEndless(); };
-$('er-home').onclick = () => { audio.click(); showScreen('landing'); renderLanding(); };
+$('er-home').onclick = () => { audio.click(); showHome(); };
 $('er-review').onclick = () => { audio.click(); openReviewCarousel(0); };
-$('er-share').onclick = () => { audio.click(); track('share_tap', { type: 'endless' }); copyText(state.shareFull || state.shareClean, $('er-share'), 'Share result'); };
+$('er-share').onclick = () => { audio.click(); track('share_tap', { type: 'endless' }); copyText(state.shareFull || state.shareClean, $('er-share'), 'Share Run'); };
+$('er-copy').onclick = () => { audio.click(); track('share_tap', { type: 'endless', method: 'clipboard' }); copyText(state.shareFull || state.shareClean, $('er-copy'), 'Copy'); };
 $('er-bridge').onclick = () => { audio.click(); openBrainprint(); };
 $('er-tiles').addEventListener('click', (e) => {
   const t = e.target.closest('[data-idx]');
@@ -7472,7 +7343,9 @@ $('er-tiles').addEventListener('keydown', (e) => {
 // Review modal: tap a missed cell in the daily strip → open that question
 $('ds-strip').addEventListener('click', e => {
   const cell = e.target.closest('.rubric-tile[data-idx]');
-  if (cell && cell.dataset.idx !== undefined) openReview(parseInt(cell.dataset.idx));
+  if (!cell || cell.dataset.idx === undefined) return;
+  audio.click();
+  openReviewCarousel(Number(cell.dataset.idx));
 });
 $('ds-review').onclick = () => { audio.click(); openReviewCarousel(); };
 $('ds-bridge').onclick = () => { audio.click(); openBrainprint(); };
@@ -7540,7 +7413,6 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('auth-modal').style.display === 'flex') closeAuth();
   if (e.key === 'Escape' && $('modal-settings').style.display === 'flex') closeSettings();
 });
-$('btn-home').onclick = ()=>{ audio.click(); state.replayDay = null; showScreen('landing'); renderLanding(); };
 
 // ---- Init ----
 // The schedule file (if any) lands within 1500ms; render once it settles so today's ids are final.
@@ -7570,7 +7442,11 @@ Promise.all([scheduleReady, authReady]).then(() => {
   });
   // Challenge links: pre-game modal for today or an unranked replay, head-to-head if already played
   const duelP = parseDuelParam();
-  if (!duelP) return;
+  if (!duelP) {
+    // Reopen after finishing today: the unified post-daily summary IS the home screen.
+    if (stats.completedDaily === getToday()) viewTodaysResults();
+    return;
+  }
   const todayNum = getDailyNum();
   if (duelP.puzzle > todayNum) {
     // Future puzzle — nothing to compare against yet

@@ -151,7 +151,8 @@ const SITE = 'https://yaronbada.github.io/knowit/';
   assert.ok(seen.submit.correctByPos.length === 10 && seen.submit.correctByPos.filter(Boolean).length === 8);
   console.log('worker saw:', JSON.stringify({ submitPoints: seen.submit.points, agg: seen.agg }));
 
-  // 5. A finished ranked daily lands on Results, and Home opens the completed hub
+  // 5. A finished ranked daily lands on Results — which IS the unified post-daily home.
+  //    There is no footer Home link; reopening today's set re-renders the same summary.
   const flow = await p.evaluate(({ fixtureSrc }) => {
     localStorage.clear();
     localStorage.setItem('knowit_a2hs_dismissed', '1');
@@ -163,24 +164,31 @@ const SITE = 'https://yaronbada.github.io/knowit/';
     state.answers = answers;
     state.currentQ = 10;
     finishGame();
-    const resultsActive = document.getElementById('screen-results').classList.contains('active');
-    const challengeVisible = !!(document.getElementById('btn-challenge').offsetParent);
-    document.getElementById('btn-home').click();
-    return { resultsActive, challengeVisible };
+    return {
+      resultsActive: document.getElementById('screen-results').classList.contains('active'),
+      challengeVisible: !!(document.getElementById('btn-challenge').offsetParent),
+      unified: !document.getElementById('btn-home') && !document.getElementById('results-footer'),
+      stripTiles: document.querySelectorAll('#ds-strip .rubric-tile[data-idx]').length,
+    };
   }, { fixtureSrc: FIXTURE });
   assert.equal(flow.resultsActive, true, 'a ranked daily must land on Results');
   assert.equal(flow.challengeVisible, true, 'the Share CTA must be on screen');
-  await p.waitForTimeout(800);                       // the hub hero counts up over 420 ms
-  const hub = await p.evaluate(() => ({
-    landingActive: document.getElementById('screen-landing').classList.contains('active'),
-    completedClass: document.getElementById('screen-landing').classList.contains('is-completed'),
-    hubHero: (document.getElementById('hub-points') || {}).textContent,
-    hubVisible: !!document.getElementById('trophy-card') && document.getElementById('trophy-card').offsetParent !== null,
-  }));
-  assert.equal(hub.landingActive, true);
-  assert.equal(hub.completedClass, true);
-  assert.equal(hub.hubHero, '135');
-  assert.ok(hub.hubVisible, 'Home opens the completed hub with the receipt');
+  assert.equal(flow.unified, true, 'the unified post-daily view has no footer Home link');
+  assert.equal(flow.stripTiles, 10, 'all ten summary tiles are interactive');
+  await p.waitForTimeout(700);
+  const hub = await p.evaluate(() => {
+    viewTodaysResults();
+    return {
+      resultsActive: document.getElementById('screen-results').classList.contains('active'),
+      hero: document.getElementById('ds-score').textContent,
+      cardVisible: !!document.getElementById('ds-card') && document.getElementById('ds-card').offsetParent !== null,
+      meta: document.getElementById('ds-meta').textContent,
+    };
+  });
+  assert.equal(hub.resultsActive, true, 'reopening today lands on the unified summary');
+  assert.equal(hub.hero, '135');
+  assert.ok(hub.cardVisible, 'the Daily Summary card is visible');
+  assert.ok(/\/3 bets$/.test(hub.meta), 'daily bets denominator is always 3: ' + hub.meta);
   console.log('flow:', JSON.stringify({ ...flow, ...hub }));
 
   // 6. No runtime errors from any of it

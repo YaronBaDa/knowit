@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
       const answers = Array.from({length:10}, (_,i)=>({ id:'q'+i, category:'History', picked:i<7?0:1, correct:i<7, time:5000, bet:false, points:i<7?5:-5 }));
       localStorage.setItem('knowit_result_v1', JSON.stringify({ date:getToday(), puzzle:getDailyNum(), durationSec:200, answers }));
       stats.completedDaily=getToday(); stats.lastDate=getToday(); stats.streak=4; stats.played=8; saveStats();
-      renderLanding(); renderHub();
+      renderLanding(); viewTodaysResults();
       const names = [...document.querySelectorAll('.screen')].map(s => s.id.replace('screen-',''));
       const rows = [];
       for (const n of names) {
@@ -23,13 +23,17 @@ const { chromium } = require('playwright');
         const a = act[0] ? act[0].getBoundingClientRect() : null;
         rows.push({ n, active: act.length, top: a ? Math.round(a.top) : null, inFlow });
       }
-      showScreen('landing'); renderLanding(); await wait(200);
+      // Unified post-daily summary is the home: measure its scroll fit, then the fresh landing
+      showScreen('results'); await wait(120);
+      const res = document.getElementById('screen-results');
+      const summaryFit = { scroll: res.scrollHeight - res.clientHeight };
+      renderLanding();
       const body = document.querySelector('.landing-body');
       return { rows, docW: document.documentElement.scrollWidth, vw: innerWidth,
-               homeFit: { scroll: body.scrollHeight - body.clientHeight,
-                          bottomGap: Math.round(innerHeight - document.getElementById('endless-teaser').getBoundingClientRect().bottom) } };
+               summaryFit,
+               homeFit: { scroll: body.scrollHeight - body.clientHeight } };
     });
-    console.log(`\n${w}x${h}  docW ${r.docW}/${r.vw}  home scroll ${r.homeFit.scroll} bottomGap ${r.homeFit.bottomGap}`);
+    console.log(`\n${w}x${h}  docW ${r.docW}/${r.vw}  summary scroll ${r.summaryFit.scroll}  landing scroll ${r.homeFit.scroll}`);
     r.rows.forEach(x => console.log(`  ${x.n.padEnd(10)} active:${x.active} top:${x.top} inFlow:${JSON.stringify(x.inFlow)}`));
     if (errs.length) console.log('  ERRORS', errs);
     await p.close();
