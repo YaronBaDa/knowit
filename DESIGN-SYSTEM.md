@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v97 (`knowit-v97`) — Review Answers screen rebuilt: clean brand header, interactive icon scrubber, centred swipeable card stage, flush-right option status icons, sequential Next → / Done.
+Last updated: v98 (`knowit-v98`) — Review screen visibility back on `.screen/.screen.active` only (no display on `#screen-review`); legacy review modal removed.
 
 ---
 
@@ -401,7 +401,15 @@ The same 3-card gestalt and hero anatomy as §7.10, with the daily blocks hidden
 ### 7.12 Review Answers carousel (`#screen-review`)
 
 `#screen-review` is a fixed **100dvh flex column** (`justify-content: space-between`) holding four
-bands: the app header, the 1×10 scrubber, the vertically centred swipeable stage, and the
+bands, and is a direct `.screen` child of `#app`. **Visibility is owned only by `.screen`
+(`display: none`) and `.screen.active` (`display: flex`)** — never put `display` on `#screen-review`
+(or any screen id): ID specificity beats `.screen` and leaves Review permanently in-flow beneath
+the Summary, splitting `#app`'s flex height between the two screens. Its ID rule only sets
+padding, overflow, justify-content and height; `showScreen()` removes `.active` from every other
+screen. The obsolete duplicate-id `#review-modal` markup was deleted; `openReview()`/
+`closeReview()` are thin aliases to `openReviewCarousel()`/`closeReviewCarousel()`. The carousel
+renders the scrubber, meta, card and dock into the DOM *before* `showScreen('review')` flips
+`.active`. The four the app header, the 1×10 scrubber, the vertically centred swipeable stage, and the
 thumb-zone dock. It opens over the Summary and closes back to it; it replaces the old completed
 landing hub's review path for both Daily and Endless.
 

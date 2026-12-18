@@ -1469,7 +1469,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
    ============================================================ */
 #screen-review {
   padding: 16px 16px 0; overflow: hidden;
-  display: flex; flex-direction: column; justify-content: space-between;
+  flex-direction: column; justify-content: space-between;
   height: 100dvh; min-height: 0;
 }
 .rv-head {
@@ -2181,17 +2181,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
       </div>
     </div>
   </div>
-  <div class="modal-backdrop" id="review-modal" style="display:none;">
-    <div class="modal-card">
-      <div class="cat-row" id="rm-cat"></div>
-      <div class="mq" id="rm-question"></div>
-      <div class="mrow"><span class="mlabel">You picked</span><span id="rm-picked" style="color:var(--accent-incorrect-text)"></span></div>
-      <div class="mrow"><span class="mlabel">Correct</span><span id="rm-correct" style="color:var(--correct)"></span></div>
-      <div class="mrow"><span class="mlabel">Bet</span><span id="rm-bet"></span></div>
-      <div class="mdyk"><div class="mdyk-label">Did you know?</div><span id="rm-dyk"></span></div>
-      <div class="modal-cta"><button class="btn-secondary" id="rm-close">Close</button></div>
-    </div>
-  </div>
   <!-- Brainprint screen (category radar + PNG share) -->
   <div id="brainprint-modal" style="display:none;" aria-hidden="true">
     <div class="bp-topbar">
@@ -2224,17 +2213,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
       <div class="bp-note" id="bp-note" style="display:none;"></div>
     </div>
     <div class="bp-dock"><button class="btn-primary bp-share" id="bp-share">Share Brainprint</button></div>
-  </div>
-  <div class="modal-backdrop" id="review-modal" style="display:none;">
-    <div class="modal-card">
-      <div class="cat-row" id="rm-cat"></div>
-      <div class="mq" id="rm-question"></div>
-      <div class="mrow"><span class="mlabel">You picked</span><span id="rm-picked" style="color:var(--accent-incorrect-text)"></span></div>
-      <div class="mrow"><span class="mlabel">Correct</span><span id="rm-correct" style="color:var(--correct)"></span></div>
-      <div class="mrow"><span class="mlabel">Bet</span><span id="rm-bet"></span></div>
-      <div class="mdyk"><div class="mdyk-label">Did you know?</div><span id="rm-dyk"></span></div>
-      <div class="modal-cta"><button class="btn-secondary" id="rm-close">Close</button></div>
-    </div>
   </div>
   <!-- Brainprint modal (category radar + PNG share) -->
 
@@ -6716,21 +6694,9 @@ async function authDeleteAccount() {
   toast('Account deleted.');
 }
 
-// ---- Review modal ----
-function openReview(i) {
-  const a = state.answers[i];
-  if (!a || !a.q) return;
-  const rmCat = $('rm-cat');
-  rmCat.innerHTML = '';
-  rmCat.appendChild(makeCategoryPill(a.category || a.q.category));
-  $('rm-question').textContent = a.q.question;
-  $('rm-picked').textContent = a.picked === null ? 'No answer (time ran out)' : a.q.options[a.picked];
-  $('rm-correct').textContent = a.q.options[a.q.correctIndex];
-  $('rm-bet').textContent = a.bet ? (a.correct ? 'Hit +10' : 'Missed −10') : 'None';
-  $('rm-dyk').textContent = a.q.didYouKnow;
-  $('review-modal').style.display = 'flex';
-}
-function closeReview() { $('review-modal').style.display = 'none'; }
+// ---- Review aliases (the live full-screen carousel; see openReviewCarousel/closeReviewCarousel) ----
+function openReview(i) { return openReviewCarousel(typeof i === 'number' ? i : undefined); }
+function closeReview() { return closeReviewCarousel(); }
 
 function fmtTimeSec(s) {
   const m = Math.floor(s/60);
@@ -7080,11 +7046,12 @@ function openReviewCarousel(startIdx) {
   const open = (typeof startIdx === 'number' && startIdx >= 0 && startIdx < items.length)
     ? startIdx
     : (firstMiss >= 0 ? firstMiss : 0);
+  const track = $('rv-track'), stage = $('rv-stage');
+  if (!track || !stage || !$('rv-scrubber') || !$('rv-prev') || !$('rv-next')) return;
   rv.items = items;
   rv.index = open;
   rv.busy = false;
   rv.nav += 1;
-  const track = $('rv-track');
   track.classList.remove('rv-bounce-right', 'rv-bounce-left');
   track.style.transition = 'none';
   track.style.transform = '';
@@ -7165,13 +7132,15 @@ function renderReviewSlide(i) {
 
 function setReviewIndex(i) {
   rv.index = i;
-  [...$('rv-scrubber').children].forEach((t, j) => {
+  const scrubber = $('rv-scrubber'), prev = $('rv-prev'), next = $('rv-next');
+  if (!scrubber || !prev || !next) return;
+  [...scrubber.children].forEach((t, j) => {
     const on = j === i;
     t.classList.toggle('active', on);
     t.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  $('rv-prev').disabled = i <= 0;
-  $('rv-next').textContent = i >= rv.items.length - 1 ? 'Done' : 'Next →';
+  prev.disabled = i <= 0;
+  next.textContent = i >= rv.items.length - 1 ? 'Done' : 'Next →';
 }
 
 function restoreReviewTile() {
@@ -7185,6 +7154,7 @@ function reviewGo(i) {
   if (i < 0 || i >= rv.items.length) return;
   if (i === rv.index) { setReviewIndex(i); return; }
   const stage = $('rv-stage'), track = $('rv-track');
+  if (!stage || !track || !$('rv-scrubber') || !$('rv-prev') || !$('rv-next')) return;
   const dir = i > rv.index ? 1 : -1;
   if (prefersReducedMotion()) {
     renderReviewSlide(i);
@@ -7461,8 +7431,6 @@ $('ds-strip').addEventListener('click', e => {
 $('ds-review').onclick = () => { audio.click(); openReviewCarousel(); };
 $('ds-bridge').onclick = () => { audio.click(); openBrainprint(); };
 $('btn-result-settings').onclick = () => { audio.click(); openSettings(); };
-$('rm-close').onclick = closeReview;
-$('review-modal').addEventListener('click', e => { if (e.target === $('review-modal')) closeReview(); });
 
 // Brainprint modal wiring
 $('btn-signin').onclick = () => { audio.click(); openAuth(); };
