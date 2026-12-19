@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v103 (`knowit-v103`) — Review dock Previous/Next use inline SVG chevrons vertically centred on the label; Done hides the trailing chevron.
+Last updated: v104 (`knowit-v104`) — Review Answers always opens on Q1 when entered from 'Review answers ›' (tile taps still open their own index).
 
 ---
 
@@ -424,7 +424,8 @@ only by `.screen { display: none }` and `.screen.active { display: flex }`** —
 permanently in-flow under the Summary. Its ID rule only sets padding/overflow/justify-content/height.
 `showScreen()` strips `.active` from every other screen. `openReview()`/`closeReview()` are aliases
 to `openReviewCarousel()`/`closeReviewCarousel()`; the legacy duplicate-id `#review-modal` is gone.
-Opening populates scrubber, meta/card and dock **before** `showScreen('review')` flips `.active`.
+Opening populates scrubber, meta/card and dock **before** `showScreen('review')` flips `.active`,
+and defaults to **Q1 (index 0)** when no explicit index is passed (tile/strip taps pass their own).
 
 - **Header** (`padding: 0 16px`): 24×24 pink-to-orchid mark + 8px gap + `KNOWIT` (Lexend Zetta
   16/700, 0.04em) left, 40×40 radius-12 `✕` right. No eyebrow/label.

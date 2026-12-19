@@ -7090,10 +7090,10 @@ function openReviewCarousel(startIdx) {
   const items = reviewItems();
   const usable = items.filter(a => a && a.q);
   if (!usable.length) { toast('Nothing to review yet.'); return; }
-  const firstMiss = items.findIndex(a => a && a.q && !a.correct);
+  // Entering from "Review answers ›" always starts at Q1; a tile/strip tap passes its own index.
   const open = (typeof startIdx === 'number' && startIdx >= 0 && startIdx < items.length)
     ? startIdx
-    : (firstMiss >= 0 ? firstMiss : 0);
+    : 0;
   const scrubber = $('rv-scrubber'), viewport = rvViewport(), track = rvTrack(), prev = $('rv-prev'), next = $('rv-next');
   if (!scrubber || !viewport || !track || !prev || !next) return;
   rv.items = items;
