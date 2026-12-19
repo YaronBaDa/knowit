@@ -628,21 +628,20 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .rubric-upcoming { background: var(--bg-surface-subtle); border: none; box-shadow: none; }
 .rubric-current {
   background: var(--bg-surface-subtle); border: none; position: relative; z-index: 2;
-  box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--text-primary);
+  box-shadow: 0 0 0 1px var(--bg-canvas), 0 0 0 2px var(--text-primary);
 }
 .rubric-correct, .rubric-correct-bet, .rubric-endless-correct { background: var(--accent-correct); border: none; box-shadow: none; }
 .rubric-incorrect, .rubric-incorrect-bet, .rubric-endless-incorrect { background: var(--accent-incorrect); border: none; box-shadow: none; }
 .rubric-tile[data-idx] { cursor: pointer; }
 .rubric-tile.is-active { position: relative; z-index: 2; }
-/* The 4px ring runs outward, so the active tile gives up 4px of its cell on each side:
-   its ring silhouette matches an idle tile's width and the visible gap to both neighbours
-   stays exactly the 4px grid gap (same spacing as between every other pair of tiles). */
-.rubric-tile.rubric-current, .rubric-tile.is-active { margin: 0 4px; }
+/* Every tile keeps its full rectangular body (no margin shrink). The grid gap is 8px so the
+   active tile's slim outer double ring (1px canvas gap + 1px semantic stroke, 2px reach per
+   side) clears both neighbours and still reads as an outer concentric ring. */
 .rubric-tile.is-active.rubric-correct, .rubric-tile.is-active.rubric-correct-bet, .rubric-tile.is-active.rubric-endless-correct {
-  box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent-correct);
+  box-shadow: 0 0 0 1px var(--bg-canvas), 0 0 0 2px var(--accent-correct);
 }
 .rubric-tile.is-active.rubric-incorrect, .rubric-tile.is-active.rubric-incorrect-bet, .rubric-tile.is-active.rubric-endless-incorrect {
-  box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent-incorrect);
+  box-shadow: 0 0 0 1px var(--bg-canvas), 0 0 0 2px var(--accent-incorrect);
 }
 .tc-actions .btn-secondary {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
@@ -1095,7 +1094,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right;
 }
 .ds-strip-wrap { display: flex; flex-direction: column; gap: 12px; }
-.ds-strip { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%; padding: 4px 0; overflow: visible; }
+.ds-strip { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; width: 100%; padding: 4px 0; overflow: visible; }
 .ds-strip .rubric-tile[data-idx] { cursor: pointer; }
 .ds-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; width: 100%; min-width: 0; }
 .ds-meta {
@@ -1154,7 +1153,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; flex: 1 1 auto; min-height: 0;
   display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; text-align: left;
 }
-.er-tiles { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%; padding: 4px 0; overflow: visible; }
+.er-tiles { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; width: 100%; padding: 4px 0; overflow: visible; }
 .er-card3 { padding: 16px 20px; }
 .er-card3 .btn-outline-brand { display: flex; align-items: center; justify-content: center; }
 .er-card3 .btn-outline-brand svg { display: none; }
@@ -1452,7 +1451,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 
 /* Progress strip (daily only) — same rubric tiles as the results grids */
 .progress-strip {
-  display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%;
+  display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; width: 100%;
   padding: 4px 0; overflow: visible; margin-bottom: 24px; flex-shrink: 0;
 }
 .progress-strip .rubric-tile { min-width: 0; cursor: default; }
@@ -1500,7 +1499,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 /* 1x10 scrubber — same 16px rubric tiles; active tile wears the concentric double ring */
 .rv-scrubber-pad { flex-shrink: 0; padding: 8px 16px 0; }
 .rv-scrubber {
-  display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px;
+  display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px;
   width: 100%; padding: 4px 0; overflow: visible;
 }
 .rv-scrubber .rubric-tile { cursor: pointer; }
@@ -4661,8 +4660,8 @@ const ICONS = {
   shareUp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m8 8 4-4 4 4"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>',
   // Rubric glyphs — same geometry as the header chips (bet bolt, heart), 12x12 dark ink
   boltInk: '<svg width="12" height="12" viewBox="0 0 24 24" fill="var(--on-brand)" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
-  checkInk12: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--on-brand)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
-  xInk12: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--on-brand)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  checkInk12: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--on-brand)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+  xInk12: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--on-brand)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
   heartBrokenInk12: '<svg width="12" height="12" viewBox="0 0 24 24" fill="var(--on-brand)" aria-hidden="true"><path d="M11.2 4.3C9.6 2.8 7.3 2.5 5.4 3.5 2.7 4.9 1.6 8.3 3 11c1.3 2.6 4.7 6 8.4 9.3l-.9-4.8 2.3-2.6-2.4-2.8 1.8-3.2-1-2.6z"/><path d="M18.6 3.5c-1.8-.9-3.9-.7-5.5.6l.9 2.8-1.8 3.2 2.4 2.8-2.3 2.6.8 4.6c3.6-3.2 6.8-6.5 8-9 1.4-2.8.3-6.2-2.5-7.6z"/></svg>',
   heartBroken: '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path fill="#140F12" stroke="none" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/><path d="M12 5 L10.5 10 L13.5 13 L11.5 19" stroke="#E8675E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
   flame: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
@@ -7042,8 +7041,8 @@ $('btn-practice').onclick = ()=>{ audio.click(); startDaily(); };
 // pointer drags (1:1 tracking, 8px slop axis lock, damped edge resistance, velocity flick) and
 // glides with a 320ms cubic-bezier(0.22,1,0.36,1) on commit. Scrubber, filmstrip and dock all
 // read the single rv.index and stay in lockstep.
-const RV_ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
-const RV_ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+const RV_ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+const RV_ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 const RV_DELTA_BOLT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="var(--accent-bet)" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
 const RV_FILM_MAX = 10;
 const RV_ANIM_MS = 320, RV_ANIM_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
