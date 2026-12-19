@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v102 (`knowit-v102`) — rubric tiles keep identical 16px rectangles (8px grid gap, full-width active tile) with a slim outer double ring and bolder 3.6-stroke ✓/✕ glyphs.
+Last updated: v103 (`knowit-v103`) — Review dock Previous/Next use inline SVG chevrons vertically centred on the label; Done hides the trailing chevron.
 
 ---
 
@@ -464,9 +464,12 @@ Opening populates scrubber, meta/card and dock **before** `showScreen('review')`
   = `Your pick` (14/700 `--accent-incorrect-text`) then 16px ✕ — ✓ and ✕ share one right edge.
   Distractors stay muted with no badge. Explanation block after the hairline divider.
 - **Dock** (`padding: 8px 16px max(20px, env(safe-area-inset-bottom))`): `grid-template-columns:
-  1fr 1fr; gap: 12px`. Left `← Previous` (disabled `opacity: 0.35; pointer-events: none` at Q1);
-  right is sequential `Next →` and becomes **`Done`** on the final question, closing back to the
-  Summary/Home Results. Swipe, tile tap and button tap all funnel through `reviewGo()`, keeping
+  1fr 1fr; gap: 12px`; buttons are `inline-flex; align-items: center; justify-content: center;
+  gap: 8px` so the 16px SVG chevron (stroke-width 2.4) is vertically centred on the 16px label
+  (measured centre delta 0px). Left = left-chevron + `Previous` (disabled `opacity: 0.35;
+  pointer-events: none` at Q1); right = `Next` + right-chevron for every index, becoming
+  **`Done`** with the chevron hidden on the final question, closing back to Summary/Home
+  Results. No literal ← / → arrow glyphs remain. Swipe, tile tap and button tap all funnel through `reviewGo()`, keeping
   top ring, filmstrip position and dock in lockstep.
 
 ---
