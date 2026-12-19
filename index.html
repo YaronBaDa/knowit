@@ -634,6 +634,10 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .rubric-incorrect, .rubric-incorrect-bet, .rubric-endless-incorrect { background: var(--accent-incorrect); border: none; box-shadow: none; }
 .rubric-tile[data-idx] { cursor: pointer; }
 .rubric-tile.is-active { position: relative; z-index: 2; }
+/* The 4px ring runs outward, so the active tile gives up 4px of its cell on each side:
+   its ring silhouette matches an idle tile's width and the visible gap to both neighbours
+   stays exactly the 4px grid gap (same spacing as between every other pair of tiles). */
+.rubric-tile.rubric-current, .rubric-tile.is-active { margin: 0 4px; }
 .rubric-tile.is-active.rubric-correct, .rubric-tile.is-active.rubric-correct-bet, .rubric-tile.is-active.rubric-endless-correct {
   box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent-correct);
 }

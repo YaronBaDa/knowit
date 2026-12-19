@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v99 (`knowit-v99`) — unified 16px rubric grid + outer concentric double-ring icons; Review Answers is now a continuous filmstrip carousel (1:1 drag, flick velocity, 3-slide Endless window).
+Last updated: v100 (`knowit-v100`) — active rubric tile reserves 4px inside its cell so the outer double-ring keeps the same 4px gap to neighbours as idle tiles.
 
 ---
 
@@ -325,7 +325,10 @@ Short Endless runs set `repeat(total, 1fr)`; long runs wrap in rows of ten.
 - **Active / current tile:** an **outer concentric double ring** via `box-shadow:
   0 0 0 2px var(--bg-canvas), 0 0 0 4px <ring>; position: relative; z-index: 2` — the 2px
   `--bg-canvas` gap separates the ring from the tile, so the 16px body and 12px glyph never
-  change size. Ring color: `--text-primary` for the unanswered current gameplay tile
+  change size. Because the 4px ring runs outward, the active/current grid item sets `margin: 0
+  4px` inside its cell: the inner body gives up 4px per side, the ring silhouette matches an idle
+  tile's full width, and the visible dark gap to both neighbours stays exactly the regular 4px
+  grid gap (measured 4px left, 4px right at 360 and 390). Ring color: `--text-primary` for the unanswered current gameplay tile
   (`.rubric-current`), `--accent-correct` for an active/resolved correct tile, and
   `--accent-incorrect` for an active/resolved incorrect tile (`.rubric-tile.is-active.rubric-*`).
   Gameplay's just-answered current tile carries `.is-active` while feedback shows; the next
