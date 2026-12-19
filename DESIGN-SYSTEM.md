@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v100 (`knowit-v100`) — active rubric tile reserves 4px inside its cell so the outer double-ring keeps the same 4px gap to neighbours as idle tiles.
+Last updated: v102 (`knowit-v102`) — rubric tiles keep identical 16px rectangles (8px grid gap, full-width active tile) with a slim outer double ring and bolder 3.6-stroke ✓/✕ glyphs.
 
 ---
 
@@ -307,29 +307,29 @@ close fixed at x 304.
 
 **ONE tile design everywhere** — Gameplay progress strip (`.progress-strip`), Summary 1×10 strip
 (`.ds-strip` / `.er-tiles`) and the Review scrubber (`.rv-scrubber`): **16px tall** horizontal
-rectangle (~2:1), **4px radius**, **4px gap**, flat semantic fill, **no border, no shadow**. Grid
-containers are `display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%;
-padding: 4px 0; overflow: visible` (the 4px vertical padding is the runway for the active ring).
-Short Endless runs set `repeat(total, 1fr)`; long runs wrap in rows of ten.
+rectangle (~1.6:1 at 360px), **4px radius**, **8px gap**, flat semantic fill, **no border, no
+shadow**. Grid containers are `display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px;
+width: 100%; padding: 4px 0; overflow: visible` (the 8px gap lets the active ring sit outside the
+full-width tile without shrinking it or crowding a neighbour). Short Endless runs set
+`repeat(total, 1fr)`; long runs wrap in rows of ten.
 
 - **Fills:** correct (bet or not) `--accent-correct`; incorrect `--accent-incorrect`; upcoming /
   current-unanswered `--bg-surface-subtle`. Zero amber outlines or glows anywhere.
 - **Icons:** every completed tile renders its icon at exactly **12×12** centred in `--on-brand`
   with no padding/inset ring/scale that changes size between active and idle tiles:
-  - correct non-bet: `stroke-width="3"` polyline checkmark (`polyline points="20 6 9 17 4 12"`)
-  - incorrect non-bet (Daily): `stroke-width="3"` two-line cross (`x1=18 y1=6 x2=6 y2=18` etc.)
+  - correct non-bet: `stroke-width="3.6"` polyline checkmark (`polyline points="20 6 9 17 4 12"`)
+  - incorrect non-bet (Daily): `stroke-width="3.6"` two-line cross (`x1=18 y1=6 x2=6 y2=18` etc.)
   - any bet tile (hit or miss): solid lightning bolt `M13 2L3 14h9l-1 8 10-12h-9l1-8z`
   - Endless incorrect non-bet: solid broken-heart two-path glyph (no X)
-  - the glyph is the only bet distinction; checks/crosses use `stroke-width="3"` to match the
-    solid bolt's optical weight.
+  - the glyph is the only bet distinction; checks/crosses use `stroke-width="3.6"` to match the
+    solid bolt's optical weight (review option marks use the same 3.6 weight at 16px).
 - **Active / current tile:** an **outer concentric double ring** via `box-shadow:
-  0 0 0 2px var(--bg-canvas), 0 0 0 4px <ring>; position: relative; z-index: 2` — the 2px
-  `--bg-canvas` gap separates the ring from the tile, so the 16px body and 12px glyph never
-  change size. Because the 4px ring runs outward, the active/current grid item sets `margin: 0
-  4px` inside its cell: the inner body gives up 4px per side, the ring silhouette matches an idle
-  tile's full width, and the visible dark gap to both neighbours stays exactly the regular 4px
-  grid gap (measured 4px left, 4px right at 360 and 390). Ring color: `--text-primary` for the unanswered current gameplay tile
-  (`.rubric-current`), `--accent-correct` for an active/resolved correct tile, and
+  0 0 0 1px var(--bg-canvas), 0 0 0 2px <ring>; position: relative; z-index: 2` — a 1px
+  `--bg-canvas` gap then a 1px semantic/primary stroke. **No margin, padding, inset ring or
+  scale on the active tile**: every tile keeps the exact same 16px-tall rectangular body and
+  cell width, and the 8px grid gap means the ring's 2px reach per side still leaves 6px of dark
+  clearance to both neighbours. Ring color: `--text-primary` for the unanswered current
+  gameplay tile (`.rubric-current`), `--accent-correct` for an active/resolved correct tile, and
   `--accent-incorrect` for an active/resolved incorrect tile (`.rubric-tile.is-active.rubric-*`).
   Gameplay's just-answered current tile carries `.is-active` while feedback shows; the next
   question's tile is `.rubric-current` (primary ring). Summary has no active ring.
@@ -429,7 +429,7 @@ Opening populates scrubber, meta/card and dock **before** `showScreen('review')`
 - **Header** (`padding: 0 16px`): 24×24 pink-to-orchid mark + 8px gap + `KNOWIT` (Lexend Zetta
   16/700, 0.04em) left, 40×40 radius-12 `✕` right. No eyebrow/label.
 - **Scrubber** (`.rv-scrubber-pad` 16px gutters, 8px below header): the unified 16px rubric grid of
-  §7.8 (padding 4px 0 for the ring runway). Every tile carries its 12px glyph; the active tile
+  §7.8 (8px gap, padding 4px 0 for the ring runway). Every tile carries its 12px glyph; the active tile
   (`rv.index`) wears the semantic concentric double ring via `box-shadow`;
   `grid-template-columns: repeat(10, 1fr)` for 10+ items, `repeat(total, 1fr)` under ten. Every
   tile jumps to its question through `reviewGo(i)`.
