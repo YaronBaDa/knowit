@@ -613,23 +613,33 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 
 /* ---- Unified rubric tile: ONE design for in-game, home and results ---- */
+/* ONE rubric tile everywhere: 16px tall horizontal rectangle, radius 4, flat borderless fill.
+   Active/current tiles wear an OUTER concentric double ring via box-shadow, never an inset ring,
+   padding trick or scale(), so the 16px rectangle and its 12px glyph never change size. */
 .rubric-tile {
-  height: 20px; border-radius: 4px; border: none; box-shadow: none;
+  position: relative; height: 16px; border-radius: 4px; border: none; outline: none;
+  box-sizing: border-box; margin: 0; padding: 0; appearance: none; -webkit-appearance: none;
   display: flex; align-items: center; justify-content: center;
-  background: rgba(255, 255, 255, 0.06);
-  padding: 0; margin: 0; appearance: none; -webkit-appearance: none;
-  font: inherit; color: inherit; cursor: default;
+  background: var(--bg-surface-subtle);
+  font: inherit; color: var(--on-brand); cursor: default;
+  transition: background-color 160ms ease, box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.rubric-tile svg { width: 12px; height: 12px; display: block; }
-/* in-game pending states */
-.rubric-current { background: rgba(255, 255, 255, 0.18); border: none; }
-.rubric-upcoming { background: rgba(255, 255, 255, 0.06); border: none; }
-/* completed states — identical on every surface, flat and borderless */
+.rubric-tile svg { width: 12px; height: 12px; display: block; flex-shrink: 0; }
+.rubric-upcoming { background: var(--bg-surface-subtle); border: none; box-shadow: none; }
+.rubric-current {
+  background: var(--bg-surface-subtle); border: none; position: relative; z-index: 2;
+  box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--text-primary);
+}
 .rubric-correct, .rubric-correct-bet, .rubric-endless-correct { background: var(--accent-correct); border: none; box-shadow: none; }
-/* Bet tiles carry no frame: the bolt glyph (RUBRIC_ICON) is the only distinction. */
 .rubric-incorrect, .rubric-incorrect-bet, .rubric-endless-incorrect { background: var(--accent-incorrect); border: none; box-shadow: none; }
 .rubric-tile[data-idx] { cursor: pointer; }
-.rubric-tile[data-idx]:active { transform: scale(0.94); }
+.rubric-tile.is-active { position: relative; z-index: 2; }
+.rubric-tile.is-active.rubric-correct, .rubric-tile.is-active.rubric-correct-bet, .rubric-tile.is-active.rubric-endless-correct {
+  box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent-correct);
+}
+.rubric-tile.is-active.rubric-incorrect, .rubric-tile.is-active.rubric-incorrect-bet, .rubric-tile.is-active.rubric-endless-incorrect {
+  box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent-incorrect);
+}
 .tc-actions .btn-secondary {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--text-primary);
@@ -904,8 +914,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 #bp-list .bp-list-row { animation: bpRowIn 260ms ease-out both; animation-delay: calc(180ms + var(--bp-i, 0) * 45ms); }
 @keyframes rvBounceRight { 0% { transform: translateX(0); } 35% { transform: translateX(8px); } 100% { transform: translateX(0); } }
 @keyframes rvBounceLeft { 0% { transform: translateX(0); } 35% { transform: translateX(-8px); } 100% { transform: translateX(0); } }
-.rv-track.rv-bounce-right { animation: rvBounceRight 200ms ease-out; }
-.rv-track.rv-bounce-left { animation: rvBounceLeft 200ms ease-out; }
 @keyframes btnPop { 0% { transform: scale(0.97); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
 .btn-pop { animation: btnPop 200ms cubic-bezier(0.22, 0.61, 0.36, 1); }
 /* ---- Momentum: receipt cascade, verdict pop, streak heat pulse ---- */
@@ -916,7 +924,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 @media (prefers-reduced-motion: reduce) {
   .screen.active, .bk-card, .modal-card, .sheet, #brainprint-modal,
   .bp-radar-poly, .bp-radar-dot, #bp-list .bp-list-row,
-  .rv-track.rv-bounce-right, .rv-track.rv-bounce-left, .btn-pop,
+  .btn-pop,
   .tile-cascade, .verdict-pop,
   .question-stage.q-exit, #options-grid.q-exit, #brainprint-modal.bp-closing { animation: none !important; }
 }
@@ -996,7 +1004,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
   background: none; border: none; border-radius: 0; padding: 0; max-width: none; width: 100%;
 }
-.share-visual .rubric-tile:active { transform: scale(0.92); transition: transform .12s; }
 .share-visual .rubric-tile[data-idx] { cursor: pointer; }
 /* Divider + 4-column stat bar */
 .sc-divider { height: 4px; background: var(--border-subtle); margin: 12px 0 12px; }
@@ -1084,7 +1091,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right;
 }
 .ds-strip-wrap { display: flex; flex-direction: column; gap: 12px; }
-.ds-strip { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%; }
+.ds-strip { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%; padding: 4px 0; overflow: visible; }
 .ds-strip .rubric-tile[data-idx] { cursor: pointer; }
 .ds-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; width: 100%; min-width: 0; }
 .ds-meta {
@@ -1143,7 +1150,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; flex: 1 1 auto; min-height: 0;
   display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; text-align: left;
 }
-.er-tiles { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%; }
+.er-tiles { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%; padding: 4px 0; overflow: visible; }
 .er-card3 { padding: 16px 20px; }
 .er-card3 .btn-outline-brand { display: flex; align-items: center; justify-content: center; }
 .er-card3 .btn-outline-brand svg { display: none; }
@@ -1440,8 +1447,11 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .bet-toggle.armed svg { color: var(--bg-canvas); }
 
 /* Progress strip (daily only) — same rubric tiles as the results grids */
-.progress-strip { display: flex; gap: 4px; margin-bottom: 24px; flex-shrink: 0; }
-.progress-strip .rubric-tile { flex: 1 1 0; min-width: 0; cursor: default; }
+.progress-strip {
+  display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%;
+  padding: 4px 0; overflow: visible; margin-bottom: 24px; flex-shrink: 0;
+}
+.progress-strip .rubric-tile { min-width: 0; cursor: default; }
 
 /* Hero aurora title */
 .hero-title.aurora {
@@ -1468,12 +1478,12 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
    REVIEW ANSWERS — swipeable question carousel (full screen)
    ============================================================ */
 #screen-review {
-  padding: 16px 16px 0; overflow: hidden;
+  padding: 16px 0 0; overflow: hidden;
   flex-direction: column; justify-content: space-between;
   height: 100dvh; min-height: 0;
 }
 .rv-head {
-  height: 48px; width: 100%; flex-shrink: 0;
+  height: 48px; width: 100%; flex-shrink: 0; padding: 0 16px;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
 .rv-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -1483,38 +1493,34 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .rv-close { flex-shrink: 0; }
 .rv-close:active { transform: scale(0.94); }
 
-/* 1x10 scrubber — every tile carries its status glyph; active tile wears a 2px primary ring */
+/* 1x10 scrubber — same 16px rubric tiles; active tile wears the concentric double ring */
+.rv-scrubber-pad { flex-shrink: 0; padding: 8px 16px 0; }
 .rv-scrubber {
-  flex-shrink: 0; display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px;
-  width: 100%; margin-top: 8px;
+  display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px;
+  width: 100%; padding: 4px 0; overflow: visible;
 }
-.rv-tile {
-  height: 20px; border-radius: 4px; cursor: pointer; padding: 0; margin: 0; box-shadow: none;
-  font-family: var(--font-sans); font-size: var(--fs-14); line-height: var(--lh-icon);
-  display: flex; align-items: center; justify-content: center; color: var(--on-brand);
-  border: none; transition: outline-color .12s, transform .12s; outline: 2px solid transparent; outline-offset: 2px;
-}
-.rv-tile.ok { background: var(--accent-correct); }
-.rv-tile.bad { background: var(--accent-incorrect); }
-.rv-tile svg { width: 12px; height: 12px; display: block; }
-.rv-tile.active { outline-color: var(--text-primary); }
-.rv-tile:active { transform: scale(0.94); }
+.rv-scrubber .rubric-tile { cursor: pointer; }
 
-/* Stage: the only vertical scroller. The track (meta + card) is swipeable and centred with auto margins. */
-.rv-stage {
-  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
-  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch; touch-action: pan-y;
-}
-.rv-track {
-  flex: 0 0 auto; margin: auto 0; width: 100%; display: block;
-  padding: 0 0 8px; will-change: transform;
+/* Continuous filmstrip viewport + track; slides are full-width panels with 16px gutters */
+.rv-filmstrip-viewport {
+  flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden;
+  display: flex; align-items: center; touch-action: pan-y;
   user-select: none; -webkit-user-select: none;
 }
-.rv-slide { width: 100%; display: flex; flex-direction: column; }
+.rv-filmstrip-track {
+  display: flex; flex-direction: row; align-items: center;
+  width: 100%; height: 100%; will-change: transform; transform: translate3d(0, 0, 0);
+}
+.rv-slide {
+  flex: 0 0 100%; width: 100%; max-width: 100%; box-sizing: border-box;
+  padding: 0 16px; height: 100%; overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.rv-sheet { margin: auto 0; width: 100%; display: flex; flex-direction: column; }
 .rv-meta {
   display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0;
-  margin-top: 16px; margin-bottom: 12px;
+  margin-top: 12px; margin-bottom: 12px;
   font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
   line-height: 1.4; color: var(--text-secondary); font-variant-numeric: tabular-nums;
 }
@@ -1533,8 +1539,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .rv-timeout { color: var(--accent-incorrect-text); }
 
 .rv-card {
-  background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;
-  padding: 16px; display: flex; flex-direction: column; gap: 16px;
+  background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 16px;
+  padding: 20px; display: flex; flex-direction: column; gap: 16px;
   margin: 0; flex: 0 0 auto;
 }
 .rv-label {
@@ -1562,7 +1568,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   color: var(--text-primary); font-weight: var(--fw-bold);
 }
 .rv-opt.dim {
-  background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle);
   color: var(--text-secondary); font-weight: var(--fw-regular); opacity: 0.42;
 }
 .rv-opt-text { min-width: 0; overflow-wrap: anywhere; }
@@ -1575,7 +1581,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .rv-mark svg { width: 16px; height: 16px; display: block; flex-shrink: 0; }
 .rv-opt.ok .rv-mark { color: var(--accent-correct); }
 .rv-opt.bad .rv-mark { color: var(--accent-incorrect-text); }
-.rv-exp-block { border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 12px; }
+.rv-exp-block { border-top: 1px solid var(--border-subtle); padding-top: 12px; }
 .rv-exp {
   font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
   line-height: var(--lh-body); color: var(--text-primary);
@@ -1583,7 +1589,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 
 /* Thumb-zone dock */
 .rv-dock {
-  flex-shrink: 0; padding-top: 8px; padding-bottom: max(20px, env(safe-area-inset-bottom));
+  flex-shrink: 0; padding: 8px 16px max(20px, env(safe-area-inset-bottom));
   display: flex; flex-direction: column; align-items: stretch;
 }
 .rv-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
@@ -2035,9 +2041,11 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
       </span>
       <button class="icon-btn rv-close" id="rv-close" type="button" aria-label="Close review">✕</button>
     </div>
-    <div class="rv-scrubber" id="rv-scrubber" role="tablist" aria-label="Questions"></div>
-    <div class="rv-stage" id="rv-stage">
-      <div class="rv-track" id="rv-track"></div>
+    <div class="rv-scrubber-pad">
+      <div class="rv-scrubber" id="rv-scrubber" role="tablist" aria-label="Questions"></div>
+    </div>
+    <div class="rv-filmstrip-viewport" id="rv-viewport">
+      <div class="rv-filmstrip-track" id="rv-track"></div>
     </div>
     <div class="rv-dock">
       <div class="rv-btns">
@@ -4648,9 +4656,10 @@ const ICONS = {
   eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
   shareUp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m8 8 4-4 4 4"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>',
   // Rubric glyphs — same geometry as the header chips (bet bolt, heart), 12x12 dark ink
-  boltInk: '<svg width="12" height="12" viewBox="0 0 24 24" fill="#140F12" stroke="none" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg>',
-  checkInk12: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#140F12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg>',
-  xInk12: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#140F12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  boltInk: '<svg width="12" height="12" viewBox="0 0 24 24" fill="var(--on-brand)" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+  checkInk12: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--on-brand)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+  xInk12: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--on-brand)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  heartBrokenInk12: '<svg width="12" height="12" viewBox="0 0 24 24" fill="var(--on-brand)" aria-hidden="true"><path d="M11.2 4.3C9.6 2.8 7.3 2.5 5.4 3.5 2.7 4.9 1.6 8.3 3 11c1.3 2.6 4.7 6 8.4 9.3l-.9-4.8 2.3-2.6-2.4-2.8 1.8-3.2-1-2.6z"/><path d="M18.6 3.5c-1.8-.9-3.9-.7-5.5.6l.9 2.8-1.8 3.2 2.4 2.8-2.3 2.6.8 4.6c3.6-3.2 6.8-6.5 8-9 1.4-2.8.3-6.2-2.5-7.6z"/></svg>',
   heartBroken: '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path fill="#140F12" stroke="none" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/><path d="M12 5 L10.5 10 L13.5 13 L11.5 19" stroke="#E8675E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
   flame: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
   swords: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg>',
@@ -4674,7 +4683,8 @@ const RUBRIC_ICON = {
   'incorrect': 'xInk12',
   'correct-bet': 'boltInk',
   'incorrect-bet': 'boltInk',
-  'endless-incorrect': 'xInk12',
+  'endless-correct': 'checkInk12',
+  'endless-incorrect': 'heartBrokenInk12',
 };
 function applyRubricTile(el, stateName, idx) {
   if (!el) return el;
@@ -4714,7 +4724,8 @@ function applyOutcomeBadge(btn, kind, value) {
 function rubricStateFor(answer) {
   if (!answer) return 'upcoming';
   if (answer.correct) return answer.bet ? 'correct-bet' : 'correct';
-  return answer.bet ? 'incorrect-bet' : 'incorrect';
+  if (answer.bet) return 'incorrect-bet';
+  return state.mode === 'endless' ? 'endless-incorrect' : 'incorrect';
 }
 let homeAnimPending = true;   // one-shot: the receipt cascades when the landing screen opens, not on re-renders
 function showScreen(name) {
@@ -5274,7 +5285,7 @@ function renderQuestion() {
   // Bet tokens + progress strip: daily only
   if (state.mode === 'daily') {
     $('header-pips').style.display = 'flex';
-    $('progress-strip').style.display = 'flex';
+    $('progress-strip').style.display = 'grid';
     updateBetUI();
     renderProgressStrip();
     // The swipe prompt lives in #bet-toggle and is always on; the one-shot tips
@@ -5497,10 +5508,14 @@ function renderProgressStrip(stampIdx) {
   el.innerHTML = '';
   for (let i=0; i<10; i++) {
     const seg = document.createElement('div');
-    const st = i < state.answers.length
+    const answered = i < state.answers.length;
+    const st = answered
       ? rubricStateFor(state.answers[i], false)
       : (i === state.currentQ ? 'current' : 'upcoming');
     applyRubricTile(seg, st);
+    // during feedback the just-answered tile keeps the semantic double-ring while the next
+    // question's tile shows the primary ring until it is dealt in
+    if (answered && i === state.currentQ) seg.classList.add('is-active');
     // only the tile that just resolved stamps in; tiles restored on resume never animate
     if (i === stampIdx) {
       seg.classList.add('tile-stamp');
@@ -7016,16 +7031,21 @@ document.addEventListener('keydown', e => {
 $('btn-daily').onclick = ()=>{ audio.click(); startDaily(); };
 $('btn-practice').onclick = ()=>{ audio.click(); startDaily(); };
 // ---- Review Answers carousel ------------------------------------------------
-// Full-screen review: header lockup, interactive 1x10 scrubber, one swipeable meta+card stage
-// (pointer/touch drag with 48px threshold and edge rubber-band), Previous / Next / Done dock.
-// Scrubber, meta, card and dock states are all driven by the single rv.index.
-const RV_ICON_BOLT = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
-const RV_ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg>';
-const RV_ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-const RV_ICON_HEART_BROKEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/><path d="M12 5l-1.5 5 3 3-2 6.23"/></svg>';
+// Full-screen Review: brand header, interactive 1x10 rubric scrubber (unified 16px tiles with
+// an outer concentric double-ring on the active tile), and a continuous horizontal filmstrip.
+// Slides are full-width panels (16px gutters) rendered all at once for <=10 items and as a
+// 3-slide window for longer Endless runs; the track is translated in pixels by rAF during
+// pointer drags (1:1 tracking, 8px slop axis lock, damped edge resistance, velocity flick) and
+// glides with a 320ms cubic-bezier(0.22,1,0.36,1) on commit. Scrubber, filmstrip and dock all
+// read the single rv.index and stay in lockstep.
+const RV_ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+const RV_ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 const RV_DELTA_BOLT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="var(--accent-bet)" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
-const rv = { items: [], index: 0, busy: false, nav: 0 };
-const RV_SWIPE_MS = 180, RV_SWIPE_THRESHOLD = 48;
+const RV_FILM_MAX = 10;
+const RV_ANIM_MS = 320, RV_ANIM_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const RV_SLOP = 8, RV_DIST_FRAC = 0.22, RV_FLICK_V = 0.35, RV_EDGE_DAMP = 0.28;
+const rv = { items: [], index: 0, busy: false, nav: 0, winStart: 0, activeSlot: 0, slideW: 0,
+  raf: 0, dragX: 0, vel: 0, lastX: 0, lastT: 0 };
 
 // Hydrate from memory, or from today's saved result when the page was reloaded.
 function reviewItems() {
@@ -7038,6 +7058,28 @@ function reviewItems() {
   return state.answers;
 }
 
+function rvViewport() { return $('rv-viewport'); }
+function rvTrack() { return $('rv-track'); }
+function rvBaseX() { return -(rv.activeSlot * rv.slideW); }
+function rvSetX(x, animate, ms) {
+  const track = rvTrack();
+  if (!track) return;
+  const timing = ms || RV_ANIM_MS;
+  track.style.transition = animate ? `transform ${timing}ms ${RV_ANIM_EASE}` : 'none';
+  track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+}
+function rvWindow(total, index) {
+  if (total <= RV_FILM_MAX) return { start: 0, count: total, activeSlot: index };
+  const start = Math.min(Math.max(index - 1, 0), Math.max(0, total - 3));
+  return { start, count: Math.min(3, total), activeSlot: index - start };
+}
+function rvResetScroll() {
+  const track = rvTrack();
+  if (!track) return;
+  const slide = track.querySelector(`.rv-slide[data-i="${rv.index}"]`);
+  if (slide) slide.scrollTop = 0;
+}
+
 function openReviewCarousel(startIdx) {
   const items = reviewItems();
   const usable = items.filter(a => a && a.q);
@@ -7046,58 +7088,72 @@ function openReviewCarousel(startIdx) {
   const open = (typeof startIdx === 'number' && startIdx >= 0 && startIdx < items.length)
     ? startIdx
     : (firstMiss >= 0 ? firstMiss : 0);
-  const track = $('rv-track'), stage = $('rv-stage');
-  if (!track || !stage || !$('rv-scrubber') || !$('rv-prev') || !$('rv-next')) return;
+  const scrubber = $('rv-scrubber'), viewport = rvViewport(), track = rvTrack(), prev = $('rv-prev'), next = $('rv-next');
+  if (!scrubber || !viewport || !track || !prev || !next) return;
   rv.items = items;
   rv.index = open;
   rv.busy = false;
   rv.nav += 1;
-  track.classList.remove('rv-bounce-right', 'rv-bounce-left');
-  track.style.transition = 'none';
-  track.style.transform = '';
-  restoreReviewTile();
+  rv.vel = 0; rv.dragX = 0;
+  if (rv.raf) { cancelAnimationFrame(rv.raf); rv.raf = 0; }
+  const win = rvWindow(items.length, open);
+  rv.winStart = win.start;
+  rv.activeSlot = win.activeSlot;
+  rv.slideW = viewport.clientWidth || rv.slideW || 320;
+  // Populate scrubber, scrubber ring, filmstrip slides (meta + card) and dock BEFORE switching.
   renderReviewScrubber();
-  renderReviewSlide(open);
+  track.style.transition = 'none';
+  track.innerHTML = '';
+  for (let i = win.start; i < win.start + win.count; i++) track.appendChild(buildReviewSlide(i));
+  rvSetX(rvBaseX(), false);
   setReviewIndex(open);
   showScreen('review');
-  $('rv-stage').scrollTop = 0;
+  // Measure the now-visible viewport and snap the filmstrip to the active slide.
+  rv.slideW = viewport.clientWidth || rv.slideW;
+  rvSetX(rvBaseX(), false);
+  rvResetScroll();
 }
 
 function closeReviewCarousel() {
   // Review always opens over Results; closing returns to the same daily or endless card stack.
   rv.busy = false;
   rv.nav += 1;
-  const track = $('rv-track');
-  if (track) { track.style.transition = 'none'; track.style.transform = ''; }
+  if (rv.raf) { cancelAnimationFrame(rv.raf); rv.raf = 0; }
+  const track = rvTrack();
+  if (track) { track.style.transition = 'none'; }
   state.replayDay = null;
   showScreen('results');
 }
 
 function renderReviewScrubber() {
   const host = $('rv-scrubber');
+  if (!host) return;
   host.innerHTML = '';
+  const total = rv.items.length;
+  // Daily always has 10; short Endless runs fill the row evenly, long runs wrap in rows of 10.
+  host.style.gridTemplateColumns = total < 10 ? `repeat(${Math.max(1, total)}, 1fr)` : '';
   rv.items.forEach((a, i) => {
     const t = document.createElement('button');
     t.type = 'button';
-    t.className = 'rv-tile ' + (a.correct ? 'ok' : 'bad');
-    t.dataset.i = String(i);
+    applyRubricTile(t, rubricStateFor(a), i);
+    t.classList.add('rv-tile');
     t.setAttribute('role', 'tab');
     t.setAttribute('aria-selected', 'false');
-    const glyph = a.bet ? RV_ICON_BOLT : (a.correct ? RV_ICON_CHECK : (state.mode === 'endless' ? RV_ICON_HEART_BROKEN : RV_ICON_X));
-    const kind = a.bet ? (a.correct ? 'bet hit' : 'bet miss') : (a.correct ? 'correct' : (state.mode === 'endless' ? 'lost a heart' : 'missed'));
-    t.setAttribute('aria-label', `Question ${i + 1}: ${kind}`);
-    t.innerHTML = glyph;
+    const glyphKind = a.bet ? (a.correct ? 'bet hit' : 'bet miss')
+      : (a.correct ? 'correct' : (state.mode === 'endless' ? 'lost a heart' : 'missed'));
+    t.setAttribute('aria-label', `Question ${i + 1}: ${glyphKind}`);
     t.addEventListener('click', () => { audio.click(); reviewGo(i); });
     host.appendChild(t);
   });
 }
 
-function renderReviewSlide(i) {
-  const track = $('rv-track');
+function buildReviewSlide(i) {
   const a = rv.items[i];
   const total = rv.items.length;
-  if (!track) return;
-  if (!a || !a.q) { track.innerHTML = ''; return; }
+  const slide = document.createElement('div');
+  slide.className = 'rv-slide';
+  slide.dataset.i = String(i);
+  if (!a || !a.q) return slide;
   const q = a.q;
   // Delta is derived from the answer itself with the gameplay rules, never from stored points
   const bet = !!a.bet;
@@ -7113,8 +7169,8 @@ function renderReviewSlide(i) {
     if (a.picked === j) return `<div class="rv-opt bad">${text}<span class="rv-mark"><span class="rv-mark-label">Your pick</span>${RV_ICON_X}</span></div>`;
     return `<div class="rv-opt dim">${text}</div>`;
   }).join('');
-  track.innerHTML =
-    `<div class="rv-slide" data-i="${i}">
+  slide.innerHTML =
+    `<div class="rv-sheet">
        <div class="rv-meta">
          <span class="rv-meta-left">Q${i + 1} of ${total} · ${escapeHtml(cat)}</span>
          <span class="rv-delta ${pts > 0 ? 'pos' : 'neg'}">${deltaHtml}</span>
@@ -7128,6 +7184,7 @@ function renderReviewSlide(i) {
          </div>
        </div>
      </div>`;
+  return slide;
 }
 
 function setReviewIndex(i) {
@@ -7136,121 +7193,186 @@ function setReviewIndex(i) {
   if (!scrubber || !prev || !next) return;
   [...scrubber.children].forEach((t, j) => {
     const on = j === i;
-    t.classList.toggle('active', on);
+    t.classList.toggle('is-active', on);
     t.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   prev.disabled = i <= 0;
   next.textContent = i >= rv.items.length - 1 ? 'Done' : 'Next →';
 }
 
-function restoreReviewTile() {
-  // clear any transient rubber-band animation classes before the next gesture
-  const track = $('rv-track');
-  if (track) track.classList.remove('rv-bounce-right', 'rv-bounce-left');
+function recenterFilmstrip() {
+  const track = rvTrack();
+  if (!track) return;
+  const total = rv.items.length;
+  const win = rvWindow(total, rv.index);
+  rv.winStart = win.start;
+  rv.activeSlot = win.activeSlot;
+  if (total > RV_FILM_MAX) {
+    track.innerHTML = '';
+    for (let i = win.start; i < win.start + win.count; i++) track.appendChild(buildReviewSlide(i));
+  }
+  rvSetX(rvBaseX(), false);
 }
 
-// Navigate to any question (scrubber tap, Previous/Next tap, swipe release). 180ms ease-out slide.
+// Navigate to question i from tile / button / swipe commit. 320ms cubic glide, instant reduced.
 function reviewGo(i) {
   if (i < 0 || i >= rv.items.length) return;
   if (i === rv.index) { setReviewIndex(i); return; }
-  const stage = $('rv-stage'), track = $('rv-track');
-  if (!stage || !track || !$('rv-scrubber') || !$('rv-prev') || !$('rv-next')) return;
-  const dir = i > rv.index ? 1 : -1;
-  if (prefersReducedMotion()) {
-    renderReviewSlide(i);
-    setReviewIndex(i);
-    if (stage) stage.scrollTop = 0;
-    return;
-  }
+  const viewport = rvViewport(), track = rvTrack(), scrubber = $('rv-scrubber');
+  if (!viewport || !track || !scrubber || !$('rv-prev') || !$('rv-next')) return;
   if (rv.busy) return;
+  const reduce = prefersReducedMotion();
+  const dir = i > rv.index ? 1 : -1;
+  const total = rv.items.length;
   rv.busy = true;
   const token = ++rv.nav;
-  const w = (stage && stage.clientWidth) || 320;
-  restoreReviewTile();
-  setReviewIndex(i);   // scrubber ring + dock label move in lockstep with the outgoing card
-  track.style.transition = `transform ${RV_SWIPE_MS}ms ease-out`;
-  track.style.transform = `translateX(${-dir * w}px)`;
-  setTimeout(() => {
-    if (token !== rv.nav) { rv.busy = false; return; }
-    renderReviewSlide(i);
-    if (stage) stage.scrollTop = 0;
-    track.style.transition = 'none';
-    track.style.transform = `translateX(${dir * Math.min(24, Math.round(w * 0.12))}px)`;
-    void track.offsetWidth;
-    track.style.transition = `transform ${RV_SWIPE_MS}ms ease-out`;
-    track.style.transform = '';
+  setReviewIndex(i);   // scrubber ring + dock move in lockstep with the gliding filmstrip
+  if (total <= RV_FILM_MAX) {
+    rv.activeSlot = i;
+    rvSetX(rvBaseX(), !reduce);
+    if (reduce) { rv.busy = false; rvResetScroll(); return; }
     setTimeout(() => {
       if (token !== rv.nav) return;
       track.style.transition = '';
-      track.style.transform = '';
       rv.busy = false;
-    }, RV_SWIPE_MS + 20);
-  }, RV_SWIPE_MS);
+      rvResetScroll();
+    }, RV_ANIM_MS + 20);
+    return;
+  }
+  // Windowed Endless: slide to the neighbour if it is already in the DOM, otherwise glide one
+  // full width toward the target and swap the 3-slide window at the end.
+  const localSlot = i - rv.winStart;
+  if (localSlot >= 0 && localSlot < track.children.length) {
+    rv.activeSlot = localSlot;
+    rvSetX(rvBaseX(), !reduce);
+    if (reduce) { recenterFilmstrip(); rv.busy = false; rvResetScroll(); return; }
+    setTimeout(() => {
+      if (token !== rv.nav) return;
+      recenterFilmstrip();
+      rv.busy = false;
+      rvResetScroll();
+    }, RV_ANIM_MS + 20);
+  } else if (reduce) {
+    recenterFilmstrip();
+    rv.busy = false;
+    rvResetScroll();
+  } else {
+    rvSetX(rvBaseX() - dir * rv.slideW, true);
+    setTimeout(() => {
+      if (token !== rv.nav) return;
+      recenterFilmstrip();
+      rv.busy = false;
+      rvResetScroll();
+    }, RV_ANIM_MS + 20);
+  }
 }
 
-function reviewRubberBand(dir) {
-  const track = $('rv-track');
+function reviewNudge(sign) {
+  const track = rvTrack();
   if (!track) return;
-  track.style.transition = 'none';
-  track.style.transform = '';
-  if (prefersReducedMotion()) return;
-  track.classList.remove('rv-bounce-right', 'rv-bounce-left');
-  void track.offsetWidth;
-  const cls = dir > 0 ? 'rv-bounce-right' : 'rv-bounce-left';
-  track.classList.add(cls);
-  setTimeout(() => track.classList.remove(cls), 240);
+  const base = rvBaseX();
+  if (prefersReducedMotion()) { rvSetX(base, false); return; }
+  rv.busy = true;
+  const token = ++rv.nav;
+  rvSetX(base + sign * 8, true, 90);
+  setTimeout(() => {
+    if (token !== rv.nav) return;
+    rvSetX(base, true, 200);
+    setTimeout(() => {
+      if (token !== rv.nav) return;
+      track.style.transition = '';
+      rv.busy = false;
+    }, 220);
+  }, 90);
 }
 
-// Pointer/touch horizontal swipe on the stage. touch-action: pan-y keeps vertical scrolling
-// native; a gesture locks to the horizontal axis only when |dx| > |dy| (and past 8px).
-(function reviewSwipeGestures() {
-  const stage = $('rv-stage'), track = $('rv-track');
-  if (!stage || !track) return;
+// Pointer/touch filmstrip gestures: 8px slop axis lock, 1:1 rAF tracking, damped edge
+// resistance, velocity flick + 22% distance commit, and a subtle ±8px edge rubber-band.
+(function reviewFilmstripGestures() {
+  const viewport = rvViewport(), track = rvTrack();
+  if (!viewport || !track) return;
   let active = false, axis = '', pid = null, sx = 0, sy = 0, dx = 0;
-  stage.addEventListener('pointerdown', e => {
+  const queueDrag = val => {
+    rv.dragX = val;
+    if (rv.raf) return;
+    rv.raf = requestAnimationFrame(() => {
+      rv.raf = 0;
+      const i = rv.index, n = rv.items.length;
+      const edge = (i <= 0 && rv.dragX > 0) || (i >= n - 1 && rv.dragX < 0);
+      const effective = edge ? rv.dragX * RV_EDGE_DAMP : rv.dragX;
+      rvSetX(rvBaseX() + effective, false);
+    });
+  };
+  viewport.addEventListener('pointerdown', e => {
     if (rv.busy) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (e.target.closest('button, a')) return;
     active = true; axis = ''; pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0;
+    rv.vel = 0; rv.lastX = e.clientX; rv.lastT = performance.now();
   });
-  stage.addEventListener('pointermove', e => {
+  viewport.addEventListener('pointermove', e => {
     if (!active || e.pointerId !== pid) return;
     dx = e.clientX - sx;
     const dy = e.clientY - sy;
     if (!axis) {
-      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-      if (Math.abs(dy) >= Math.abs(dx)) { active = false; axis = 'v'; return; }  // let vertical scroll win
+      if (Math.abs(dx) < RV_SLOP && Math.abs(dy) < RV_SLOP) return;
+      if (Math.abs(dy) >= Math.abs(dx)) { active = false; axis = 'v'; return; } // native vertical scroll wins
       axis = 'h';
-      try { stage.setPointerCapture(pid); } catch (err) {}
+      try { viewport.setPointerCapture(pid); } catch (err) {}
     }
     if (axis !== 'h') return;
-    const n = rv.items.length, i = rv.index;
-    const edge = (i <= 0 && dx > 0) || (i >= n - 1 && dx < 0);
-    const visual = edge ? dx * 0.35 : dx;
-    track.style.transition = 'none';
-    track.style.transform = `translateX(${visual.toFixed(1)}px)`;
+    const now = performance.now();
+    const dt = now - rv.lastT;
+    if (dt > 0) {
+      const inst = (e.clientX - rv.lastX) / dt;
+      rv.vel = rv.vel ? rv.vel * 0.3 + inst * 0.7 : inst;
+      rv.lastX = e.clientX; rv.lastT = now;
+    }
+    queueDrag(dx);
   });
   const finish = e => {
     if (!active && axis !== 'h') return;
     if (e && e.type !== 'lostpointercapture' && pid !== null && e.pointerId !== undefined && e.pointerId !== pid) return;
     const horizontal = axis === 'h';
-    const d = dx;
-    active = false; axis = ''; pid = null; dx = 0;
+    const d = dx, v = rv.vel;
+    active = false; axis = ''; pid = null;
     if (!horizontal) return;
-    try { if (stage.hasPointerCapture && stage.hasPointerCapture(e && e.pointerId)) stage.releasePointerCapture(e.pointerId); } catch (err) {}
-    const i = rv.index, n = rv.items.length;
-    if (d <= -RV_SWIPE_THRESHOLD && i < n - 1) { reviewGo(i + 1); }
-    else if (d >= RV_SWIPE_THRESHOLD && i > 0) { reviewGo(i - 1); }
-    else if ((d >= RV_SWIPE_THRESHOLD && i <= 0) || (d <= -RV_SWIPE_THRESHOLD && i >= n - 1)) {
-      reviewRubberBand(d > 0 ? 1 : -1);
-    } else {
-      track.style.transition = prefersReducedMotion() ? 'none' : `transform ${RV_SWIPE_MS}ms ease-out`;
-      track.style.transform = '';
+    if (rv.raf) { cancelAnimationFrame(rv.raf); rv.raf = 0; }
+    try { if (viewport.hasPointerCapture && viewport.hasPointerCapture(e && e.pointerId)) viewport.releasePointerCapture(e.pointerId); } catch (err) {}
+    const total = rv.items.length, i = rv.index;
+    const w = rv.slideW || viewport.clientWidth || 320;
+    const distOK = Math.abs(d) >= w * RV_DIST_FRAC;
+    const velOK = Math.abs(v) >= RV_FLICK_V;
+    let dir = 0;
+    if (distOK || velOK) {
+      const sign = Math.abs(d) >= RV_SLOP ? Math.sign(d) : Math.sign(v);
+      if (sign < 0) dir = 1;        // left swipe -> next
+      else if (sign > 0) dir = -1;  // right swipe -> previous
+    }
+    const edge = (i <= 0 && d > 0) || (i >= total - 1 && d < 0);
+    if (dir === 1 && i < total - 1) reviewGo(i + 1);
+    else if (dir === -1 && i > 0) reviewGo(i - 1);
+    else if (edge && (distOK || velOK)) reviewNudge(d > 0 ? 1 : -1);
+    else {
+      // below threshold or short drag: glide back to the current slide
+      rvSetX(rvBaseX(), !prefersReducedMotion());
+      if (!prefersReducedMotion()) {
+        const token = rv.nav;
+        setTimeout(() => { if (token === rv.nav && !rv.busy) { track.style.transition = ''; rvSetX(rvBaseX(), false); } }, RV_ANIM_MS + 20);
+      }
     }
   };
-  stage.addEventListener('pointerup', finish);
-  stage.addEventListener('pointercancel', finish);
+  viewport.addEventListener('pointerup', finish);
+  viewport.addEventListener('pointercancel', finish);
 })();
+
+window.addEventListener('resize', () => {
+  if (state.screen !== 'review' || rv.busy) return;
+  const viewport = rvViewport(), track = rvTrack();
+  if (!viewport || !track) return;
+  rv.slideW = viewport.clientWidth || rv.slideW;
+  rvSetX(rvBaseX(), false);
+});
 
 $('rv-close').onclick = () => { audio.click(); closeReviewCarousel(); };
 $('rv-prev').onclick = () => { audio.click(); if (rv.index > 0) reviewGo(rv.index - 1); };

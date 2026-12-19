@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v98 (`knowit-v98`) — Review screen visibility back on `.screen/.screen.active` only (no display on `#screen-review`); legacy review modal removed.
+Last updated: v99 (`knowit-v99`) — unified 16px rubric grid + outer concentric double-ring icons; Review Answers is now a continuous filmstrip carousel (1:1 drag, flick velocity, 3-slide Endless window).
 
 ---
 
@@ -303,22 +303,36 @@ bolts or hearts 50 + chip 33 (`3ch`) + 8 + close 40, with ≈64px of slack left 
 still leaves **21px** to the bolts), chip ends 8px before the close button — no wrap, no overlap,
 close fixed at x 304.
 
-### 7.8 Rubric tiles
+### 7.8 Rubric grid
 
-**20px tall**, radius **4**, 4px gap, **no border, no shadow — never a frame**. ONE strip geometry
-everywhere: the in-game progress strip, the Unified Summary 1×10 strip, the Endless summary grid
-(10 columns, wrapping rows) and the Review scrubber (`.rv-tile`). Flat fill: mint = correct, coral
-= wrong. **Every tile carries a centred 12px glyph** in dark ink (`--on-brand`, set via `color`):
-**checkmark** on a non-bet correct tile, **X** on a non-bet daily miss, **bolt** on any bet tile,
-and a **broken-heart** stroke on a non-bet Endless miss (a bet tile always shows the bolt) — no
-amber outline or glow on any surface.
+**ONE tile design everywhere** — Gameplay progress strip (`.progress-strip`), Summary 1×10 strip
+(`.ds-strip` / `.er-tiles`) and the Review scrubber (`.rv-scrubber`): **16px tall** horizontal
+rectangle (~2:1), **4px radius**, **4px gap**, flat semantic fill, **no border, no shadow**. Grid
+containers are `display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%;
+padding: 4px 0; overflow: visible` (the 4px vertical padding is the runway for the active ring).
+Short Endless runs set `repeat(total, 1fr)`; long runs wrap in rows of ten.
 
-Summary tiles are real `<button>`s with `data-idx` (cursor pointer, `:active` scale .94); pressing
-tile *i* opens `#screen-review` at question *i*. Pending gameplay tiles are plain divs (no
-`data-idx`); the current tile is a brighter neutral fill, never an outlined frame. The Review
-scrubber's active tile wears a **2px solid `--text-primary` outline at `outline-offset: 2px`**
-(outside the tile, crisp against the 4px gaps) and every tile is a live tab button that jumps
-straight to its question.
+- **Fills:** correct (bet or not) `--accent-correct`; incorrect `--accent-incorrect`; upcoming /
+  current-unanswered `--bg-surface-subtle`. Zero amber outlines or glows anywhere.
+- **Icons:** every completed tile renders its icon at exactly **12×12** centred in `--on-brand`
+  with no padding/inset ring/scale that changes size between active and idle tiles:
+  - correct non-bet: `stroke-width="3"` polyline checkmark (`polyline points="20 6 9 17 4 12"`)
+  - incorrect non-bet (Daily): `stroke-width="3"` two-line cross (`x1=18 y1=6 x2=6 y2=18` etc.)
+  - any bet tile (hit or miss): solid lightning bolt `M13 2L3 14h9l-1 8 10-12h-9l1-8z`
+  - Endless incorrect non-bet: solid broken-heart two-path glyph (no X)
+  - the glyph is the only bet distinction; checks/crosses use `stroke-width="3"` to match the
+    solid bolt's optical weight.
+- **Active / current tile:** an **outer concentric double ring** via `box-shadow:
+  0 0 0 2px var(--bg-canvas), 0 0 0 4px <ring>; position: relative; z-index: 2` — the 2px
+  `--bg-canvas` gap separates the ring from the tile, so the 16px body and 12px glyph never
+  change size. Ring color: `--text-primary` for the unanswered current gameplay tile
+  (`.rubric-current`), `--accent-correct` for an active/resolved correct tile, and
+  `--accent-incorrect` for an active/resolved incorrect tile (`.rubric-tile.is-active.rubric-*`).
+  Gameplay's just-answered current tile carries `.is-active` while feedback shows; the next
+  question's tile is `.rubric-current` (primary ring). Summary has no active ring.
+- **Interactivity:** Summary and Review tiles are real `<button>`s with `data-idx` (pointer
+  cursor); tapping tile *i* opens/glides `#screen-review` at question *i*. Gameplay tiles are
+  plain `div`s. No `:active { transform: scale() }` on rubric tiles — they never shrink.
 
 ### 7.9 Feedback strip
 
@@ -400,54 +414,57 @@ The same 3-card gestalt and hero anatomy as §7.10, with the daily blocks hidden
 
 ### 7.12 Review Answers carousel (`#screen-review`)
 
-`#screen-review` is a fixed **100dvh flex column** (`justify-content: space-between`) holding four
-bands, and is a direct `.screen` child of `#app`. **Visibility is owned only by `.screen`
-(`display: none`) and `.screen.active` (`display: flex`)** — never put `display` on `#screen-review`
-(or any screen id): ID specificity beats `.screen` and leaves Review permanently in-flow beneath
-the Summary, splitting `#app`'s flex height between the two screens. Its ID rule only sets
-padding, overflow, justify-content and height; `showScreen()` removes `.active` from every other
-screen. The obsolete duplicate-id `#review-modal` markup was deleted; `openReview()`/
-`closeReview()` are thin aliases to `openReviewCarousel()`/`closeReviewCarousel()`. The carousel
-renders the scrubber, meta, card and dock into the DOM *before* `showScreen('review')` flips
-`.active`. The four the app header, the 1×10 scrubber, the vertically centred swipeable stage, and the
-thumb-zone dock. It opens over the Summary and closes back to it; it replaces the old completed
-landing hub's review path for both Daily and Endless.
+`#screen-review` is a direct `.screen` child of `#app` (never nested in Results) and a fixed
+**100dvh flex column** (`justify-content: space-between`, zero side padding). **Visibility is owned
+only by `.screen { display: none }` and `.screen.active { display: flex }`** — never declare
+`display` on a bare screen id (`#screen-review`): ID specificity beats `.screen`, leaving Review
+permanently in-flow under the Summary. Its ID rule only sets padding/overflow/justify-content/height.
+`showScreen()` strips `.active` from every other screen. `openReview()`/`closeReview()` are aliases
+to `openReviewCarousel()`/`closeReviewCarousel()`; the legacy duplicate-id `#review-modal` is gone.
+Opening populates scrubber, meta/card and dock **before** `showScreen('review')` flips `.active`.
 
-- **Header:** identical lockup to every other screen — the 24×24 pink-to-orchid brain SVG + 8px
-  gap + `KNOWIT` (Lexend Zetta 16/700, 0.04em, `--text-primary`) on the left, the 40×40 radius-12
-  close button (`✕`) on the right. **No screen label, number or eyebrow** beside the wordmark.
-- **Scrubber:** directly below the header, 8px above, 20px-tall radius-4 tiles with 4px gaps, no
-  border/shadow, every tile holding its 12px glyph (§7.8). Tapping any tile calls
-  `reviewGo(i)` — the same single index that drives the card, scrubber ring and dock.
-- **Stage & swipe:** `.rv-stage` (`flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x:
-  hidden; touch-action: pan-y`) is the only vertical scroller, so long explanations scroll without
-  interfering with horizontal swipes. Inside it `.rv-track` (`margin: auto 0; width: 100%`) wraps
-  the meta row + card and centres the group vertically on short and tall viewports. Pointer/touch
-  drags lock to horizontal only when `|dx| > |dy|` past 8px; the track follows the finger with
-  `translateX`, and edge drags at Q1 (right) / Q- final (left) get 0.35× resistance. On release,
-  `|dx| ≥ 48px` advances one question (left → next, right → previous) with a **180ms `ease-out`**
-  slide-out and a matching 180ms glide-in of the new slide; below threshold the track eases back
-  to 0. Past the ends, a 200ms `ease-out` rubber-band nudge (`.rv-bounce-right/left`, ±8px) plays
-  and snaps back — vertical drags never trigger it. Reduced motion swaps instantly.
-- **Meta row** (`.rv-meta`, **16px margin-top / 12px margin-bottom**): left `Q${i+1} of ${total} ·
-  ${CATEGORY}` at 14/400, 0.04em, 1.4, `--text-secondary`, `tabular-nums`. Right `.rv-delta`
-  (`inline-flex; gap: 4px`, 14/700, `tabular-nums`): the 14×14 solid `--accent-bet` bolt SVG
-  followed by `+5` / `−5` / `+10 · Bet Hit` / `−10 · Bet Miss`. Positive deltas are
-  `--accent-correct`; negative and the appended ` · Timed out` (shown whenever `picked` is null)
-  are `--accent-incorrect-text`. No emoji or "Too slow" copy remains.
-- **Card:** `--bg-surface`, radius 16, 16px padding, 16px group gap; stem at **20/700,
-  `--lh-question`**; options at 16px. Every option row is `flex; align-items: center;
-  justify-content: space-between; gap: 12px` (12px 16px padding). Correct row: option text left +
-  a 16px **✓** in `--accent-correct` at the far right. Player's wrong pick: option text left +
-  `.rv-mark` (`margin-left: auto; inline-flex; align-items: center; gap: 8px`) holding **`Your
-  pick` first** (14/700, `--accent-incorrect-text`) then the 16px **✕** in `--accent-incorrect-text`
-  — so ✓ and ✕ share one rightmost vertical axis. Unselected distractors are muted with no badge.
-  Explanation block keeps the hairline divider + uppercase 14 label.
-- **Dock:** `display: grid; grid-template-columns: 1fr 1fr; gap: 12px`, 12px above. Left
-  `← Previous` steps back one (disabled at `opacity: 0.35; pointer-events: none` on Q1). Right is
-  strictly sequential `Next →` for every index except the last, where it becomes **`Done`** and
-  closes the review back to the Summary/Home view. Swipe, tile tap and button tap all funnel
-  through `reviewGo()`, so ring, meta, card and button states are always in lockstep.
+- **Header** (`padding: 0 16px`): 24×24 pink-to-orchid mark + 8px gap + `KNOWIT` (Lexend Zetta
+  16/700, 0.04em) left, 40×40 radius-12 `✕` right. No eyebrow/label.
+- **Scrubber** (`.rv-scrubber-pad` 16px gutters, 8px below header): the unified 16px rubric grid of
+  §7.8 (padding 4px 0 for the ring runway). Every tile carries its 12px glyph; the active tile
+  (`rv.index`) wears the semantic concentric double ring via `box-shadow`;
+  `grid-template-columns: repeat(10, 1fr)` for 10+ items, `repeat(total, 1fr)` under ten. Every
+  tile jumps to its question through `reviewGo(i)`.
+- **Filmstrip viewport/track:** `.rv-filmstrip-viewport` (`flex: 1 1 auto; min-height: 0; width:
+  100%; overflow: hidden; display: flex; align-items: center; touch-action: pan-y; user-select:
+  none`) holds `.rv-filmstrip-track` (`display: flex; flex-direction: row; align-items: center;
+  width: 100%; height: 100%; will-change: transform; transform: translate3d(0, 0, 0)`). Each
+  `.rv-slide` is `flex: 0 0 100%; width/max-width: 100%; box-sizing: border-box; padding: 0 16px;
+  height: 100%; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column;
+  justify-content: center`, with an inner `.rv-sheet` (`margin: auto 0`) holding meta + card so
+  tall explanations scroll vertically and short ones centre. **≤10 items: all slides rendered;
+  Endless >10: a 3-slide window (`index-1, index, index+1`) is rendered and re-centred after each
+  commit** — the track position is always `translate3d(-(activeSlot × slideWidth) + dx, 0, 0)`.
+- **Gesture engine:** pointerdown ignores interactive children and while busy; an 8px slop locks
+  the axis (`|dx| > |dy|` → horizontal + pointer capture, otherwise vertical scroll stays native).
+  Horizontal drags translate the track **1:1 via requestAnimationFrame** so neighbouring cards peek
+  in at the edges; dragging right at Q1 or left at the final slide gets damped resistance
+  (`effectiveDx = dx × 0.28`). On release the slide changes when `|dx| ≥ slideWidth × 0.22` **or
+  horizontal velocity ≥ 0.35 px/ms**, animated with **320ms `cubic-bezier(0.22, 1, 0.36, 1)`**
+  (instant when `prefers-reduced-motion: reduce`). Below threshold it glides back. Past an end an
+  over-threshold drag plays a subtle ±8px rubber-band nudge then springs back; vertical drags never
+  commit. Track position recalculates on window resize.
+- **Slide meta** (`margin: 12px 0`): left `Q${i+1} of ${total} · ${CATEGORY}` 14/400, 0.04em, 1.4,
+  `--text-secondary`, tabular. Right `.rv-delta` (14/700, tabular, `gap: 4px`): the 14×14 solid
+  `--accent-bet` bolt SVG always precedes `+5` / `−5` / `+10 · Bet Hit` / `−10 · Bet Miss`; positive
+  is `--accent-correct`, negative and the appended ` · Timed out` (when `picked` is null) are
+  `--accent-incorrect-text`.
+- **Slide card:** `--bg-surface`, `1px solid var(--border-subtle)`, radius 16, **20px padding**,
+  16px group gap; stem 20/700 `--lh-question`; options 16px, `flex; justify-content: space-between;
+  align-items: center; gap: 12px`, 12px 16px padding. Correct row ends with the 16px ✓ in
+  `--accent-correct`; wrong pick ends with `.rv-mark` (`margin-left: auto; inline-flex; gap: 8px`)
+  = `Your pick` (14/700 `--accent-incorrect-text`) then 16px ✕ — ✓ and ✕ share one right edge.
+  Distractors stay muted with no badge. Explanation block after the hairline divider.
+- **Dock** (`padding: 8px 16px max(20px, env(safe-area-inset-bottom))`): `grid-template-columns:
+  1fr 1fr; gap: 12px`. Left `← Previous` (disabled `opacity: 0.35; pointer-events: none` at Q1);
+  right is sequential `Next →` and becomes **`Done`** on the final question, closing back to the
+  Summary/Home Results. Swipe, tile tap and button tap all funnel through `reviewGo()`, keeping
+  top ring, filmstrip position and dock in lockstep.
 
 ---
 
@@ -487,7 +504,8 @@ landing hub's review path for both Daily and Endless.
 | Brainprint radar polygon | 680ms, `scale(.04) → 1.04` at 78% → 1, **140ms after** the modal, about the web centre | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 | Brainprint vertex dots | 260ms, `scale(0) → 1.25 → 1`, sequential at `540ms + i × 45ms` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 | Brainprint category rows | 260ms from `translateY(8px)`, sequential at `180ms + i × 45ms` | `ease-out` |
-| Review carousel boundary | 200ms, ±8px rubber band | `ease-out` |
+| Review filmstrip glide (swipe/button/tile) | 320ms, 1-slide translate | `cubic-bezier(0.22, 1, 0.36, 1)` |
+| Review filmstrip edge rubber-band | ±8px nudge (90ms out / 200ms spring back) | `cubic-bezier(0.22, 1, 0.36, 1)` |
 | Share / copy confirmation | 200ms, `scale(.97) → 1.02 → 1` + two-note chime | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 | Receipt tile cascade | 200ms, `scale(.76) → 1`, 30ms per tile | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 | Verdict headline | 220ms from `translateY(4px)`, 180ms after the tiles | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
@@ -533,9 +551,11 @@ numbers count from 0 over 420ms with the same `tabular-nums` and `3ch` guard as 
 it is one-shot: the 30-second countdown refresh repaints text only and never re-runs a cascade. The
 endless `RUN` numeral pulses on each consecutive hit once it is in a heat tier (amber 5+, pink 10+).
 
-**Boundary physics.** Sliding past the first or last review slide applies a single 8px rubber-band
-nudge — never `preventDefault`, never claiming the gesture; a vertical drag or a scroll inside
-`.rv-slide` still wins.
+**Filmstrip physics.** Review drags track the finger 1:1 via rAF after an 8px axis lock; past the
+first/last slide the track is damped to 28% of dx and an over-threshold release plays a single ±8px
+rubber-band nudge. The gesture never `preventDefault`s; a vertical drag or a scroll inside
+`.rv-slide` still wins. Commits use the 320ms cubic-bezier glide above and a 22% distance / 0.35
+px/ms velocity threshold.
 
 Every entrance animation has a `prefers-reduced-motion: reduce` bypass that skips it (the sheet,
 the bet peek, the last-heart pulse, the card deal, the winning pop and sheen, the tile stamp, the
