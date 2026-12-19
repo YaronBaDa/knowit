@@ -1598,9 +1598,12 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .rv-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
 .rv-btn {
   height:var(--btn-h-lg); padding: var(--btn-pad-md); border-radius: var(--btn-r); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   font-family: var(--font-sans); font-size: var(--fs-16); font-weight: var(--fw-bold); line-height: var(--lh-icon);
   transition: transform .12s, opacity .12s;
 }
+.rv-btn .rv-btn-label { display: block; line-height: var(--lh-icon); }
+.rv-btn .rv-chev { width: 16px; height: 16px; display: block; flex-shrink: 0; }
 .rv-btn:active { transform: scale(0.99); }
 .rv-prev { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--text-primary); }
 .rv-prev:disabled { opacity: 0.35; pointer-events: none; }
@@ -2052,8 +2055,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
     </div>
     <div class="rv-dock">
       <div class="rv-btns">
-        <button class="rv-btn rv-prev" id="rv-prev" type="button">← Previous</button>
-        <button class="rv-btn rv-next" id="rv-next" type="button">Next →</button>
+        <button class="rv-btn rv-prev" id="rv-prev" type="button"><svg class="rv-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg><span class="rv-btn-label">Previous</span></button>
+        <button class="rv-btn rv-next" id="rv-next" type="button"><span class="rv-btn-label">Next</span><svg class="rv-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
       </div>
     </div>
   </div>
@@ -7200,7 +7203,11 @@ function setReviewIndex(i) {
     t.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   prev.disabled = i <= 0;
-  next.textContent = i >= rv.items.length - 1 ? 'Done' : 'Next →';
+  const done = i >= rv.items.length - 1;
+  const label = next.querySelector('.rv-btn-label');
+  const chev = next.querySelector('.rv-chev');
+  if (label) label.textContent = done ? 'Done' : 'Next';
+  if (chev) chev.style.display = done ? 'none' : '';
 }
 
 function recenterFilmstrip() {
