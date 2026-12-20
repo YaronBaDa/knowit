@@ -71,13 +71,13 @@ const SITE = 'https://yaronbada.github.io/knowit/';
   }, { fixtureSrc: FIXTURE, site: SITE });
 
   assert.equal(payloads.plain.shareFull, [
-    'KNOWIT #29 · 8/10 · 135',
+    'SMUG #29 · 8/10 · 135',
     GRID,
     'Smug. · 1m 16s · Blindspot: History',
     'Beat my 135 → DUEL(135,76.4)&s=g',
   ].join('\n'));
   assert.equal(payloads.plain.shareClean, [
-    'KNOWIT #29 · 8/10 · 135',
+    'SMUG #29 · 8/10 · 135',
     GRID,
     'Smug. · 1m 16s · Blindspot: History',
     `10 questions a day: ${SITE}?s=c`,
@@ -88,7 +88,7 @@ const SITE = 'https://yaronbada.github.io/knowit/';
   assert.equal(topLines[topLines.length - 1], 'Beat my 135 → DUEL(135,76.4)&s=g');
   assert.equal(payloads.untimed.shareFull, payloads.untimed.shareClean, 'an untimed run never carries a duel link');
   const untimedLines = payloads.untimed.shareFull.split('\n');
-  assert.equal(untimedLines[0], 'KNOWIT #29 · 8/10 · 135 (untimed)');
+  assert.equal(untimedLines[0], 'SMUG #29 · 8/10 · 135 (untimed)');
   assert.equal(untimedLines[untimedLines.length - 2], 'Smug. · Blindspot: History');
   console.log('payload:', JSON.stringify(payloads.plain.shareFull));
 
