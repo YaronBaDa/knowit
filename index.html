@@ -599,23 +599,72 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 .btn-outline-brand:active { transform: scale(0.97); background: rgba(244, 84, 176, 0.08); }
 
-/* Retention — add-to-home-screen hint */
+/* Retention — flagship PWA install prompt: full-viewport scrim + bottom sheet */
 .a2hs {
-  display: flex; align-items: flex-start; gap: 8px; width: 100%; box-sizing: border-box;
-  padding: 12px; border-radius: 12px; background: #1F181C; border: 1px solid rgba(255, 255, 255, 0.08);
-  flex: 0 0 auto; margin-top: auto;
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(10, 7, 9, 0.72);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  display: flex; flex-direction: column; justify-content: flex-end;
 }
-.a2hs-copy { flex: 1 1 auto; min-width: 0; text-align: left; }
-.a2hs-text { font-family: var(--font-sans); font-size: 14px; line-height: var(--lh-body); color: var(--text-secondary); }
+.a2hs-sheet {
+  width: 100%; max-width: 480px; margin: 0 auto;
+  background-color: var(--bg-surface);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.75);
+  padding: 12px 24px calc(20px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  animation: a2hsSheetIn 240ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes a2hsSheetIn {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .a2hs-sheet { animation: none; }
+}
+.a2hs-grabber {
+  width: 36px; height: 4px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.20); margin-bottom: 20px; flex-shrink: 0;
+}
+.a2hs-icon {
+  width: 64px; height: 64px; border-radius: 16px;
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(circle at 50% 45%, rgba(244, 84, 176, 0.28) 0%, rgba(168, 85, 247, 0.12) 45%, rgba(20, 15, 18, 0) 72%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 24px rgba(244, 84, 176, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-bottom: 16px; flex-shrink: 0; overflow: hidden;
+}
+.a2hs-icon svg { width: 36px; height: 36px; display: block; }
+.a2hs-headline {
+  font-family: var(--font-sans); font-size: var(--fs-20); font-weight: var(--fw-bold);
+  line-height: 1.25; color: var(--text-primary); margin: 0 0 8px;
+}
+.a2hs-sub {
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
+  line-height: 1.45; color: var(--text-secondary); max-width: 312px; margin: 0 0 24px;
+}
 .a2hs-install {
-  margin-top: 8px; height: 32px; padding: 0 12px; border-radius: 8px;
-  border: 1px solid var(--accent-brand); background: transparent; color: var(--accent-brand);
-  font-family: var(--font-sans); font-size: 14px; font-weight: var(--fw-bold); cursor: pointer;
+  width: 100%; height: 48px; border-radius: 12px; border: none;
+  background: var(--brand-cta-grad); color: var(--on-brand);
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-bold);
+  line-height: 1; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform .12s, filter .12s;
 }
+.a2hs-install:hover { filter: brightness(1.06); }
+.a2hs-install:active { transform: scale(0.97); }
 .a2hs-x {
-  flex: 0 0 24px; width: 24px; height: 24px; border: none; background: transparent;
-  color: var(--text-secondary); font-size: 14px; line-height: var(--lh-icon); cursor: pointer; padding: 0;
+  width: 100%; height: 40px; margin-top: 8px;
+  background: transparent; border: none; border-radius: 12px;
+  color: var(--text-secondary);
+  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
 }
+.a2hs-x:active { transform: scale(0.97); }
 
 /* ---- Unified rubric tile: ONE design for in-game, home and results ---- */
 /* ONE rubric tile everywhere: 16px tall horizontal rectangle, radius 4, flat borderless fill.
@@ -982,7 +1031,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 /* Share / results */
 .results-body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: center; gap: 12px; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 0 16px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
-#screen-results .a2hs { max-width: 340px; width: 100%; margin-top: 0; box-shadow: none; text-align: left; }
 
 /* Hero score */
 .results-hero { display: flex; flex-direction: column; align-items: center; }
@@ -1169,7 +1217,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 /* ---- Endless run summary: same 3-card gestalt as the daily summary ---- */
 #screen-results.is-endless .daily-summary { display: none !important; }
 #screen-results.is-endless .results-body { gap: 12px; padding-bottom: 16px; justify-content: flex-start; }
-#screen-results.is-endless .a2hs { display: none !important; }
 .endless-result { display: none; }
 #screen-results.is-endless .endless-result {
   width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; flex: 1 1 auto; min-height: 0;
@@ -2056,15 +2103,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
       </section>
       </div>
 
-      <!-- Retention: add-to-home-screen hint (streak >= 3, not installed, not dismissed) -->
-      <div class="a2hs" id="a2hs" style="display:none;">
-          <div class="a2hs-copy">
-            <div class="a2hs-text" id="a2hs-text"></div>
-            <button class="a2hs-install" id="a2hs-install" type="button" style="display:none;">Install</button>
-          </div>
-          <button class="a2hs-x" id="a2hs-x" type="button" aria-label="Dismiss install hint">✕</button>
-        </div>
-
       <!-- Share text: constructed but hidden -->
       <div class="share-text" id="share-text"></div>
     </div>
@@ -2265,6 +2303,19 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 
 </div>
 <div id="hurt-vignette" aria-hidden="true"></div>
+<!-- Retention: flagship add-to-home-screen modal bottom sheet (streak >= 3, not installed, not dismissed) -->
+<div class="a2hs" id="a2hs" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="a2hs-headline">
+  <div class="a2hs-sheet" id="a2hs-sheet">
+    <div class="a2hs-grabber" aria-hidden="true"></div>
+    <div class="a2hs-icon" aria-hidden="true">
+      <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg>
+    </div>
+    <h2 class="a2hs-headline" id="a2hs-headline">Add KNOWIT to your home screen</h2>
+    <p class="a2hs-sub" id="a2hs-sub">One tap to today's set. No notifications, no browser tabs.</p>
+    <button class="a2hs-install" id="a2hs-install" type="button">Add to Home Screen</button>
+    <button class="a2hs-x" id="a2hs-x" type="button">Not now</button>
+  </div>
+</div>
 <div id="toast-host"></div>
 
 <script>
@@ -4867,11 +4918,6 @@ function renderInstallHint() {
   try { dismissed = localStorage.getItem('knowit_a2hs_dismissed') === '1'; } catch (e) {}
   const show = effectiveStreak(stats) >= 3 && !isAppInstalled() && !dismissed;
   card.style.display = show ? 'flex' : 'none';
-  if (!show) return;
-  $('a2hs-text').textContent = deferredInstallPrompt || !isIOSDevice()
-    ? 'Add KNOWIT to your home screen for a daily reminder-free shortcut.'
-    : 'Tap Share, then Add to Home Screen.';
-  $('a2hs-install').style.display = deferredInstallPrompt ? 'inline-flex' : 'none';
 }
 
 function renderLandingMeta() {
@@ -6451,8 +6497,9 @@ function finishGame(opts = {}) {
   // Confetti for perfect daily
   if (!unranked && state.mode === 'daily' && correct === total) launchConfetti();
 
-  // Install hint lives on the unified post-daily card (home screen no longer carries it)
+  // Install prompt is a top-level overlay shown on the daily summary only (never Endless)
   if (state.mode === 'daily') renderInstallHint();
+  else { const a2hs = $('a2hs'); if (a2hs) a2hs.style.display = 'none'; }
 }
 
 // Re-render today's saved results (no stats, no confetti, no storage writes). This is the
@@ -7500,11 +7547,13 @@ $('rv-next').onclick = () => {
   else reviewGo(rv.index + 1);
 };
 
-// Install hint buttons
-$('a2hs-x').onclick = () => {
+// Install prompt actions — Not now and tapping the scrim share the same persisted dismissal.
+function dismissInstallHint() {
   try { localStorage.setItem('knowit_a2hs_dismissed', '1'); } catch (e) {}
-  $('a2hs').style.display = 'none';
-};
+  const card = $('a2hs'); if (card) card.style.display = 'none';
+}
+$('a2hs-x').onclick = dismissInstallHint;
+$('a2hs').addEventListener('click', (e) => { if (e.target === $('a2hs')) dismissInstallHint(); });
 $('a2hs-install').onclick = async () => {
   if (!deferredInstallPrompt) return;
   deferredInstallPrompt.prompt();

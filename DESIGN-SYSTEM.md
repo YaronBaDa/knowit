@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v107 (`knowit-v107`) — Daily 0-bets swipe feedback: muted `.bet-reveal.is-empty`, 24px rubber-band, double-pulse haptic, 220ms header-bolt shake and once-per-question toast.
+Last updated: v108 (`knowit-v108`) — PWA install prompt is now a scrim-backed modal bottom sheet (64px icon tile, gradient 48px CTA, borderless Not now, 240ms sheet entrance).
 
 ---
 
@@ -269,6 +269,21 @@ compact subject names — `Science`, `Geography`, `History`, `Sports`, `Pop`, `A
   challenger line (`Maya scored 130` 20/700 over `Smug. · 1m 16s · beat them` 14/400 secondary),
   the rules line, name input, full-width centred `Accept Challenge` primary, then a centred
   borderless 44px `Just play solo` secondary button.
+- **Install prompt — flagship modal bottom sheet (`#a2hs`, z-index 50):** full-viewport scrim
+  `rgba(10,7,9,0.72)` with `backdrop-filter: blur(6px)`, flex column bottom-aligned; tapping the
+  scrim outside the sheet triggers the same persisted dismiss (`knowit_a2hs_dismissed`) as `Not now`.
+  Sheet: full width, max 480px, centered, `--bg-surface` (`#1F181C`), 24px top radius, 1px top
+  `rgba(255,255,255,0.14)` specular edge, `0 -16px 40px rgba(0,0,0,0.75)`, padding
+  `12px 24px calc(20px + env(safe-area-inset-bottom))`, centered flex column, entrance 240ms
+  `translateY(100%) → 0` `cubic-bezier(0.22, 0.61, 0.36, 1)` (disabled under reduced motion).
+  Contents top to bottom: 36×4 grabber (`rgba(255,255,255,0.20)`, 20px bottom margin), 64×64
+  obsidian squircle icon (`--bg-canvas`, 16px radius, 1px subtle border, pink radial ambient glow +
+  0 8px 24px pink shadow, 36px `#knowit-symbol` mark, 16px bottom margin), 20/700 1.25 headline
+  `Add KNOWIT to your home screen` (8px bottom), 14/400 1.45 subtitle
+  `One tap to today's set. No notifications, no browser tabs.` (`max-width: 312px`, 24px bottom),
+  full-width 48px `--brand-cta-grad` **Add to Home Screen** button (radius 12, 14/700 dark ink),
+  then full-width 40px borderless **Not now** text button (8px top margin, 14/400 secondary).
+  The install trigger and `beforeinstallprompt` capture stay unchanged.
 - Backdrop: `rgba(10,7,9,.72)` + 4px blur for sheets, `rgba(20,15,18,.94)` + 3px blur for dialogs.
 
 ### 7.7 Game header (playing screen)
@@ -418,8 +433,9 @@ left/right gutters at 360, 390, 430px and beyond. Card padding is 20px (16px sid
   `Play Endless` (text only — no heart icon).
 
 The old separate duel card is gone from the DOM: the ghost duel lives in the hero's right column,
-and only the `duel_result` analytics event survives. Install hint (`a2hs`, streak ≥ 3) mounts under
-the cards inside the same scroll body (hidden on the Endless summary). On fresh completion the
+and only the `duel_result` analytics event survives. The install prompt (`#a2hs`) is a top-level
+modal bottom sheet overlay (see §7.6), shown only on the daily summary when streak ≥ 3, not
+installed, and not dismissed. On fresh completion the
 hero rolls **100 → final over 450ms** (`rAF`, ease-out cubic, `tabular-nums`); reduced motion and
 replays print the final value immediately. Untimed is read from the saved receipt's `untimed`
 flag on replays and from the live timer setting during play.
@@ -516,6 +532,7 @@ and defaults to **Q1 (index 0)** when no explicit index is passed (tile/strip ta
 | Press feedback (`transform: scale(.97)`) | 120ms | default ease |
 | Switch / segment state | 180ms | `ease` |
 | Sheet entrance | 240ms | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Install prompt sheet entrance (`#a2hs-sheet`) | 240ms, `translateY(100%) → 0` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 | Swipe-to-bet peek (out / hold / spring) | 340ms / 700ms / 420ms | `cubic-bezier(0.22,0.61,0.36,1)` then `cubic-bezier(0.34,1.56,0.64,1)` |
 | Correct / wrong dwell | 1500ms / 3500ms | — |
 | Delta flash | shown 1200ms | `opacity .2s` |
@@ -592,8 +609,9 @@ px/ms velocity threshold.
 
 Every entrance animation has a `prefers-reduced-motion: reduce` bypass that skips it (the sheet,
 the bet peek, the last-heart pulse, the card deal, the winning pop and sheen, the tile stamp, the
-screen change, the modal cards, the radar reveal, the row stagger, the share pop and the
-depleted-bet header-bolt shake — while the static empty-bet underlay and toast still show) — and the
+screen change, the modal cards, the radar reveal, the row stagger, the share pop, the install
+prompt sheet entrance and the depleted-bet header-bolt shake — while the static empty-bet underlay
+and toast still show) — and the
 score roll snaps to its final value instead of rolling, and the review boundary adds no class at
 all.
 
