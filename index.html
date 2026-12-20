@@ -226,8 +226,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   min-height: 0;
   overflow-y: auto;
 }
-/* The subtitle -> pills gap is owned by the row's 16px margin-top (not container gap),
-   so a margin + flex gap never stack into 32px. Direct-child spacing matches the former 16px gap. */
+/* The subtitle -> streak pill gap is owned by the pill's 16px margin-top (not container gap),
+   so margin + flex gap never stack into 32px. Direct-child spacing matches the former 16px gap. */
 #screen-landing:not(.is-completed) .landing-body > * + * { margin-top: 16px; }
 #screen-landing:not(.is-completed) .landing-body::before,
 #screen-landing:not(.is-completed) .landing-body::after { content: none; margin: 0; }
@@ -245,15 +245,21 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   padding: 12px 0 max(20px, env(safe-area-inset-bottom));
   background: var(--bg-canvas);
 }
-/* One centred stack: streak line, then the daily/habit line. Both never wrap. */
+/* Two centred metadata lines directly above the CTA: Best streak, then Daily · Played. Never wrap. */
 .lf-meta {
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  gap: 4px; width: 100%; margin-bottom: 16px;
+  gap: 4px; width: 100%; margin-bottom: 8px;
 }
 .lf-meta > * { white-space: nowrap; }
 .lf-sub {
-  font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular);
-  line-height: var(--lh-body); letter-spacing: 0; color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-regular);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  text-align: center;
+  margin: 0;
 }
 .landing-footer #btn-daily { width: 100%; max-width: 340px; margin-top: 0; }
 .landing-body h2 { font-size: 28px; margin: 0; color: var(--text-primary); }
@@ -406,14 +412,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .btn-secondary:active { transform: scale(0.97); }
 .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
 
-/* Stats bar */
-/* Tunable landing stats row: single centered line beneath the subtitle */
-.stats-bar {
-  display: flex; flex-direction: row; align-items: center; justify-content: center;
-  gap: 8px; flex-wrap: nowrap; margin-top: 16px;
-}
-.stat-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; font-size: 14px; font-weight: var(--fw-regular); color: var(--ink-faint); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.stat-chip b { color: var(--ink); margin-left: 4px; }
 
 /* Daily lock notice */
 .daily-locked {
@@ -655,7 +653,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--text-primary);
 }
 .tc-actions .btn-secondary svg { width: 12px; height: 12px; flex-shrink: 0; opacity: .85; }
-.landing-body #landing-stats { flex-shrink: 0; }
 
 /* Question */
 .question-stage { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; min-height: 0; overflow-y: auto; padding-top: 8px; padding-bottom: 8px; }
@@ -1744,8 +1741,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 
 /* .type-hud */
-#header-meta, .game-header .meta, #landing-puzzle,
-.stat-chip, #q-timer-text, .results-footer-meta {
+#header-meta, .game-header .meta,
+#q-timer-text, .results-footer-meta {
   font-family: var(--font-sans); font-size: var(--fs-14); font-weight: var(--fw-regular); line-height: var(--lh-icon);
   letter-spacing: 0; font-variant-numeric: tabular-nums;
 }
@@ -1773,8 +1770,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 #screen-landing:not(.is-completed) .landing-body p.landing-tagline {
   font-family: var(--font-sans); font-size: 16px; font-weight: var(--fw-regular); line-height: var(--lh-body); color: var(--text-secondary);
 }
-#screen-landing:not(.is-completed) #streak-bar,
-#screen-landing:not(.is-completed) #landing-puzzle {
+#screen-landing:not(.is-completed) #streak-bar {
   font-family: var(--font-sans); font-size: 14px; font-weight: var(--fw-regular); line-height: var(--lh-body);
   letter-spacing: 0; color: var(--text-secondary);
 }
@@ -1828,18 +1824,16 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
       <h2>KNOWIT</h2>
       <p class="landing-tagline">10 daily trivia questions.<br>Same set for everyone.</p>
 
-      <div class="stats-bar" id="landing-stats" style="display:none;">
-        <span class="untimed-pill streak-pill" id="landing-streak" style="display:none;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span id="landing-streak-text"></span></span>
-        <span class="stat-chip" id="landing-best" style="display:none;">Best streak<b id="landing-best-text"></b></span>
-      </div>
+      <span class="untimed-pill streak-pill" id="landing-streak" style="display:none;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span id="landing-streak-text"></span></span>
 
       <button class="btn-secondary" id="btn-practice" style="display:none;">Practice Mode</button>
     </div>
 
     <!-- thumb-zone footer: Daily #N + primary CTA -->
     <div class="landing-footer" id="landing-footer">
-      <!-- Footer meta: one centred line -->
+      <!-- Footer meta: two centred lines — Best streak, then Daily · Played -->
       <div class="lf-meta" id="lf-meta">
+        <div class="lf-sub" id="landing-best-streak" style="display:none;"></div>
         <div class="lf-sub" id="landing-puzzle"></div>
       </div>
       <button class="btn-primary" id="btn-daily">Play Today's Set</button>
@@ -4811,7 +4805,7 @@ function initMascotFallback() {
 function renderLanding() {
   // The landing screen is the pre-completion home only. Once today's set is done, the unified
   // post-daily summary (#screen-results) is home and routing sends the player there instead.
-  renderLandingStats();
+  renderLandingMeta();
   renderStreakBar();
 
   $('landing-footer').style.display = 'flex';
@@ -4849,29 +4843,33 @@ function renderInstallHint() {
   $('a2hs-install').style.display = deferredInstallPrompt ? 'inline-flex' : 'none';
 }
 
-function renderLandingStats() {
-  const row = $('landing-stats'), best = $('landing-best'), bestText = $('landing-best-text');
-  if (!row) return;
-  const eff = Math.max(0, effectiveStreak(stats));
-  const hasBest = stats.maxStreak > 0;
-  const showRow = stats.played > 0 && (eff > 0 || hasBest);
-  row.style.display = showRow ? 'flex' : 'none';
-  if (best && bestText) {
-    if (hasBest) { bestText.textContent = String(stats.maxStreak); best.style.display = 'inline-flex'; }
-    else { best.style.display = 'none'; bestText.textContent = ''; }
+function renderLandingMeta() {
+  const best = $('landing-best-streak'), sub = $('landing-puzzle');
+  if (best) {
+    if (stats.maxStreak > 0) {
+      best.textContent = `Best streak ${stats.maxStreak}`;
+      best.style.display = 'block';
+    } else {
+      best.textContent = '';
+      best.style.display = 'none';
+    }
+  }
+  if (sub) {
+    const dayNum = getDailyNum();
+    sub.textContent = stats.played > 0
+      ? `Daily #${dayNum} · Played ${stats.played}`
+      : `Daily #${dayNum}`;
   }
 }
 function renderStreakBar() {
-  // Landing: canonical streak pill (when alive) beside the neutral Best streak pill below the
-  // subtitle; the footer carries just the day line. Summary/Endless headers keep their own pill.
-  const pill = $('landing-streak'), pillText = $('landing-streak-text'), sub = $('landing-puzzle');
+  // Landing: the canonical streak pill sits centered alone beneath the subtitle (when alive).
+  // Summary/Endless headers keep their own pill; the footer carries borderless metadata text.
+  const pill = $('landing-streak'), pillText = $('landing-streak-text');
   const eff = Math.max(0, effectiveStreak(stats));
-  const dayNum = getDailyNum();
   if (pill && pillText) {
     if (eff > 0) { pillText.textContent = `${eff}-day`; pill.style.display = 'inline-flex'; }
     else { pill.style.display = 'none'; pillText.textContent = ''; }
   }
-  if (sub) sub.textContent = `Daily #${dayNum}`;
 }
 
 // ---- Question sourcing ----
