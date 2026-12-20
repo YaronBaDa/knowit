@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v104 (`knowit-v104`) — Review Answers always opens on Q1 when entered from 'Review answers ›' (tile taps still open their own index).
+Last updated: v106 (`knowit-v106`) — Landing: single centered streak pill under subtitle; borderless Best streak / Daily · Played metadata stack in the footer above the CTA.
 
 ---
 
@@ -211,12 +211,25 @@ Active = `--accent-brand-tint` fill + 1px `rgba(244,84,176,.32)` + pink bold lab
 | Category pill | 24 | 9999 | 14/400, `--text-secondary`, 12px icon, gap 4 |
 | Redeem tag | 24 | 999 | 14/700, mint on mint tint, 1px mint 40% |
 | Untimed pill | 32 | 999 | 14/400, `--text-secondary`, 14px icon, gap 6 |
-| Streak pill (header) | 32 | 999 | 14/700 `tabular-nums`, 14px flame `--accent-brand`, gap 4, padding 0 12; fill `rgba(244,84,176,.14)`, 1px border `rgba(244,84,176,.28)`; text `${n}-day` |
+| Streak pill | 32 | 999 | 14/700 `tabular-nums`, 14px flame `--accent-brand`, gap 4, padding 0 12; fill `rgba(244,84,176,.14)`, 1px border `rgba(244,84,176,.28)`; text `${n}-day` |
 | Lives / best-run chips | 24–32 | 999 | 14, often `tabular-nums` |
 
-**One canonical streak pill.** It lives only in the top-right app header — Landing (when streak ≥ 1),
-Unified Summary and Endless — always 8px left of the Settings/utility button. No streak text or
-pill appears inside cards or the footer.
+**Landing pre-completion header + streak + footer meta.** The header right side is only the Untimed
+pill (visible only when the timer is OFF) + 8px gap + 40px Settings gear; no streak pill lives in
+that header, so `KNOWIT` never collides with the tools at 360px. Directly beneath the 2-line
+subtitle in `.landing-body` (`margin-top: 16px`), the canonical streak pill (`🔥 N-day`) sits
+centered alone; it is hidden completely when the effective streak is 0. No `Best streak` / `Played`
+pills live in `.landing-body`.
+
+The `.landing-footer` carries a centred `.lf-meta` stack directly above `#btn-daily` (`gap: 4px`,
+`margin-bottom: 8px`): two single-line 14/400 `--text-secondary` lines (`line-height: 1.35`,
+`tabular-nums`, centered, nowrap) — `Best streak N` (hidden when `maxStreak === 0`) above
+`Daily #N · Played M` (or `Daily #N` when `played === 0`). No pill chrome.
+
+**One canonical streak pill.** On Unified Summary and Endless it lives in the top-right app header,
+always 8px left of the Settings/utility button. On the pre-completion Landing it sits centered alone
+below the subtitle. No streak text or pill appears inside cards, and footer metadata is borderless
+secondary text.
 
 ### 7.5 Cards
 
