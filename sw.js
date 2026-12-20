@@ -1,25 +1,28 @@
-// KNOWIT service worker.
+// SMUG service worker.
 // - Navigations + index.html: network-first, so a deploy shows up on the next reload (offline still works).
 // - Icons / manifest / og-image: cache-first, they never change between releases.
 // - Cross-origin requests (analytics, fonts, API) are left to the browser entirely.
 // BUMP `CACHE` ON EVERY RELEASE: activate deletes every cache that isn't this one.
-const CACHE = 'knowit-v104';
+const CACHE = 'smug-v1';
 
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './favicon.ico',
+  './favicon.svg',
   './favicon.png',
   './apple-touch-icon.png',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
   './og-image.png',
+  './assets/smug-symbol.svg',
+  './assets/smug-symbol-solid.svg',
 ];
 
 // Same-origin files that are safe to serve from cache first.
-const STATIC_FILES = new Set(['manifest.webmanifest', 'favicon.ico', 'favicon.png', 'apple-touch-icon.png', 'og-image.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']);
+const STATIC_FILES = new Set(['manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'favicon.png', 'apple-touch-icon.png', 'og-image.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'smug-symbol.svg', 'smug-symbol-solid.svg']);
 
 const INDEX_URL = new URL('index.html', self.location.href).href;
 
@@ -106,7 +109,7 @@ self.addEventListener('fetch', event => {
 self.addEventListener('push', event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = {}; }
-  const title = data.title || 'KNOWIT';
+  const title = data.title || 'Smug';
   const body = data.body || 'Your set is ready.';
   event.waitUntil((async () => {
     try {
@@ -114,7 +117,7 @@ self.addEventListener('push', event => {
         body,
         icon: './icon-192.png',
         badge: './icon-192.png',
-        tag: data.tag || 'knowit',
+        tag: data.tag || 'smug',
         renotify: false,
         data: { url: data.url || './' },
       });
