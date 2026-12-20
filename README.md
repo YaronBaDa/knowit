@@ -3,6 +3,8 @@
 > **Starting here? Read [`KNOWIT_HANDOFF.md`](KNOWIT_HANDOFF.md)** — architecture, deploys, data model,
 > push, accounts, open items and the runbook. `DESIGN-SYSTEM.md` is normative for any UI change.
 
+Player-facing game guide: [`GAME.md`](GAME.md).
+
 A daily 10-question trivia game. One self-contained `index.html` (inline CSS + JS, no build step,
 no dependencies), hosted on GitHub Pages: <https://yaronbada.github.io/knowit/>.
 
