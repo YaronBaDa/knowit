@@ -1,10 +1,10 @@
-# SMUG — Design System
+# KNOWIT — Design System
 
 Everything that draws pixels in this game is in one file (`index.html`), driven by the tokens in
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v105 (`smug-v1`) — SMUG rebrand: S-bubble mark (outline ≥40px / solid <40px), SMUG wordmark, legacy knowit_* keys untouched.
+Last updated: v104 (`knowit-v104`) — Review Answers always opens on Q1 when entered from 'Review answers ›' (tile taps still open their own index).
 
 ---
 
@@ -100,12 +100,11 @@ the tokens above. They exist so old rules keep working; **new rules use the sema
 | Token | Stack | Used for |
 |---|---|---|
 | `--font-sans` | `'Lexend', -apple-system, BlinkMacSystemFont, sans-serif` | Everything |
-| `--font-display` | `'Lexend Zetta', sans-serif` | **Only** the `SMUG` wordmark (home lockup, results/review headers, boot screen) |
+| `--font-display` | `'Lexend Zetta', sans-serif` | **Only** the `KNOWIT` wordmark (home lockup, results/review headers, boot screen) |
 | `--font-mono` / `--font-telemetry` | alias of `--font-sans` | Kept for compatibility; no separate mono face |
 
 Lexend is loaded at **400 and 700 only**. Lexend Zetta is a base64 `@font-face` inside the file so
-the wordmark is correct on first paint and offline. Its embedded latin subset contains every
-basic Latin glyph including **S, M, U, G**.
+the wordmark is correct on first paint and offline.
 
 ### 4.2 Scale
 
@@ -150,34 +149,6 @@ streak counters, stat chips, share meta.
 
 ---
 
-### 4.7 Brand mark & wordmark
-
-- **Wordmark:** `SMUG` — Lexend Zetta, weight **700**, spacing **0.04em**, `--text-primary`
-  (or inherited header ink). The embedded Lexend Zetta 700 woff2 subset includes every basic
-  Latin glyph (S, M, U, G included), so the wordmark never falls back. Used on Landing, boot,
-  Summary, Review and Brainprint lockups; product prose is *Smug*.
-- **Mark geometry:** the supplied S-bubble path (48×48 viewBox, tilted bubble ring + solid S,
-  sharp upper-right smirk tip). **Never redraw, re-trace, round, simplify or reorder it.** The
-  outline version keeps all three subpaths; the solid version keeps only the outer contour and
-  the S subpath (inner contour dropped), with every coordinate untouched.
-- **Two variants, one geometry:**
-  - **Outline** (`#smug-symbol-outline`, `assets/smug-symbol.svg`): all three subpaths in the
-    brand gradient — used at **40px and larger** (Landing hero, 72px boot mark, OG image, print).
-  - **Solid** (`#smug-symbol-solid`, `assets/smug-symbol-solid.svg`): outer contour in the brand
-    gradient + S subpath in `--on-brand` (`#140F12`) — used **under 40px** (24px header lockups,
-    favicon, app icons, Brainprint PNG card).
-- **Colour:** the existing brand gradient reused verbatim as `smug-grad`
-  (`linearGradient` `x1="12%" y1="8%" x2="88%" y2="92%"`, objectBoundingBox; stops
-  `#FF6EB4` 0%, `#F454B0` 50%, `#A855F7` 100%). Never flat `#FF5A8C`.
-- **Assets:** inline `<symbol>`s in `index.html` (one definition, `<use>` everywhere,
-  `aria-hidden` beside the wordmark); standalone SVGs under `assets/`; favicon SVG + PNG/ICO,
-  192/512/maskable/apple icons rendered from the solid variant on `--bg-canvas` (`#140F12`),
-  mark ≈65% of icon width (maskable 56% to stay inside the 80% safe circle); Apple touch icon
-  fully opaque.
-- **Naming note:** the product is **Smug**. `knowit_*` localStorage keys, the `knowit-stats`
-  worker, the D1/KV binding names and the GitHub repo path are legacy and intentionally unchanged
-  so existing devices and links keep working.
-
 ## 5. Corner radii
 
 | Value | Token | Where |
@@ -187,7 +158,7 @@ streak counters, stat chips, share meta.
 | 16px | `--radius` | Cards, the Brainprint bridge bar |
 | 20px | — | Modals and the bottom sheet |
 | 999 / 9999px | — | Pills: category, redeem, untimed, switches, progress capsule |
-| 50% | — | Switch thumb |
+| 50% | — | Switch thumb, logo roundel |
 | 0 | — | Full-bleed strips, list rows |
 
 ---
@@ -276,10 +247,10 @@ compact subject names — `Science`, `Geography`, `History`, `Sports`, `Pop`, `A
   the tap, never on load. Reminders are anonymous - the push endpoint is the identity.
 - **Bottom sheet** (Settings): anchored bottom, full width to 480px, top radius 20, 1px top border,
   padding `12px 20px max(24px, env(safe-area-inset-bottom))`, 36×4 drag handle, title row
-  (24px solid Smug mark + 8px + 20/700 title, 40×40 `.icon-btn` ✕ on the right), then rows of `16px 0` with
+  (24px brain + 8px + 20/700 title, 40×40 `.icon-btn` ✕ on the right), then rows of `16px 0` with
   `rgba(255,255,255,.08)` dividers.
 - **Dialog** (Backup, Auth): centred, max 340–360px, radius 20, internal header with the same
-  24px solid Smug mark + title lockup and the same 40×40 `.icon-btn` ✕.
+  24px brain + title lockup and the same 40×40 `.icon-btn` ✕.
 - **Challenge invite** (`#duel-modal`): centred dialog — eyebrow pill `⚔ CHALLENGE · #N` (28px
   tall, radius 999, surface-subtle, 14/700 uppercase secondary with a pink swords glyph), the
   challenger line (`Maya scored 130` 20/700 over `Smug. · 1m 16s · beat them` 14/400 secondary),
@@ -292,13 +263,13 @@ compact subject names — `Science`, `Geography`, `History`, `Sports`, `Pop`, `A
 Single 60px row, two clusters:
 
 ```
-[mark 24] [mode label 14] [inventory]        [score chip] [close 40]
+[brain 24] [mode label 14] [inventory]        [score chip] [close 40]
 ```
 
-- **Header chrome, every screen:** the brand mark is `smug-symbol-solid` at exactly **24×24**, in
-  a **brand lockup** with an 8px gap to the `SMUG` wordmark wherever the wordmark appears
-  (Landing, Unified Summary, Review, Brainprint, Settings, Backup). In Gameplay the 24px mark
-  stands alone as the home/exit anchor (`#hdr-home`, same confirm path as ✕).
+- **Header chrome, every screen:** the brand mark is `knowit-symbol` at exactly **24×24**
+  (`--accent-brand`), in a **brand lockup** with an 8px gap to the KNOWIT wordmark wherever the
+  wordmark appears (Landing, Unified Summary, Review, Brainprint, Settings, Backup). In Gameplay
+  the 24px brain stands alone as the home/exit anchor (`#hdr-home`, same confirm path as ✕).
 - **Utility buttons:** every top-right header control (Settings gear, all ✕ closes) is the same
   `icon-btn`: **40×40**, radius **12**, `--bg-surface`, 1px `--border-subtle`, 16/700 glyph,
   inline-flex centred, 8px gap from the streak pill. No bare unboxed glyphs, no circles.
@@ -456,7 +427,7 @@ to `openReviewCarousel()`/`closeReviewCarousel()`; the legacy duplicate-id `#rev
 Opening populates scrubber, meta/card and dock **before** `showScreen('review')` flips `.active`,
 and defaults to **Q1 (index 0)** when no explicit index is passed (tile/strip taps pass their own).
 
-- **Header** (`padding: 0 16px`): 24×24 solid Smug mark + 8px gap + `SMUG` (Lexend Zetta
+- **Header** (`padding: 0 16px`): 24×24 pink-to-orchid mark + 8px gap + `KNOWIT` (Lexend Zetta
   16/700, 0.04em) left, 40×40 radius-12 `✕` right. No eyebrow/label.
 - **Scrubber** (`.rv-scrubber-pad` 16px gutters, 8px below header): the unified 16px rubric grid of
   §7.8 (8px gap, padding 4px 0 for the ring runway). Every tile carries its 12px glyph; the active tile

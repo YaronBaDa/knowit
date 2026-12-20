@@ -1,17 +1,10 @@
-# SMUG — handover
+# KNOWIT — handover
 
-Last updated **2026-12-20** · last code commit **`2e69098`** · service worker **`smug-v1`** · Day 33 of 150.
+Last updated **2026-12-18** · last code commit **`b0fa4d1`** · service worker **`knowit-v104`** · Day 31 of 150.
 
 A daily general-knowledge game: ten questions, one set a day, the same set for everyone, plus an
 endless mode as a 100-anchored rating run with three bets. It is one HTML file served statically, with a Cloudflare Worker for
 anonymous score aggregates, optional email accounts, and push reminders.
-
-
-> **Naming:** the product is **Smug**. The `knowit_*` localStorage keys, the `knowit-stats` worker,
-> the `knowit-users` D1 database, the KV/D1 bindings and the GitHub repo name are legacy and
-> intentionally unchanged so existing player data, installs and share links keep working. The
-> player-facing guide is [`SMUG_GAME_GUIDE.md`](SMUG_GAME_GUIDE.md); the design rules are
-> [`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md).
 
 ---
 
@@ -24,9 +17,7 @@ anonymous score aggregates, optional email accounts, and push reminders.
 | Worker | https://knowit-stats.ybachmandagan.workers.dev |
 | Push / accounts | same worker, `/push/*` and `/auth/*` |
 | Design rules | `DESIGN-SYSTEM.md` (normative — read before any UI change) |
-| Domain migration plan | `DOMAIN_MIGRATION.md` (do not migrate until the domain is bought) |
-| Player guide | `SMUG_GAME_GUIDE.md` |
-| Domain (not yet attached) | smug.game is the target; see `DOMAIN_MIGRATION.md`. (Earlier plan fadeagain.com is not used.) |
+| Domain (not yet attached) | fadeagain.com, registrar Spaceship |
 
 **Status right now:** site live and current. Worker deployed and **configured for push**
 (`/push/health` → `{"ok":true}`). Worker is **one version behind the repo** — `/push/status` returns
@@ -61,7 +52,7 @@ git add index.html sw.js && git commit -m "…" && git push origin main
 
 Rules that are not optional:
 
-1. **Every `index.html` change bumps `CACHE` in `sw.js`** (`smug-vNN`, currently `smug-v1`). Without it,
+1. **Every `index.html` change bumps `CACHE` in `sw.js`** (`knowit-vNN`, currently v78). Without it,
    returning players keep the old shell.
 2. **GitHub Pages CDN caches `index.html` for ~10 minutes.** Verify the real content with a
    cache-buster (`…/index.html?t=NN`) or the Contents API — never by reloading the bare URL.

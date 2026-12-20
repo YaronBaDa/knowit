@@ -1,8 +1,6 @@
 {
-  "id": "./",
-  "name": "Smug: Daily Trivia",
-  "short_name": "Smug",
-  "description": "Smug is a daily 10-question trivia game. Bet on your answers. Get Smug or get humbled.",
+  "name": "KNOWIT",
+  "short_name": "KNOWIT",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -37,12 +35,6 @@
       "src": "favicon.png",
       "sizes": "64x64",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]

@@ -2,57 +2,37 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>window.SMUG_SITE_URL = "https://yaronbada.github.io/knowit/";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#140F12">
-<meta name="description" content="Smug is a daily 10-question trivia game. Bet on your answers. Get Smug or get humbled.">
+<meta name="description" content="KNOWIT — a daily 10-question trivia game. Same set for everyone, once a day. Bet on your answers, beat the clock, and challenge your friends.">
 <link rel="canonical" href="https://yaronbada.github.io/knowit/">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="https://yaronbada.github.io/knowit/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="https://yaronbada.github.io/knowit/favicon.png">
+<link rel="apple-touch-icon" href="https://yaronbada.github.io/knowit/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Smug">
 <!-- Analytics: first-party counters on the worker (POST /event), no third-party script unless
      PLAUSIBLE_DOMAIN is set below. Every call goes through track(). -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Smug">
-<meta property="og:title" content="Smug: Daily Trivia">
-<meta property="og:description" content="Smug is a daily 10-question trivia game. Bet on your answers. Get Smug or get humbled.">
+<meta property="og:site_name" content="KNOWIT">
+<meta property="og:title" content="KNOWIT — Daily Trivia">
+<meta property="og:description" content="10 questions. Once a day. Same set for everyone. Can you beat my score?">
 <meta property="og:image" content="https://yaronbada.github.io/knowit/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://yaronbada.github.io/knowit/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Smug: Daily Trivia">
-<meta name="twitter:description" content="Smug is a daily 10-question trivia game. Bet on your answers. Get Smug or get humbled.">
+<meta name="twitter:title" content="KNOWIT — Daily Trivia">
+<meta name="twitter:description" content="10 questions. Once a day. Same set for everyone. Can you beat my score?">
 <meta name="twitter:image" content="https://yaronbada.github.io/knowit/og-image.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap" rel="stylesheet">
-<title>Smug: Daily Trivia</title>
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":["WebApplication","Game"],"name":"Smug: Daily Trivia","description":"Smug is a daily 10-question trivia game. Bet on your answers. Get Smug or get humbled.","applicationCategory":"GameApplication","genre":"Trivia","url":"https://yaronbada.github.io/knowit/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
-</script>
-<script>
-(function () {
-  // Canonical site URL lives in window.SMUG_SITE_URL (head); keep runtime metadata in sync with it.
-  var u = window.SMUG_SITE_URL; if (!u) return;
-  var abs = function (p) { return u.replace(/\/$/, '/') + p; };
-  var set = function (sel, attr, val) { var el = document.querySelector(sel); if (el) el.setAttribute(attr, val); };
-  set('link[rel="canonical"]', 'href', u);
-  set('meta[property="og:url"]', 'content', u);
-  set('meta[property="og:image"]', 'content', abs('og-image.png'));
-  set('meta[name="twitter:image"]', 'content', abs('og-image.png'));
-  var ld = document.querySelector('script[type="application/ld+json"]');
-  if (ld) { try { var o = JSON.parse(ld.textContent); o.url = u; ld.textContent = JSON.stringify(o); } catch (e) {} }
-})();
-</script>
+<title>KNOWIT</title>
 <style>
-/* Lexend Zetta 700 (latin subset incl. S M U G) is embedded: the SMUG wordmark must never fall
-   back to a system face on first paint or offline. ~15KB woff2, base64. */
+/* Lexend Zetta 700 (latin) is embedded: the KNOWIT wordmark must never fall back to a
+   system face on first paint or offline. ~15KB woff2, base64. */
 @font-face {
   font-family: 'Lexend Zetta';
   font-style: normal;
@@ -86,7 +66,7 @@
   --accent-bet: #E0A855;
   --accent-brand: #F454B0;
 
-  /* Brand gradient system — Pink → Orchid */
+  /* Brand gradient system — Brainy Pink → Orchid */
   --brand-grad: linear-gradient(135deg, #FF6EB4 0%, #F454B0 50%, #A855F7 100%);
   --brand-grad-h: linear-gradient(90deg, #FF6EB4 0%, #F454B0 50%, #A855F7 100%);
   --brand-cta-grad: linear-gradient(135deg, #FF63B1 0%, #E13C9D 100%);
@@ -216,7 +196,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 @media (prefers-reduced-motion: reduce) { .boot { transition: none; } }
 
-/* Logo mark — Smug S-bubble symbol (outline for >=40px, solid for <40px) */
+/* Logo mark — knowit-symbol (transparent container, brain silhouette) */
 .logo-mark {
   display: flex; align-items: center; justify-content: center;
   width: 76px; height: 76px;
@@ -1799,22 +1779,18 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 </style>
 </head>
 <body>
-<!-- Smug S-bubble mark (source: assets/smug-symbol.svg; solid variant for <40px) -->
-<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs><linearGradient id="smug-grad" x1="12%" y1="8%" x2="88%" y2="92%"><stop offset="0%" stop-color="#FF6EB4"/><stop offset="50%" stop-color="#F454B0"/><stop offset="100%" stop-color="#A855F7"/></linearGradient></defs></svg>
+<!-- knowit-symbol: brain mark (source: knowit-brain.svg) -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs><linearGradient id="knowit-grad" x1="12%" y1="8%" x2="88%" y2="92%"><stop offset="0%" stop-color="#FF6EB4"/><stop offset="50%" stop-color="#F454B0"/><stop offset="100%" stop-color="#A855F7"/></linearGradient></defs></svg>
 <svg style="display:none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-  <symbol id="smug-symbol-outline" viewBox="0 0 48 48">
-    <path fill="url(#smug-grad)" d="M23.7736 2C26.1351 2.00004 28.4548 2.19225 30.6681 2.65527L30.6661 2.65625C32.5262 3.04059 34.3495 3.56355 36.0695 4.27441L36.0704 4.27246C36.1409 4.30028 36.211 4.33117 36.2814 4.35938L36.2804 4.36035C37.6062 4.89181 38.9143 5.48821 40.1046 6.17773L48.0001 10.752L43.2726 18.5439L43.0001 18.9912C43.0576 19.0699 43.1158 19.1484 43.172 19.2285C43.1757 19.2337 43.18 19.2399 43.2316 19.3115H43.2296C45.3062 22.287 45.8585 25.6212 45.8585 28.3994L45.8439 29.1221C45.6956 32.7257 44.4306 36.194 41.8741 39.0635C39.5116 41.7152 36.5421 43.4513 33.4093 44.5186C30.377 45.5515 27.1909 46 23.9513 46C21.2731 46 18.6705 45.7821 16.1788 45.2979L16.1115 45.2852L16.046 45.2705C13.8329 44.8056 11.7097 44.2014 9.70911 43.4287L9.66321 43.4111C8.41508 42.9212 7.21752 42.4108 6.07727 41.877L4.95715 41.335C0.539155 39.131 -1.25709 33.7639 0.944458 29.3447L2.79504 25.6299C1.98184 23.7994 1.57358 21.8763 1.51477 19.9502L1.50793 19.457L1.51672 18.9033C1.60626 16.1659 2.36739 13.4336 3.97766 10.9639C3.98616 10.9507 3.99453 10.9379 4.00305 10.9248C4.01124 10.9123 4.01825 10.8982 4.02649 10.8857C5.54947 8.55649 7.56315 6.75038 9.83508 5.41699L9.86731 5.39746L9.90051 5.37891C11.9952 4.17324 14.2457 3.34729 16.5636 2.81836V2.81641C16.5871 2.8108 16.6113 2.8073 16.6349 2.80176C16.6525 2.7978 16.67 2.79201 16.6876 2.78809C18.9981 2.24851 21.37 2 23.7736 2ZM23.7736 6.47168C21.6421 6.47168 19.58 6.69536 17.6046 7.16602C15.6463 7.60908 13.8087 8.29074 12.1388 9.25195L12.1222 9.26172L12.1075 9.27051C10.3627 10.2945 8.87705 11.645 7.76868 13.3467C6.62131 15.0835 6.06169 17.0301 5.99622 19.0518L5.98938 19.457C5.98943 21.3564 6.44602 23.2016 7.43567 24.876L7.46106 24.9199C7.58574 25.1254 7.71825 25.3248 7.85461 25.5195L4.9552 31.3408C3.85469 33.5502 4.75237 36.2332 6.96106 37.335L7.98254 37.8281C9.02534 38.3163 10.1332 38.7905 11.3038 39.25L11.3156 39.2539L11.3273 39.2588L11.9865 39.5059C13.5415 40.0657 15.2068 40.5252 16.9698 40.8955L17.0031 40.9023L17.0353 40.9092L17.8546 41.0566C19.7813 41.3766 21.8177 41.5283 23.9513 41.5283C26.7783 41.5283 29.4658 41.1366 31.962 40.2861C34.5082 39.4186 36.7688 38.0614 38.5236 36.0918C40.3395 34.0534 41.2586 31.5905 41.3663 28.9336L41.3771 28.3994C41.377 26.1661 40.9276 23.83 39.5411 21.8516H39.5431C38.9354 20.9737 38.2193 20.2119 37.4113 19.5674L41.8029 12.332L37.8556 10.0459L37.4738 9.83008C36.5941 9.34953 35.6001 8.90112 34.5265 8.47363C33.0735 7.85681 31.4681 7.38622 29.7472 7.03125C27.8998 6.64485 25.8981 6.47172 23.7736 6.47168ZM24.4718 10.9502C26.0794 10.9841 27.5317 11.137 28.8282 11.4082L29.3839 11.5283C30.6593 11.8178 31.7888 12.1707 32.7716 12.5879C33.9189 13.041 34.8636 13.4828 35.6046 13.9121L32.4142 19.1709C31.6256 18.7894 30.7048 18.4674 29.6534 18.2051C28.6258 17.9428 27.5736 17.7398 26.4982 17.5967C25.4227 17.4298 24.4063 17.3467 23.4503 17.3467C22.5422 17.3467 21.7288 17.3939 21.0118 17.4893C20.2951 17.5608 19.7213 17.7167 19.2911 17.9551C18.8852 18.1697 18.6809 18.491 18.6808 18.9199C18.6808 19.3014 18.9084 19.6008 19.3624 19.8154L19.5382 19.8926C19.959 20.0673 20.4626 20.1958 21.048 20.2793C21.741 20.3747 22.435 20.4465 23.1281 20.4941C23.8448 20.518 24.4422 20.5529 24.92 20.6006C26.3542 20.7198 27.7774 20.8869 29.1876 21.1016C30.6212 21.2923 31.9118 21.6381 33.0587 22.1387C34.2298 22.6395 35.1615 23.3921 35.8546 24.3936C36.5477 25.3712 36.8956 26.7064 36.8956 28.3994L36.8878 28.7451C36.8206 30.4551 36.2502 31.9139 35.1749 33.1211L34.9542 33.3594C33.8311 34.5302 32.351 35.4287 30.5138 36.0547L30.1437 36.1758C28.2795 36.7628 26.2147 37.0566 23.9513 37.0566L23.1359 37.0479C21.2514 37.0087 19.5038 36.8324 17.8937 36.5195C16.0772 36.138 14.4273 35.6612 12.9454 35.0889C11.4874 34.5165 10.1601 33.9321 8.96497 33.3359L12.0128 27.2188C14.2835 28.4588 16.5424 29.3538 18.7892 29.9023C20.755 30.3822 22.5108 30.6519 24.0558 30.7119L24.7052 30.7246C25.1831 30.7246 25.7334 30.701 26.3546 30.6533C26.9998 30.6056 27.5613 30.4743 28.0392 30.2598C28.5172 30.0213 28.7559 29.6275 28.756 29.0791C28.7559 28.8172 28.673 28.6023 28.506 28.4355C28.3387 28.2448 28.0753 28.0899 27.7169 27.9707C27.3584 27.8515 26.9042 27.7551 26.3546 27.6836C25.8288 27.5882 25.195 27.5174 24.4542 27.4697C23.7135 27.3982 22.865 27.3264 21.9093 27.2549C20.1885 27.1357 18.6221 26.8854 17.212 26.5039C15.8258 26.0985 14.6299 25.5735 13.6261 24.9297C12.6224 24.2859 11.8447 23.5106 11.295 22.6045C10.8142 21.7909 10.5437 20.8857 10.4835 19.8896L10.4718 19.457C10.4718 18.0739 10.8178 16.8569 11.5109 15.8076C12.2039 14.7347 13.1603 13.8403 14.379 13.125C15.6218 12.4097 17.0444 11.8723 18.6456 11.5146C20.247 11.1331 21.9571 10.9434 23.7736 10.9434L24.4718 10.9502Z"/>
-  </symbol>
-  <symbol id="smug-symbol-solid" viewBox="0 0 48 48">
-    <path fill="url(#smug-grad)" d="M23.7736 2C26.1351 2.00004 28.4548 2.19225 30.6681 2.65527L30.6661 2.65625C32.5262 3.04059 34.3495 3.56355 36.0695 4.27441L36.0704 4.27246C36.1409 4.30028 36.211 4.33117 36.2814 4.35938L36.2804 4.36035C37.6062 4.89181 38.9143 5.48821 40.1046 6.17773L48.0001 10.752L43.2726 18.5439L43.0001 18.9912C43.0576 19.0699 43.1158 19.1484 43.172 19.2285C43.1757 19.2337 43.18 19.2399 43.2316 19.3115H43.2296C45.3062 22.287 45.8585 25.6212 45.8585 28.3994L45.8439 29.1221C45.6956 32.7257 44.4306 36.194 41.8741 39.0635C39.5116 41.7152 36.5421 43.4513 33.4093 44.5186C30.377 45.5515 27.1909 46 23.9513 46C21.2731 46 18.6705 45.7821 16.1788 45.2979L16.1115 45.2852L16.046 45.2705C13.8329 44.8056 11.7097 44.2014 9.70911 43.4287L9.66321 43.4111C8.41508 42.9212 7.21752 42.4108 6.07727 41.877L4.95715 41.335C0.539155 39.131 -1.25709 33.7639 0.944458 29.3447L2.79504 25.6299C1.98184 23.7994 1.57358 21.8763 1.51477 19.9502L1.50793 19.457L1.51672 18.9033C1.60626 16.1659 2.36739 13.4336 3.97766 10.9639C3.98616 10.9507 3.99453 10.9379 4.00305 10.9248C4.01124 10.9123 4.01825 10.8982 4.02649 10.8857C5.54947 8.55649 7.56315 6.75038 9.83508 5.41699L9.86731 5.39746L9.90051 5.37891C11.9952 4.17324 14.2457 3.34729 16.5636 2.81836V2.81641C16.5871 2.8108 16.6113 2.8073 16.6349 2.80176C16.6525 2.7978 16.67 2.79201 16.6876 2.78809C18.9981 2.24851 21.37 2 23.7736 2Z"/>
-    <path fill="#140F12" d="M24.4718 10.9502C26.0794 10.9841 27.5317 11.137 28.8282 11.4082L29.3839 11.5283C30.6593 11.8178 31.7888 12.1707 32.7716 12.5879C33.9189 13.041 34.8636 13.4828 35.6046 13.9121L32.4142 19.1709C31.6256 18.7894 30.7048 18.4674 29.6534 18.2051C28.6258 17.9428 27.5736 17.7398 26.4982 17.5967C25.4227 17.4298 24.4063 17.3467 23.4503 17.3467C22.5422 17.3467 21.7288 17.3939 21.0118 17.4893C20.2951 17.5608 19.7213 17.7167 19.2911 17.9551C18.8852 18.1697 18.6809 18.491 18.6808 18.9199C18.6808 19.3014 18.9084 19.6008 19.3624 19.8154L19.5382 19.8926C19.959 20.0673 20.4626 20.1958 21.048 20.2793C21.741 20.3747 22.435 20.4465 23.1281 20.4941C23.8448 20.518 24.4422 20.5529 24.92 20.6006C26.3542 20.7198 27.7774 20.8869 29.1876 21.1016C30.6212 21.2923 31.9118 21.6381 33.0587 22.1387C34.2298 22.6395 35.1615 23.3921 35.8546 24.3936C36.5477 25.3712 36.8956 26.7064 36.8956 28.3994L36.8878 28.7451C36.8206 30.4551 36.2502 31.9139 35.1749 33.1211L34.9542 33.3594C33.8311 34.5302 32.351 35.4287 30.5138 36.0547L30.1437 36.1758C28.2795 36.7628 26.2147 37.0566 23.9513 37.0566L23.1359 37.0479C21.2514 37.0087 19.5038 36.8324 17.8937 36.5195C16.0772 36.138 14.4273 35.6612 12.9454 35.0889C11.4874 34.5165 10.1601 33.9321 8.96497 33.3359L12.0128 27.2188C14.2835 28.4588 16.5424 29.3538 18.7892 29.9023C20.755 30.3822 22.5108 30.6519 24.0558 30.7119L24.7052 30.7246C25.1831 30.7246 25.7334 30.701 26.3546 30.6533C26.9998 30.6056 27.5613 30.4743 28.0392 30.2598C28.5172 30.0213 28.7559 29.6275 28.756 29.0791C28.7559 28.8172 28.673 28.6023 28.506 28.4355C28.3387 28.2448 28.0753 28.0899 27.7169 27.9707C27.3584 27.8515 26.9042 27.7551 26.3546 27.6836C25.8288 27.5882 25.195 27.5174 24.4542 27.4697C23.7135 27.3982 22.865 27.3264 21.9093 27.2549C20.1885 27.1357 18.6221 26.8854 17.212 26.5039C15.8258 26.0985 14.6299 25.5735 13.6261 24.9297C12.6224 24.2859 11.8447 23.5106 11.295 22.6045C10.8142 21.7909 10.5437 20.8857 10.4835 19.8896L10.4718 19.457C10.4718 18.0739 10.8178 16.8569 11.5109 15.8076C12.2039 14.7347 13.1603 13.8403 14.379 13.125C15.6218 12.4097 17.0444 11.8723 18.6456 11.5146C20.247 11.1331 21.9571 10.9434 23.7736 10.9434L24.4718 10.9502Z"/>
+  <symbol id="knowit-symbol" viewBox="0 0 48 48">
+    <path fill="url(#knowit-grad)" d="M30.5459 0C35.7569 0.000192135 40.1123 3.65456 41.1943 8.54004C43.9905 10.5152 45.8182 13.7704 45.8184 17.4541C45.8184 18.7214 45.5995 19.9378 45.2021 21.0693C46.9412 23.0019 47.9999 25.5588 48 28.3633C48 31.9318 46.2867 35.1005 43.6377 37.0908H43.6367C43.6367 43.1157 38.7524 47.9999 32.7275 48C29.1587 48 25.9903 46.2861 24 43.6367C22.0097 46.2861 18.8412 48 15.2725 48C9.43598 47.9998 4.67013 43.4162 4.37793 37.6523L4.36328 37.0908C1.71393 35.1005 0 31.9321 0 28.3633C8.92571e-05 25.5586 1.05951 23.0019 2.79883 21.0693C2.4014 19.9377 2.18164 18.7215 2.18164 17.4541C2.18179 13.7701 4.01005 10.5151 6.80664 8.54004C7.88876 3.65465 12.2431 0.000167611 17.4541 0C19.9099 0 22.1768 0.811214 24 2.18066C25.8232 0.811229 28.0901 0 30.5459 0ZM20.4297 8.36914C17.3998 8.36936 14.4771 9.54869 11.7695 11.2979L8.49902 13.4102L11.2168 18.8945C10.5936 22.5266 10.1555 25.1899 9.91211 26.8564C9.64071 28.7145 9.46875 30.3352 9.46875 31.5801C9.46881 33.4547 9.82362 35.8225 11.4854 37.6562L11.6504 37.832C13.3821 39.6147 15.6828 40.0663 17.5586 40.0664C19.9044 40.0664 22.0649 39.3141 23.8945 37.876C24.4454 38.3556 25.0675 38.7766 25.7666 39.1104C25.7743 39.1141 25.7823 39.1174 25.79 39.1211C25.7991 39.1254 25.8083 39.1295 25.8174 39.1338C27.2106 39.7978 28.6938 40.0361 30.1133 40.0361C31.4888 40.0361 32.808 39.7114 34.0166 39.2422L34.0176 39.2432C34.0318 39.2379 34.0453 39.23 34.0596 39.2246C34.0727 39.2194 34.0874 39.2161 34.1006 39.2109L34.0996 39.21C35.2832 38.7612 36.5412 38.1043 37.5674 37.0781L41.2158 33.4297L37.0107 30.4365C37.0074 30.434 36.9931 30.4227 36.9678 30.4004C36.9372 30.3735 36.8923 30.3324 36.8369 30.2744C36.7245 30.1566 36.5771 29.9828 36.3984 29.7373C36.0351 29.2381 35.6033 28.525 35.1162 27.5508C34.6199 26.5476 34.1366 25.4076 33.6689 24.125C34.2171 23.6904 34.7225 23.2548 35.1797 22.8164L35.1807 22.8154C37.0625 21.0099 38.7841 18.5592 38.7842 15.5127C38.7841 13.85 38.3116 11.842 36.6729 10.3164L36.6758 10.3154C36.6547 10.2952 36.6316 10.2767 36.6104 10.2568C36.5865 10.2352 36.5634 10.2119 36.5391 10.1904L36.5371 10.1914C34.9447 8.75041 32.9777 8.40043 31.4268 8.40039C30.2189 8.40044 29.0479 8.62027 27.9346 9.00195C26.9778 9.31198 26.0547 9.73536 25.168 10.2432C23.8727 8.93562 22.2326 8.43792 20.7549 8.37598L20.4297 8.36914ZM20.4297 12.7334C21.9976 12.7334 22.7821 13.6905 22.7822 15.6045C22.7821 16.0526 22.6603 16.9694 22.416 18.3535C22.192 19.7178 21.9374 21.1543 21.6523 22.6611C21.6374 22.7412 21.6221 22.8205 21.6074 22.8994L22.9355 21.9268C23.872 21.2346 24.6768 20.5219 25.3486 19.7891C26.0202 19.0564 26.5289 18.3334 26.875 17.6211C27.178 16.9974 27.3489 16.3963 27.3867 15.8193L27.3955 15.5742C27.3955 15.1059 27.3133 14.6264 27.1504 14.1377C27.9037 13.6898 28.638 13.3538 29.3506 13.1299C30.0629 12.8858 30.7551 12.7637 31.4268 12.7637L31.7891 12.7744C32.6062 12.8256 33.2286 13.0562 33.6562 13.4658C34.1653 13.9138 34.4199 14.5965 34.4199 15.5127C34.4198 16.8362 33.6669 18.2213 32.1602 19.667C31.2555 20.5344 30.0396 21.4527 28.5166 22.4258C29.3286 25.1551 30.2285 27.5143 31.2139 29.5029C32.3337 31.7425 33.4227 33.2397 34.4814 33.9932C34.0335 34.441 33.3714 34.8276 32.4961 35.1533C31.6206 35.4994 30.8259 35.6728 30.1133 35.6729C29.1565 35.6728 28.3418 35.5093 27.6699 35.1836C27.0185 34.8782 26.4377 34.3688 25.9287 33.6562C25.4402 32.9234 24.9722 31.9258 24.5244 30.6641L22.7607 25.6846L20.9209 26.6787C20.8546 27.0537 20.7915 27.404 20.7354 27.7305C20.5317 29.0335 20.4297 29.9609 20.4297 30.5107C20.4297 31.447 20.4922 32.2005 20.6143 32.7705C20.7568 33.3406 21.0015 33.8598 21.3477 34.3281C20.248 35.2445 18.984 35.7031 17.5586 35.7031C16.2557 35.703 15.3092 35.377 14.7188 34.7256C14.1283 34.074 13.8321 33.0256 13.832 31.5801C13.832 30.6638 13.9648 29.2993 14.2295 27.4873C14.4942 25.675 15.0044 22.5892 15.7578 18.2314L14.1377 14.9629C16.4384 13.4766 18.5361 12.7336 20.4297 12.7334Z"/>
   </symbol>
 </svg>
 <!-- Boot lockup: covers the parse of the single-file app, then fades. The wordmark is
      drawn with the embedded Lexend Zetta face, so it never shows a fallback. -->
 <div class="boot" id="boot" aria-hidden="true">
-  <span class="boot-mark"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#smug-symbol-outline"></use></svg></span>
-  <span class="boot-word">SMUG</span>
+  <span class="boot-mark"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg></span>
+  <span class="boot-word">KNOWIT</span>
 </div>
 <canvas id="confetti-canvas"></canvas>
 <div id="app">
@@ -1823,8 +1799,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   <div id="screen-landing" class="screen active">
     <div class="game-header app-bar" id="landing-header">
       <div class="brand-lockup">
-        <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#smug-symbol-solid"></use></svg></span>
-        <span class="hub-wordmark">SMUG</span>
+        <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg></span>
+        <span class="hub-wordmark">KNOWIT</span>
       </div>
       <div class="header-tools">
         <button class="untimed-pill" id="header-untimed-pill" type="button" hidden>
@@ -1841,10 +1817,10 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
     <div class="landing-body" id="landing-body">
       <!-- pre-completion hero -->
       <div class="logo-mark" aria-hidden="true">
-        <svg viewBox="0 0 48 48" role="img" aria-label="SMUG" preserveAspectRatio="xMidYMid meet"><use href="#smug-symbol-outline"></use></svg>
+        <svg viewBox="0 0 48 48" role="img" aria-label="KNOWIT" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg>
       </div>
-      <h2>SMUG</h2>
-      <p class="landing-tagline">Be smug. Or be humbled.</p>
+      <h2>KNOWIT</h2>
+      <p class="landing-tagline">10 daily trivia questions.<br>Same set for everyone.</p>
 
       <div class="stats-bar" id="landing-stats"></div>
 
@@ -1868,7 +1844,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   <div id="screen-playing" class="screen">
     <div class="game-header">
       <div class="header-status">
-        <button class="hdr-mark" id="hdr-home" type="button" aria-label="Home"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#smug-symbol-solid"></use></svg></button>
+        <button class="hdr-mark" id="hdr-home" type="button" aria-label="Home"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#knowit-symbol"></use></svg></button>
         <div class="meta" id="header-meta">#1020 · Q1/10</div>
         <div class="header-pips" id="header-pips" role="img" aria-label="3 bets left" style="display:none;"></div>
       </div>
@@ -1931,9 +1907,9 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
     <div class="game-header">
       <div class="hub-brand">
         <span class="logo-mark-sm" aria-hidden="true">
-          <svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#smug-symbol-solid"></use></svg>
+          <svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg>
         </span>
-        <h1 class="hub-wordmark" id="result-title">SMUG</h1>
+        <h1 class="hub-wordmark" id="result-title">KNOWIT</h1>
       </div>
       <div class="result-tools" id="result-tools">
         <span class="untimed-pill streak-pill" id="result-streak" style="display:none;">
@@ -2066,8 +2042,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   <div id="screen-review" class="screen">
     <div class="rv-head">
       <span class="rv-left">
-        <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#smug-symbol-solid"></use></svg></span>
-        <span class="rv-word">SMUG</span>
+        <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg></span>
+        <span class="rv-word">KNOWIT</span>
       </span>
       <button class="icon-btn rv-close" id="rv-close" type="button" aria-label="Close review">✕</button>
     </div>
@@ -2108,7 +2084,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
     <div class="modal-card bk-card" role="dialog" aria-modal="true" aria-labelledby="backup-title">
       <div class="bk-head">
         <div class="bk-title-row">
-          <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#smug-symbol-solid"></use></svg></span>
+          <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg></span>
           <div class="backup-title" id="backup-title">Move to a new phone</div>
         </div>
         <button class="icon-btn bk-close" id="backup-close" type="button" aria-label="Close">✕</button>
@@ -2130,12 +2106,12 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
           </div>
           <textarea class="backup-code" id="backup-code" readonly rows="2" placeholder="Your code appears here"></textarea>
           <div class="backup-hint" id="backup-hint"></div>
-          <p class="bk-foot">Then open Smug on the new phone and tap Receive.</p>
+          <p class="bk-foot">Then open KNOWIT on the new phone and tap Receive.</p>
         </section>
 
         <section class="bk-group" id="bk-panel-put" role="tabpanel" aria-labelledby="bk-tab-put" hidden>
           <div class="bk-step">Step 2 of 2 · On the new phone</div>
-          <p class="bk-line">On the new phone, open Smug, tap Move to a new phone, paste the code and hit Restore.</p>
+          <p class="bk-line">On the new phone, open KNOWIT, tap Move to a new phone, paste the code and hit Restore.</p>
           <textarea class="backup-code" id="backup-input" rows="2" placeholder="Paste the code here"></textarea>
           <div class="backup-hint" id="backup-hint-put"></div>
           <button class="btn-primary bk-restore" id="backup-restore" type="button">Restore progress</button>
@@ -2148,7 +2124,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-head">
         <div class="bk-title-row">
-          <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#smug-symbol-solid"></use></svg></span>
+          <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg></span>
           <div class="backup-title" id="settings-title">Settings</div>
         </div>
         <button class="icon-btn bk-close" id="settings-close" type="button" aria-label="Close">✕</button>
@@ -2193,7 +2169,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
     <div class="modal-card bk-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
       <div class="bk-head">
         <div class="bk-title-row">
-          <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#smug-symbol-solid"></use></svg></span>
+          <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg></span>
           <div class="backup-title" id="auth-title">Sign in</div>
         </div>
         <button class="icon-btn bk-close" id="auth-close" type="button" aria-label="Close">✕</button>
@@ -2223,8 +2199,8 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   <div id="brainprint-modal" style="display:none;" aria-hidden="true">
     <div class="bp-topbar">
       <div class="bp-topbar-left">
-        <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#smug-symbol-solid"></use></svg></span>
-        <span class="bp-wordmark type-brand" aria-label="SMUG">SMUG</span>
+        <span class="logo-mark-sm" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet"><use href="#knowit-symbol"></use></svg></span>
+        <span class="bp-wordmark type-brand" aria-label="KNOWIT">KNOWIT</span>
         <span class="bp-eyebrow" id="bp-eyebrow">BRAINPRINT</span>
       </div>
       <button class="icon-btn bp-close" id="bp-close" aria-label="Close Brainprint" type="button">✕</button>
@@ -2260,7 +2236,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 
 <script>
 /* ================================================================
-   SMUG — Curated daily trivia
+   KNOWIT — Curated daily trivia
    ================================================================ */
 
 // ---- Logo (unused, kept for reference) ----
@@ -2351,7 +2327,7 @@ const audio = new AudioEngine();
 function safeStartEndless() {
   try { startEndless(); }
   catch (err) {
-    try { console.error('SMUG: Endless failed to start', err); } catch (e) {}
+    try { console.error('KNOWIT: Endless failed to start', err); } catch (e) {}
     try { toast('Could not start Endless — reload the app.'); } catch (e) {}
   }
 }
@@ -2372,7 +2348,6 @@ function saveMuted(muted) {
   try { localStorage.setItem('knowit_muted', muted ? '1' : '0'); } catch (e) {}
 }
 
-// Legacy prefix from the KNOWIT era. Do not rename: it would wipe player data.
 // ---- Settings (persisted inside knowit_stats_v3, so Backup & Restore carries them) ----
 function settings() {
   if (!stats.settings || typeof stats.settings !== 'object') stats.settings = {};
@@ -3601,7 +3576,7 @@ const SET_TIERS = ['easy','easy','easy','medium','medium','medium','medium','har
 const TIER_SHUFFLE_FROM = 8;   // puzzles #8+ get their 10 picks reordered; #1-#7 stay exactly as published
 const CAT_CAP = 2;
 // Canonical public URL — will change when we get a custom domain
-const SITE_URL = window.SMUG_SITE_URL || 'https://yaronbada.github.io/knowit/';
+const SITE_URL = 'https://yaronbada.github.io/knowit/';
 // TODO: point this at the deployed Cloudflare Worker (see worker/README notes in README.md).
 // Empty = aggregation is skipped entirely and the game behaves exactly as before.
 const API_BASE = 'https://knowit-stats.ybachmandagan.workers.dev';
@@ -3691,7 +3666,7 @@ let _trackedDaily = null;   // puzzle number already counted, so daily_complete 
 
 let state = {
   mode: 'daily', // 'daily' | 'endless'
-  score: 100,     // live Smug Rating, daily only
+  score: 100,     // live KNOWIT Rating, daily only
   screen: 'landing',
   questions: [],
   currentQ: 0,
@@ -4044,7 +4019,7 @@ function brainprintSummaryText(d) {
   const b = d.blindspot ? `${d.blindspot.category} ${d.blindspot.accuracy}%` : '—';
   const bet = d.betsTotal ? `${d.betsWon}/${d.betsTotal} bets` : 'no bets yet';
   const t = brainprintType(d);
-  return `My SMUG Brainprint: ${t.name}\n${t.line}\nStrongest: ${s} · Blindspot: ${b}\n${d.totalAnswered} answered · ${d.overallAccuracy}% accuracy · ${bet}\n${SITE_URL}?s=b`;
+  return `My KNOWIT Brainprint: ${t.name}\n${t.line}\nStrongest: ${s} · Blindspot: ${b}\n${d.totalAnswered} answered · ${d.overallAccuracy}% accuracy · ${bet}\n${SITE_URL}?s=b`;
 }
 function brainprintGeometry(rows, cx, cy, maxR, labelGap) {
   const N = rows.length || 1;
@@ -4120,7 +4095,7 @@ function brainprintSVG(d, opts = {}) {
   return `<svg viewBox="0 0 ${vw} ${vh}" role="img" aria-label="Category accuracy radar">
     ${rings}${spokes}
     <polygon points="${poly}" fill="none" stroke="#F454B0" stroke-width="2" stroke-linejoin="round"/>
-    <polygon class="bp-radar-poly" style="transform-box: view-box; transform-origin: ${cx}px ${cy}px" points="${poly}" fill="rgba(244, 84, 176, 0.22)" stroke="url(#smug-grad)" stroke-width="2" stroke-linejoin="round"/>
+    <polygon class="bp-radar-poly" style="transform-box: view-box; transform-origin: ${cx}px ${cy}px" points="${poly}" fill="rgba(244, 84, 176, 0.22)" stroke="url(#knowit-grad)" stroke-width="2" stroke-linejoin="round"/>
     ${nodes}
     ${labels}
   </svg>`;
@@ -4369,19 +4344,7 @@ function drawRadarCanvas(ctx, d, cx, cy, maxR, gap) {
     ctx.fillText(`${p.acc}%`, lx, y + 2);
   });
 }
-let smugMarkPromise = null;
-function ensureSmugMark() {
-  if (!smugMarkPromise) {
-    smugMarkPromise = new Promise(resolve => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
-      img.src = './assets/smug-symbol-solid.svg';
-    });
-  }
-  return smugMarkPromise;
-}
-function drawBrainprintCard(ctx, d, mark) {
+function drawBrainprintCard(ctx, d) {
   const W = 720, H = 900;
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#140F12';
@@ -4392,8 +4355,7 @@ function drawBrainprintCard(ctx, d, mark) {
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  if (mark) ctx.drawImage(mark, 48, 38, 46, 46);
-  drawTracked(ctx, 'SMUG', mark ? 104 : 48, 76, 40, 3.4, '700', 'left', '#F3F4F6', '"Lexend Zetta", Lexend, sans-serif');
+  drawTracked(ctx, 'KNOWIT', 48, 76, 40, 3.4, '700', 'left', '#F3F4F6', '"Lexend Zetta", Lexend, sans-serif');
   drawTracked(ctx, 'BRAINPRINT', 50, 104, 13, 3, '400', 'left', '#B2A4AC', 'Lexend, sans-serif');
   drawTracked(ctx, 'LIFETIME CATEGORY MAP', 50, 126, 11, 2.4, '400', 'left', 'rgba(178, 164, 172, 0.75)', 'Lexend, sans-serif');
 
@@ -4445,17 +4407,16 @@ function drawBrainprintCard(ctx, d, mark) {
   ctx.fillText(`${d.totalAnswered} answered · ${d.overallAccuracy}% accuracy · ${betLine}`, 48, 850);
   ctx.font = '400 12px Lexend, sans-serif';
   ctx.fillStyle = 'rgba(178, 164, 172, 0.6)';
-  ctx.fillText('SMUG · Daily trivia', 48, 876);
+  ctx.fillText('KNOWIT · Daily trivia', 48, 876);
   ctx.textAlign = 'right';
   ctx.fillText(SITE_URL.replace(/^https?:\/\//, '') + '?s=b', 672, 876);
 }
 async function brainprintBlob(d) {
-  await Promise.all([ensureBrandFonts(), ensureSmugMark()]);
-  const mark = await ensureSmugMark();
+  await ensureBrandFonts();
   const canvas = document.createElement('canvas');
   canvas.width = 720; canvas.height = 900;
   const ctx = canvas.getContext('2d');
-  drawBrainprintCard(ctx, d || brainprintData(), mark);
+  drawBrainprintCard(ctx, d || brainprintData());
   return await new Promise(resolve => canvas.toBlob(b => resolve(b), 'image/png'));
 }
 function downloadBlob(blob, filename) {
@@ -4492,13 +4453,13 @@ async function shareBrainprint() {
     const d = brainprintData();
     const blob = await brainprintBlob(d);
     if (!blob) throw new Error('no blob');
-    const file = new File([blob], 'smug-brainprint.png', { type: 'image/png' });
+    const file = new File([blob], 'knowit-brainprint.png', { type: 'image/png' });
     const text = brainprintSummaryText(d);
     const canShareFiles = !!(navigator.canShare && navigator.share && navigator.canShare({ files: [file] }));
     track('share_tap', { type: 'brainprint', method: canShareFiles ? 'native' : 'clipboard' });
     if (canShareFiles) {
       try {
-        await navigator.share({ title: 'My SMUG Brainprint', text, files: [file] });
+        await navigator.share({ title: 'My KNOWIT Brainprint', text, files: [file] });
         flashShareLabel(btn, 'Shared ✓', restore, 1800);
         shareFeedback(btn);
         btn.disabled = false;
@@ -4507,7 +4468,7 @@ async function shareBrainprint() {
         if (err && err.name === 'AbortError') { btn.disabled = false; return; }
       }
     }
-    downloadBlob(blob, 'smug-brainprint.png');
+    downloadBlob(blob, 'knowit-brainprint.png');
     const copied = await copyPlainText(text);
     flashShareLabel(btn, copied ? 'Saved & Copied ✓' : 'Saved ✓', restore, 2000);
     shareFeedback(btn);
@@ -4518,7 +4479,6 @@ async function shareBrainprint() {
 }
 
 // ---- Progress / result persistence (two extra keys; stats object untouched) ----
-// Legacy prefix from the KNOWIT era. Do not rename: it would wipe player data.
 const PROGRESS_KEY = 'knowit_progress_v1';
 const RESULT_KEY = 'knowit_result_v1';
 function compactAnswer(a) {
@@ -4875,7 +4835,7 @@ function renderInstallHint() {
   card.style.display = show ? 'flex' : 'none';
   if (!show) return;
   $('a2hs-text').textContent = deferredInstallPrompt || !isIOSDevice()
-    ? 'Add Smug to your home screen for a daily reminder-free shortcut.'
+    ? 'Add KNOWIT to your home screen for a daily reminder-free shortcut.'
     : 'Tap Share, then Add to Home Screen.';
   $('a2hs-install').style.display = deferredInstallPrompt ? 'inline-flex' : 'none';
 }
@@ -5895,7 +5855,7 @@ function handleAnswer(idx) {
   const commit = () => {
     if (btns[idx]) btns[idx].classList.remove('bet-locked');
 
-    // Daily: Smug Rating ±5 standard, ±10 on a bet. Endless keeps ±1.
+    // Daily: KNOWIT Rating ±5 standard, ±10 on a bet. Endless keeps ±1.
     let points;
     if (state.mode === 'daily') points = dailyDelta(correct, bet);
     else {
@@ -6131,7 +6091,7 @@ function buildDailySharePayload(answers, puzzleNum, streak, channel, topPct, unt
   const blindspot = shareBlindspot(answers);
   const topTag = (typeof topPct === 'number' && isFinite(topPct) && topPct > 0) ? `Top ${Math.round(topPct)}% today` : '';
   // 8/10 leads because it is the only number a non-player reads instantly; the rating follows.
-  const head = `SMUG #${puzzleNum} · ${correct}/${total} · ${rating}${untimed ? ' (untimed)' : ''}`;
+  const head = `KNOWIT #${puzzleNum} · ${correct}/${total} · ${rating}${untimed ? ' (untimed)' : ''}`;
   const grid = `${row1}${row2 ? '\n' + row2 : ''}`;
   // An untimed run carries no clock, so it quotes no time - and it never becomes a timed duel.
   const tail = [`${arch.name}${untimed ? '' : ` · ${fmtTimeSec(totalTimeSec)}`}`, blindspot ? `Blindspot: ${blindspot}` : '', topTag].filter(Boolean).join(' · ');
@@ -6234,8 +6194,8 @@ function finishGame(opts = {}) {
   showScreen('results');
   // A duel run is consumed on results — drop the URL param so a refresh can't replay it
   if (!unranked) clearDuelParam();
-  // Brand header stays SMUG; the one canonical streak pill sits left of the settings gear
-  $('result-title').textContent = 'SMUG';
+  // Brand header stays KNOWIT; the one canonical streak pill sits left of the settings gear
+  $('result-title').textContent = 'KNOWIT';
   const rStreak = $('result-streak');
   if (rStreak) {
     const effNow = Math.max(0, effectiveStreak(stats));
@@ -6354,7 +6314,7 @@ function finishGame(opts = {}) {
     const squares = state.answers.map(a => (a.correct ? (a.bet ? '✅⚡' : '✅') : (a.bet ? '❌⚡' : '❌')));
     const rows = [];
     for (let i = 0; i < squares.length; i += 5) rows.push(squares.slice(i, i + 5).join(''));
-    state.shareClean = `SMUG Endless · Survived ${run} · Peak ${peak}\n${rows.join('\n')}\n${SITE_URL}?s=c`;
+    state.shareClean = `KNOWIT Endless · Survived ${run} · Peak ${peak}\n${rows.join('\n')}\n${SITE_URL}?s=c`;
     state.shareFull = `${state.shareClean}\n\nBeat my run.\n${challengeUrl}`;
   }
   $('share-text').textContent = state.shareFull;
@@ -6506,7 +6466,7 @@ function parseBackupCode(code) {
   if (!raw) throw new Error('Paste a backup code first.');
   if (raw.length > BACKUP_MAX_CHARS) throw new Error('That code is too large — 20KB max.');
   let obj;
-  try { obj = JSON.parse(b64urlDecode(raw)); } catch (e) { throw new Error("That doesn't look like a SMUG backup code."); }
+  try { obj = JSON.parse(b64urlDecode(raw)); } catch (e) { throw new Error("That doesn't look like a KNOWIT backup code."); }
   if (!obj || typeof obj !== 'object' || obj.v !== 1) throw new Error('Unsupported backup code version.');
   const st = obj.stats;
   if (!st || typeof st !== 'object' || Array.isArray(st)) throw new Error('Backup is missing its stats.');
@@ -6612,7 +6572,6 @@ function restoreBackup() {
 // No passwords. A one-time link is emailed, exchanged for a bearer session, and the session
 // carries the same payload the backup code does. Signed out, none of this runs and the game
 // behaves exactly as before.
-// Legacy prefix from the KNOWIT era. Do not rename: it would wipe player data.
 const AUTH_BASE = 'https://knowit-stats.ybachmandagan.workers.dev';
 const AUTH_KEY = 'knowit_session';
 const AUTH_OK_KEY = 'knowit_auth_ok';        // 'mail' when the worker can both sign in and send mail
@@ -6775,7 +6734,7 @@ function aggPoints(answers) {
   return isLegacyScale(list) ? total : Math.round(total / 5);
 }
 
-/* Smug Rating: every daily run starts at 100. Standard ±5, bets ±10, range 35–165. */
+/* KNOWIT Rating: every daily run starts at 100. Standard ±5, bets ±10, range 35–165. */
 const DAILY_BASE_RATING = 100;
 function dailyDelta(correct, bet) { return bet ? (correct ? 10 : -10) : (correct ? 5 : -5); }
 function ratingFromAnswers(answers) { return DAILY_BASE_RATING + sumPoints(answers || []); }
@@ -6839,7 +6798,7 @@ function fitHeroRow() {
   }
 }
 
-/* Live Smug Rating in the daily header, with a 1200ms semantic delta flash. */
+/* Live KNOWIT Rating in the daily header, with a 1200ms semantic delta flash. */
 // ---- Gameplay motion helpers ----
 function prefersReducedMotion() {
   return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -7532,7 +7491,7 @@ function shareChallenge(btn) {
   const text = p.shareFull || p.shareClean;
   if (!text) return;
   if (navigator.share) {
-    navigator.share({ title: 'Smug: Daily Trivia', text }).then(()=>{
+    navigator.share({ title: 'KNOWIT', text }).then(()=>{
       setBtnLabel(btn, 'Shared! ✓'); setTimeout(()=>setBtnLabel(btn, shareCtaLabel()), 1500);
       shareFeedback(btn);
     }).catch(()=>{});
@@ -7642,7 +7601,7 @@ $('backup-gen').onclick = () => {
   codeBox.rows = code ? Math.min(12, Math.max(2, Math.ceil(code.length / 28))) : 2;
   const line = $('bk-line-get');
   if (line) line.textContent = code
-    ? 'Your code is ready. Tap Copy, then open Smug on the new phone and tap Receive.'
+    ? 'Your code is ready. Tap Copy, then open KNOWIT on the new phone and tap Receive.'
     : 'Tap Generate code, then Copy. Keep it somewhere you can open on the new phone — a note, or a message to yourself.';
   $('backup-hint').textContent = code ? 'Code ready — copy it somewhere safe.' : 'Nothing to back up yet.';
 };

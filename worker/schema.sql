@@ -1,4 +1,4 @@
--- SMUG accounts — Cloudflare D1 (SQLite)
+-- KNOWIT accounts — Cloudflare D1 (SQLite)
 --   npx wrangler d1 create knowit-users      -> put database_id into wrangler.toml
 --   npx wrangler d1 execute knowit-users --remote --file=worker/schema.sql
 --
