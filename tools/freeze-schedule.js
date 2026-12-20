@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * freeze-schedule.js — turn KNOWIT's computed daily schedule into a committed, append-only file.
+ * freeze-schedule.js — turn SMUG's computed daily schedule into a committed, append-only file.
  *
  * Reads the scheduling code straight out of index.html (same source the game runs), calls
  * getDailySetIds / orderedDailyIds for every puzzle number, and writes schedule.json.
