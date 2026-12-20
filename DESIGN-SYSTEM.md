@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v108 (`knowit-v108`) — PWA install prompt is now a scrim-backed modal bottom sheet (64px icon tile, gradient 48px CTA, borderless Not now, 240ms sheet entrance).
+Last updated: v109 (`knowit-v109`) — PWA install prompt uses the Option 2 horizontal-lockup bottom sheet (48px icon + left copy, `.btn-primary` CTA, borderless Not now, light scrim).
 
 ---
 
@@ -269,21 +269,26 @@ compact subject names — `Science`, `Geography`, `History`, `Sports`, `Pop`, `A
   challenger line (`Maya scored 130` 20/700 over `Smug. · 1m 16s · beat them` 14/400 secondary),
   the rules line, name input, full-width centred `Accept Challenge` primary, then a centred
   borderless 44px `Just play solo` secondary button.
-- **Install prompt — flagship modal bottom sheet (`#a2hs`, z-index 50):** full-viewport scrim
-  `rgba(10,7,9,0.72)` with `backdrop-filter: blur(6px)`, flex column bottom-aligned; tapping the
-  scrim outside the sheet triggers the same persisted dismiss (`knowit_a2hs_dismissed`) as `Not now`.
-  Sheet: full width, max 480px, centered, `--bg-surface` (`#1F181C`), 24px top radius, 1px top
-  `rgba(255,255,255,0.14)` specular edge, `0 -16px 40px rgba(0,0,0,0.75)`, padding
-  `12px 24px calc(20px + env(safe-area-inset-bottom))`, centered flex column, entrance 240ms
-  `translateY(100%) → 0` `cubic-bezier(0.22, 0.61, 0.36, 1)` (disabled under reduced motion).
-  Contents top to bottom: 36×4 grabber (`rgba(255,255,255,0.20)`, 20px bottom margin), 64×64
-  obsidian squircle icon (`--bg-canvas`, 16px radius, 1px subtle border, pink radial ambient glow +
-  0 8px 24px pink shadow, 36px `#knowit-symbol` mark, 16px bottom margin), 20/700 1.25 headline
-  `Add KNOWIT to your home screen` (8px bottom), 14/400 1.45 subtitle
-  `One tap to today's set. No notifications, no browser tabs.` (`max-width: 312px`, 24px bottom),
-  full-width 48px `--brand-cta-grad` **Add to Home Screen** button (radius 12, 14/700 dark ink),
-  then full-width 40px borderless **Not now** text button (8px top margin, 14/400 secondary).
-  The install trigger and `beforeinstallprompt` capture stay unchanged.
+- **Install prompt — Option 2 horizontal-lockup modal bottom sheet (`#a2hs`, z-index 50):**
+  full-viewport scrim `rgba(10,7,9,0.56)` + `backdrop-filter: blur(2px)`, flex column bottom-aligned,
+  `margin: 0`; tapping outside the sheet runs the same persisted dismiss
+  (`knowit_a2hs_dismissed`) as **Not now**. Sheet: full width, max 480px, centered, flush to
+  bottom `0`, `--bg-surface` (`#1F181C`), 24px top radius, 1px `--border-subtle` top edge,
+  `0 -12px 36px rgba(0,0,0,0.65)`, padding `12px 24px calc(16px + env(safe-area-inset-bottom))`
+  so the surface extends into the safe area with no gap; flex column, `align-items: stretch`;
+  entrance 240ms `translateY(100%) → 0` `cubic-bezier(0.22, 0.61, 0.36, 1)`, disabled under
+  `prefers-reduced-motion: reduce`. Contents: centered 36×4 grabber (`--border-subtle`,
+  `align-self: center`, 20px bottom margin); horizontal `.a2hs-lockup` row (`display:flex;
+  flex-direction:row; align-items:center; gap:16px; width:100%; margin:0 0 24px; text-align:left`)
+  pairing a 48×48 `--bg-canvas` icon tile (12px radius, 1px `--border-subtle`, 28px
+  `#knowit-symbol`, no glow) with `.a2hs-copy` (`flex:1 1 auto; min-width:0; column; gap:4px`):
+  headline `Add KNOWIT to Home Screen` (20/700/1.2, `-0.01em`, `--text-primary`, margin 0) over
+  subtitle `One tap to today's set. No notifications, no browser tabs.` (14/400/1.4/0,
+  `--text-secondary`, margin 0). Beneath it, the existing `.btn-primary` class is reused as the
+  full-width 48px **Add to Home Screen** CTA (radius 12, flat `--accent-brand`, `--on-brand`,
+  700, line-height 1, no glow/gradient); then a full-width 40px borderless **Not now** action
+  (`margin: 8px 0 0`, 14/400/1, `--text-secondary`, transparent). `beforeinstallprompt` capture,
+  install trigger and localStorage show/hide logic stay unchanged.
 - Backdrop: `rgba(10,7,9,.72)` + 4px blur for sheets, `rgba(20,15,18,.94)` + 3px blur for dialogs.
 
 ### 7.7 Game header (playing screen)
