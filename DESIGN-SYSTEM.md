@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v106 (`knowit-v106`) — Landing: single centered streak pill under subtitle; borderless Best streak / Daily · Played metadata stack in the footer above the CTA.
+Last updated: v107 (`knowit-v107`) — Daily 0-bets swipe feedback: muted `.bet-reveal.is-empty`, 24px rubber-band, double-pulse haptic, 220ms header-bolt shake and once-per-question toast.
 
 ---
 
@@ -309,6 +309,17 @@ Single 60px row, two clusters:
   category pill and question stem never shift when the clock leaves.
 - Swiping right past the bet commit threshold (56px) pulses the next live bolt in `#header-pips`
   once: 250ms `scale(1) → 1.4 → 1` with an 8px amber drop-shadow (`pipPulse`).
+- **Depleted bets (Daily, `betsLeft === 0`).** Swiping right never reaches the arming threshold: the
+  option body rubber-bands at 28% damping, capped at **24px**, revealing `.bet-reveal.is-empty` —
+  same single-row flex layout (`gap: 6px; padding: 0 16px; white-space: nowrap`), but
+  `--bg-surface-subtle` (`#2B2227`), a 1px `--border-subtle` (never amber), a dimmed 14px bolt in
+  `--text-secondary` (`opacity: .65`) and `0 bets left` at 14/400 `--lh-icon` `--text-secondary`.
+  Once per gesture at **14px** dx: double-pulse `navigator.vibrate([10, 40, 10])` plus a one-shot
+  220ms `ease-out` ±2px `betBoltsEmptyShake` on `#header-pips`. At **20px** dx:
+  `showToast('No bets left.')`, throttled to once per question (reset in `renderQuestion`). Release
+  and `touchcancel` spring back over 200ms `cubic-bezier(0.22, 0.61, 0.36, 1)` and hide the reveal;
+  the gesture never sets `state.armed`, never submits an answer (synthetic click suppressed) and
+  never appears in Endless.
 
 Width budget at 360px (328px of content): logo 24 + 4 + label ≈105 (`ENDLESS · Q15`) + 4 +
 bolts or hearts 50 + chip 33 (`3ch`) + 8 + close 40, with ≈64px of slack left over. Worst case
@@ -532,6 +543,8 @@ and defaults to **Q1 (index 0)** when no explicit index is passed (tile/strip ta
 | Hero count-up (endless) | 420ms ease-out cubic, rAF, `tabular-nums` | — |
 | Daily hero roll-up (100 → final) | 450ms ease-out cubic, rAF, `tabular-nums`; skipped under reduced motion and on replays | — |
 | Bet-arm bolt pulse (`#header-pips`) | 250ms, `scale(1) → 1.4 → 1` + 8px amber drop-shadow | `ease` |
+| Depleted-bet rubber-band (Daily 0 bets) | drag damped 28%, capped at 24px; release / cancel spring-back 200ms | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| Depleted-bet header bolts shake (`#header-pips.pips-empty-shake`) | 220ms, ±2px one-shot | `ease-out` |
 | Endless heat pulse | 220ms, `scale(1) → 1.16 → 1` | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
 
 **Gameplay motion rules.** Question changes are two-way and unmistakable: the stem and dock exit
@@ -579,7 +592,8 @@ px/ms velocity threshold.
 
 Every entrance animation has a `prefers-reduced-motion: reduce` bypass that skips it (the sheet,
 the bet peek, the last-heart pulse, the card deal, the winning pop and sheen, the tile stamp, the
-screen change, the modal cards, the radar reveal, the row stagger and the share pop) — and the
+screen change, the modal cards, the radar reveal, the row stagger, the share pop and the
+depleted-bet header-bolt shake — while the static empty-bet underlay and toast still show) — and the
 score roll snaps to its final value instead of rolling, and the review boundary adds no class at
 all.
 
