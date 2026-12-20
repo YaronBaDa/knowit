@@ -1,5 +1,5 @@
 /**
- * SMUG — anonymous daily score aggregation.
+ * KNOWIT — anonymous daily score aggregation.
  *
  *   POST /submit  { puzzle, points, correctByPos[10], seconds, playerId }
  *   GET  /agg?puzzle=N[&points=P]  → { n, percentileFor?, qRate[10] }
@@ -25,8 +25,6 @@ const RATE_WINDOW_SEC = 60;
 const DEDUPE_TTL_SEC = 3 * 24 * 60 * 60;
 
 // The site origin only (plus local dev). Anything else gets no CORS grant.
-// `ALLOWED_ORIGINS` in wrangler.toml is a comma-separated allowlist read at request time, so a
-// custom domain can be added without a code change; the defaults below always stay allowed.
 const ALLOWED_ORIGINS = new Set([
   'https://yaronbada.github.io',
   'http://localhost:8799',
@@ -34,16 +32,9 @@ const ALLOWED_ORIGINS = new Set([
   'http://127.0.0.1:8801',
   'http://localhost:8801',
 ]);
-function originSet(env) {
-  const out = new Set(ALLOWED_ORIGINS);
-  const extra = String((env && env.ALLOWED_ORIGINS) || '').split(',');
-  extra.forEach(o => { const v = o.trim().replace(/\/$/, ''); if (v) out.add(v); });
-  return out;
-}
+
 function corsOrigin(origin) {
-  // fetch() normalises the request Origin through originSet(env) before handlers run; an
-  // unvalidated/empty origin still falls back to the canonical site origin.
-  return origin && origin !== 'null' ? origin : 'https://yaronbada.github.io';
+  return ALLOWED_ORIGINS.has(origin) ? origin : 'https://yaronbada.github.io';
 }
 function headers(origin, extra) {
   return Object.assign({
@@ -170,17 +161,17 @@ function payloadProblem(obj) {
 
 async function sendMagicLink(env, to, link) {
   if (!env.RESEND_KEY) return false;
-  const from = env.MAIL_FROM || 'Smug <login@fadeagain.com>';
-  const text = 'Tap to sign in to Smug:\n\n' + link + '\n\nThis link works once, for 15 minutes. If it was not you, ignore this email — nothing happens.';
+  const from = env.MAIL_FROM || 'KNOWIT <login@fadeagain.com>';
+  const text = 'Tap to sign in to KNOWIT:\n\n' + link + '\n\nThis link works once, for 15 minutes. If it was not you, ignore this email — nothing happens.';
   const html = '<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.5;color:#140F12">'
-    + '<p style="margin:0 0 16px">Tap to sign in to Smug:</p>'
+    + '<p style="margin:0 0 16px">Tap to sign in to KNOWIT:</p>'
     + '<p style="margin:0 0 16px"><a href="' + link + '" style="display:inline-block;padding:14px 20px;border-radius:12px;background:#F454B0;color:#140F12;font-weight:700;text-decoration:none">Sign in</a></p>'
     + '<p style="margin:0;font-size:14px;color:#5b5560">This link works once, for 15 minutes. If it was not you, ignore this email — nothing happens.</p></div>';
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: 'Bearer ' + env.RESEND_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({ from, to: [to], subject: 'Your Smug sign-in link', text, html }),
+      body: JSON.stringify({ from, to: [to], subject: 'Your KNOWIT sign-in link', text, html }),
     });
     return res.ok;
   } catch (e) {
@@ -407,8 +398,7 @@ async function handleEventStats(url, env, origin) {
 export default {
   
   async fetch(request, env) {
-    const rawOrigin = request.headers.get('origin') || '';
-    const origin = originSet(env).has(rawOrigin) ? rawOrigin : 'https://yaronbada.github.io';
+    const origin = request.headers.get('origin') || '';
     const url = new URL(request.url);
 
     if (request.method === 'OPTIONS') {
@@ -751,11 +741,11 @@ async function pushScheduled(env) {
       let kind = null, message = null;
       if (hour === PUSH_DAILY_HOUR && !playedToday && meta.sentDailyDate !== date) {
         kind = 'daily';
-        message = { title: 'Smug: today\u2019s set is ready', body: 'Ten questions, same set for everyone.', tag: 'smug-daily', url: './' };
+        message = { title: 'Today\u2019s set is ready', body: 'Ten questions, same set for everyone.', tag: 'knowit-daily', url: './' };
       } else if (hour === PUSH_STREAK_HOUR && !playedToday && Number(meta.streak) > 0 && playedYesterday && meta.sentStreakDate !== date) {
         kind = 'streak';
         const n = Number(meta.streak);
-        message = { title: `Smug: your ${n}-day streak ends tonight`, body: 'One set keeps it alive.', tag: 'smug-streak', url: './' };
+        message = { title: `Your ${n}-day streak ends tonight`, body: 'One set keeps it alive.', tag: 'knowit-streak', url: './' };
       }
       if (!kind) continue;
       if (sent >= MAX_SENDS_PER_TICK) { deferred = true; break; }

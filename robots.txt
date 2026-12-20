@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://yaronbada.github.io/knowit/sitemap.xml

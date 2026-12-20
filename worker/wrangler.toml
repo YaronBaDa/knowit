@@ -1,7 +1,6 @@
-# SMUG anonymous score aggregation worker
+# KNOWIT anonymous score aggregation worker
 #
-# Legacy name (https://knowit-stats.ybachmandagan.workers.dev) is kept so the deployed endpoint, KV
-# bindings and existing clients keep working. The live worker is ALREADY deployed and holds
+# The live worker (https://knowit-stats.ybachmandagan.workers.dev) is ALREADY deployed and holds
 # real aggregates. Reuse the same KV namespace — creating a second one silently splits the stats
 # and the results screen stops showing the percentile lines it used to.
 #
@@ -46,6 +45,4 @@ crons = ["*/15 * * * *"]   # each subscriber is only nudged in their own 08:00 /
 [vars]
 VAPID_PUBLIC = "BCdPmt-uvyPqajM2PxCqkrRt2K8oYZeoUP3GrrZM8UWmY4OY1bkJ1G0S65tBfQExlzZ95zge7xSGFMpcHzCdKws"
 SITE_URL = "https://yaronbada.github.io/knowit/"
-MAIL_FROM = "Smug <login@fadeagain.com>"
-# Comma-separated extra origins allowed for CORS (custom domain can be added here without a code change).
-ALLOWED_ORIGINS = "https://yaronbada.github.io,https://smug.game"
+MAIL_FROM = "KNOWIT <login@fadeagain.com>"

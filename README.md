@@ -1,14 +1,9 @@
-# SMUG
+# KNOWIT
 
-> **Starting here? Read [`SMUG_HANDOFF.md`](SMUG_HANDOFF.md)** — architecture, deploys, data model,
+> **Starting here? Read [`KNOWIT_HANDOFF.md`](KNOWIT_HANDOFF.md)** — architecture, deploys, data model,
 > push, accounts, open items and the runbook. `DESIGN-SYSTEM.md` is normative for any UI change.
->
-> **Naming:** the product is **Smug**. Legacy `knowit_*` localStorage keys, the `knowit-stats` worker
-> and `knowit-users` D1 database names, and the GitHub repo name are intentionally unchanged so
-> existing devices, installs and shared links keep working. See [`DOMAIN_MIGRATION.md`](DOMAIN_MIGRATION.md)
-> before moving to a custom domain.
 
-Player-facing game guide: [`SMUG_GAME_GUIDE.md`](SMUG_GAME_GUIDE.md).
+Player-facing game guide: [`GAME.md`](GAME.md).
 
 A daily 10-question trivia game. One self-contained `index.html` (inline CSS + JS, no build step,
 no dependencies), hosted on GitHub Pages: <https://yaronbada.github.io/knowit/>.
@@ -17,12 +12,8 @@ no dependencies), hosted on GitHub Pages: <https://yaronbada.github.io/knowit/>.
 index.html              the whole game
 schedule.json           frozen question ids per puzzle number (append-only)
 tools/freeze-schedule.js  regenerates / extends schedule.json from index.html
-manifest.webmanifest    PWA manifest (Smug: Daily Trivia)
-sw.js                   service worker (app-shell cache smug-vNN)
-assets/                 smug-symbol.svg (outline >=40px) + smug-symbol-solid.svg (<40px)
-SMUG_GAME_GUIDE.md      player-facing guide
-SMUG_HANDOFF.md         architecture, deploy and data-model handover
-DOMAIN_MIGRATION.md     checklist for moving to the smug.game target domain
+manifest.webmanifest    PWA manifest
+sw.js                   service worker (app-shell cache)
 ```
 
 ## Puzzle numbering
@@ -31,7 +22,7 @@ Puzzle **#1 = 2026-11-18 (UTC)**; each puzzle runs from 00:00 UTC and everyone g
 questions in the same order. There are **1,105 questions** and **150 frozen days** (through
 2027-04-16).
 
-Daily play feeds a **Smug Rating**, anchored at 100: ±5 per answer, ±10 with a bet placed, clamped
+Daily play feeds a **KNOWIT Rating**, anchored at 100: ±5 per answer, ±10 with a bet placed, clamped
 to 35–165. Legacy ±1 / ±2 records are lifted ×5 for display only.
 
 Two scales live in the app; do not mix them:
@@ -43,7 +34,7 @@ Two scales live in the app; do not mix them:
   store ±5/±10 deltas, so the client divides by 5 (`aggPoints`) before calling the worker, which
   keeps the KV histogram comparable with every puzzle already stored.
 
-The share string leads with the score and rating (`SMUG #29 · 8/10 · 135`), then the 2×5 emoji
+The share string leads with the score and rating (`KNOWIT #29 · 8/10 · 135`), then the 2×5 emoji
 grid, then archetype · time · blindspot (· top percentile when the worker has one), and a final
 hook line: `Beat my 135 → <duel link>` for the challenge share, or `10 questions a day: <site>?s=c`
 for the plain copy. A finished run ends on the Results screen; Home or a reopen shows the

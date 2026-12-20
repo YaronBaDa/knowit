@@ -21,9 +21,6 @@ node tools/tests/worker-events.test.mjs
 
 # share loop: payload strings, duel-link parse (new + legacy), aggPoints bounds, results landing
 node tools/tests/share-loop.test.js
-
-# rebrand: legacy knowit_* keys, old duel links, old backup code, SMUG share head, title/manifest
-node tools/tests/rebrand.test.js
 ```
 
 The worker test is the one to run after touching `worker/index.js`: it decrypts the body the sender
