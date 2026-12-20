@@ -1,9 +1,11 @@
-# KNOWIT — Game Guide
+# SMUG — Game Guide
 
-> The player-facing description of KNOWIT: what the game is, how a run works, how scoring and
+> The player-facing description of Smug: what the game is, how a run works, how scoring and
 > ratings behave, and every mode and screen. For architecture, deployment and data model see
-> [`KNOWIT_HANDOFF.md`](KNOWIT_HANDOFF.md) and [`README.md`](README.md); for visual rules see
+> [`SMUG_HANDOFF.md`](SMUG_HANDOFF.md) and [`README.md`](README.md); for visual rules see
 > [`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md).
+
+**Naming:** the product is **Smug** (`SMUG` wordmark, *Smug* in prose). The `knowit_*` localStorage keys, the GitHub repo name and the `knowit-stats` worker URL are legacy and intentionally unchanged so existing saves, installs and share links keep working.
 
 **Live:** <https://yaronbada.github.io/knowit/>
 
@@ -11,9 +13,9 @@
 
 ## 1. The game in one paragraph
 
-KNOWIT is a daily general-knowledge trivia game. Every day there is **one set of ten questions** —
+Smug is a daily general-knowledge trivia game. Every day there is **one set of ten questions** —
 the same ten, in the same order, for every player — wrapped in a **1×10 rubric strip** that turns
-the run into a receipt you can read at a glance. Answers are scored on a **KNOWIT Rating** that
+the run into a receipt you can read at a glance. Answers are scored on a **Smug Rating** that
 starts at **100** and moves with each answer; you can stake **bets** (lightning bolts) to double a
 question's swing. When the set is over you get a tier verdict, a shareable result, a blindspot
 readout, and an optional run of **Endless Mode** — the same questions, but scored at escalating
@@ -62,7 +64,7 @@ offline for play, and has no account requirement.
 
 ---
 
-## 3. Scoring: the KNOWIT Rating
+## 3. Scoring: the Smug Rating
 
 Every Daily run starts at **100**.
 
@@ -110,7 +112,7 @@ The Daily result receives a bold-white verdict beneath the hero rating.
 
 ## 4. How a Daily run plays out
 
-1. **Landing / Home.** Before playing: the pink-to-orchid brain mark, wordmark, daily card, streak
+1. **Landing / Home.** Before playing: the S-bubble mark (pink→orchid gradient, outline variant), the `SMUG` wordmark, daily card, streak
    bar and a single primary CTA. Returning players with today's set completed land in the completed
    hub; the Summary screen is the post-daily home.
 2. **Playing screen (`#screen-playing`).**
@@ -179,7 +181,7 @@ in your best Endless run), and a full-width pink-outlined **Play Endless** butto
 
 The share payload is built in one place (`buildDailySharePayload`):
 
-- Head: `KNOWIT #<N> · <correct>/10 · <rating>` (plus the rating/time duel payload when timed).
+- Head: `SMUG #<N> · <correct>/10 · <rating>` (plus the rating/time duel payload when timed).
 - A 2×5 emoji grid of the run: 🟩 correct, 🟥 missed, ✅ bet hit, ❌ bet miss.
 - A tail with the archetype, time, blindspot, and `Top X% today` when the worker has a percentile.
 - A final hook: `Beat my <rating> → <duel link>` for the challenge share, or the plain site link
@@ -191,7 +193,7 @@ The share payload is built in one place (`buildDailySharePayload`):
 
 A full-screen, swipeable filmstrip for inspecting every question of the run.
 
-- **Header:** the standard 24px brain mark + `KNOWIT` on the left and the 40×40 close button on the
+- **Header:** the standard 24px solid Smug mark + `SMUG` on the left and the 40×40 close button on the
   right — no extra labels.
 - **Top rubric scrubber:** the same unified 16px tiles with all 12px bold glyphs; the active
   question wears the semantic outer concentric double ring. Every tile is a button that jumps to
@@ -346,8 +348,9 @@ only an email + snapshot + hashed tokens, and never sends answer history.
 
 ## 13. Installing (PWA)
 
-- `manifest.webmanifest` declares the standalone KNOWIT app with 192/512/maskable/apple icons and
-  the pink brand mark; the service worker (`sw.js`) caches the app shell (`CACHE = knowit-vNN`) so
+- `manifest.webmanifest` declares the standalone Smug app with 192/512/maskable/apple icons built
+  from the solid S-bubble mark on `#140F12`; the service worker (`sw.js`) caches the app shell
+  (`CACHE = smug-vNN`) so
   the game opens offline and pulls the new shell immediately after each deploy.
 - On Android/Chrome the install prompt is handled in-app after the streak hint; on iOS the hint
   explains Add to Home Screen. Web Push reminders bind to the installed PWA where supported.
@@ -373,7 +376,7 @@ only an email + snapshot + hashed tokens, and never sends answer history.
 ## 15. Design language (player-visible rules)
 
 - **Typography:** *Lexend* for all copy at sizes 14 / 16 / 20 / 24 / 28 / 32 / 40px, weights 400 or
-  700 only; *Lexend Zetta* is reserved for the `KNOWIT` wordmark (700, 0.04em tracking). Line
+  700 only; *Lexend Zetta* is reserved for the `SMUG` wordmark (700, 0.04em tracking). Line
   heights are unitless (1 icons/buttons, 1.2 headings, 1.4 body, 1.5 question stems). Uppercase
   labels track 0.04em.
 - **Grid:** strict 4px spacing system; 1px/2px borders exempt.
