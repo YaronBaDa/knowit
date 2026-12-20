@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v104 (`knowit-v104`) — Review Answers always opens on Q1 when entered from 'Review answers ›' (tile taps still open their own index).
+Last updated: v105 (`knowit-v105`) — Landing: Untimed stays in the header beside Settings; streak and Best streak pills sit in one centered row under the subtitle; Played pill removed.
 
 ---
 
@@ -211,12 +211,21 @@ Active = `--accent-brand-tint` fill + 1px `rgba(244,84,176,.32)` + pink bold lab
 | Category pill | 24 | 9999 | 14/400, `--text-secondary`, 12px icon, gap 4 |
 | Redeem tag | 24 | 999 | 14/700, mint on mint tint, 1px mint 40% |
 | Untimed pill | 32 | 999 | 14/400, `--text-secondary`, 14px icon, gap 6 |
-| Streak pill (header) | 32 | 999 | 14/700 `tabular-nums`, 14px flame `--accent-brand`, gap 4, padding 0 12; fill `rgba(244,84,176,.14)`, 1px border `rgba(244,84,176,.28)`; text `${n}-day` |
+| Streak pill | 32 | 999 | 14/700 `tabular-nums`, 14px flame `--accent-brand`, gap 4, padding 0 12; fill `rgba(244,84,176,.14)`, 1px border `rgba(244,84,176,.28)`; text `${n}-day` |
 | Lives / best-run chips | 24–32 | 999 | 14, often `tabular-nums` |
 
-**One canonical streak pill.** It lives only in the top-right app header — Landing (when streak ≥ 1),
-Unified Summary and Endless — always 8px left of the Settings/utility button. No streak text or
-pill appears inside cards or the footer.
+**Landing pre-completion header + guards.** The header right side is only the Untimed pill (visible
+only when the timer is OFF) + 8px gap + 40px Settings gear; no streak pill lives in that header, so
+`KNOWIT` never collides with the tools at 360px. Directly beneath the 2-line subtitle in
+`.landing-body` (`margin-top: 16px`), one centered nowrap flex row (`gap: 8px`, `align-items: center`)
+holds the canonical streak pill (`🔥 N-day`, only when the effective streak is > 0) beside the
+neutral `.stat-chip` `Best streak Y` (only when `maxStreak > 0`). No `Played` pill. When
+`stats.played === 0` the whole row is hidden.
+
+**One canonical streak pill.** On Unified Summary and Endless it lives in the top-right app header,
+always 8px left of the Settings/utility button. On the pre-completion Landing it lives in the
+below-subtitle stats row beside the Best streak chip. No streak text or pill appears inside cards or
+the footer.
 
 ### 7.5 Cards
 

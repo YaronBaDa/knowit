@@ -222,10 +222,13 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   justify-content: center;
   align-items: center;
   text-align: center;
-  gap: 16px;
+  gap: 0;
   min-height: 0;
   overflow-y: auto;
 }
+/* The subtitle -> pills gap is owned by the row's 16px margin-top (not container gap),
+   so a margin + flex gap never stack into 32px. Direct-child spacing matches the former 16px gap. */
+#screen-landing:not(.is-completed) .landing-body > * + * { margin-top: 16px; }
 #screen-landing:not(.is-completed) .landing-body::before,
 #screen-landing:not(.is-completed) .landing-body::after { content: none; margin: 0; }
 #screen-landing:not(.is-completed) .logo-mark { width: clamp(96px, 26vw, 116px); height: clamp(96px, 26vw, 116px); margin-bottom: 4px; }
@@ -404,7 +407,11 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* Stats bar */
-.stats-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+/* Tunable landing stats row: single centered line beneath the subtitle */
+.stats-bar {
+  display: flex; flex-direction: row; align-items: center; justify-content: center;
+  gap: 8px; flex-wrap: nowrap; margin-top: 16px;
+}
 .stat-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; font-size: 14px; font-weight: var(--fw-regular); color: var(--ink-faint); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .stat-chip b { color: var(--ink); margin-left: 4px; }
 
@@ -1807,7 +1814,6 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
         <span>Untimed</span>
       </button>
-        <span class="untimed-pill streak-pill" id="landing-streak" style="display:none;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span id="landing-streak-text"></span></span>
         <button class="icon-btn" id="btn-settings" type="button" aria-label="Settings">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.35.42.63.77.77.3.12.62.19.94.19H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
@@ -1822,7 +1828,10 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
       <h2>KNOWIT</h2>
       <p class="landing-tagline">10 daily trivia questions.<br>Same set for everyone.</p>
 
-      <div class="stats-bar" id="landing-stats"></div>
+      <div class="stats-bar" id="landing-stats" style="display:none;">
+        <span class="untimed-pill streak-pill" id="landing-streak" style="display:none;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span id="landing-streak-text"></span></span>
+        <span class="stat-chip" id="landing-best" style="display:none;">Best streak<b id="landing-best-text"></b></span>
+      </div>
 
       <button class="btn-secondary" id="btn-practice" style="display:none;">Practice Mode</button>
     </div>
@@ -4841,18 +4850,22 @@ function renderInstallHint() {
 }
 
 function renderLandingStats() {
-  const el = $('landing-stats');
-  if (!el) return;
-  el.style.display = stats.played === 0 ? 'none' : 'flex';
-  el.innerHTML = `
-    <div class="stat-chip">Played<b>${stats.played}</b></div>
-    <div class="stat-chip">Best streak<b>${stats.maxStreak}</b></div>
-  `;
+  const row = $('landing-stats'), best = $('landing-best'), bestText = $('landing-best-text');
+  if (!row) return;
+  const eff = Math.max(0, effectiveStreak(stats));
+  const hasBest = stats.maxStreak > 0;
+  const showRow = stats.played > 0 && (eff > 0 || hasBest);
+  row.style.display = showRow ? 'flex' : 'none';
+  if (best && bestText) {
+    if (hasBest) { bestText.textContent = String(stats.maxStreak); best.style.display = 'inline-flex'; }
+    else { best.style.display = 'none'; bestText.textContent = ''; }
+  }
 }
 function renderStreakBar() {
-  // One canonical streak pill, in the app header only. The footer carries just the day line.
+  // Landing: canonical streak pill (when alive) beside the neutral Best streak pill below the
+  // subtitle; the footer carries just the day line. Summary/Endless headers keep their own pill.
   const pill = $('landing-streak'), pillText = $('landing-streak-text'), sub = $('landing-puzzle');
-  const eff = effectiveStreak(stats);
+  const eff = Math.max(0, effectiveStreak(stats));
   const dayNum = getDailyNum();
   if (pill && pillText) {
     if (eff > 0) { pillText.textContent = `${eff}-day`; pill.style.display = 'inline-flex'; }
