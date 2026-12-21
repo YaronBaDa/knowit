@@ -176,7 +176,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   padding: 0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform .12s;
 }
 .icon-btn:active { transform: scale(0.92); }
-/* App bar: one brand lockup (24px brain + wordmark, 8px gap) and one right-hand tool cluster */
+/* App bar: one brand lockup (40px brain mark + wordmark, 8px gap) and one right-hand tool cluster */
 .brand-lockup { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .header-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
 
@@ -204,10 +204,9 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 }
 .logo-mark svg { width: 100%; height: 100%; display: block; color: var(--accent-brand); }
 .logo-mark-sm {
-  display: flex; align-items: center; justify-content: center;
-  width: 24px; height: 24px;
+  width: 40px; height: 40px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
   background: none; border: none; border-radius: 0;
-  flex-shrink: 0;
 }
 .logo-mark-sm svg { width: 100%; height: 100%; display: block; color: var(--accent-brand); }
 
@@ -1476,9 +1475,12 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 /* The label is short by design ("ENDLESS · Q12"); it never needs an ellipsis, and hiding overflow
    is what used to clip it while there was still room in the row. */
 .header-status .meta { white-space: nowrap; overflow: visible; text-overflow: clip; }
-.hdr-mark { width: 24px; height: 24px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: var(--accent-brand); cursor: pointer; }
-.hdr-mark svg { color: var(--accent-brand); }
-.hdr-mark svg { width: 24px; height: 24px; display: block; }
+.hdr-mark {
+  width: 40px; height: 40px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0; border: 0; background: none; color: var(--accent-brand); cursor: pointer;
+}
+.hdr-mark svg { width: 100%; height: 100%; display: block; color: var(--accent-brand); }
 .header-pips {
   display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; flex-shrink: 0;
   background: none; border: 0; border-radius: 0; padding: 0;
@@ -1570,7 +1572,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
 .rv-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.rv-left .logo-mark-sm { width: 24px; height: 24px; flex: 0 0 24px; }
+.rv-left .logo-mark-sm { width: 40px; height: 40px; flex: 0 0 40px; }
 .rv-left svg { width: 100%; height: 100%; display: block; }
 .rv-word { font-family: var(--font-display); font-size: var(--fs-16); font-weight: var(--fw-bold); line-height: var(--lh-icon); letter-spacing: 0.04em; color: var(--text-primary); flex-shrink: 0; }
 .rv-close { flex-shrink: 0; }
