@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v111 (`knowit-v111`) — Header K brain symbol is 32×32 across all page headers (balanced against the 40×40 utility buttons); hero landing mark untouched.
+Last updated: v112 (`knowit-v112`) — Header K brain mark carries 4px right margin, adding 4px breathing room to the text on its right on every page header.
 
 ---
 
@@ -260,7 +260,7 @@ compact subject names — `Science`, `Geography`, `History`, `Sports`, `Pop`, `A
   the tap, never on load. Reminders are anonymous - the push endpoint is the identity.
 - **Bottom sheet** (Settings): anchored bottom, full width to 480px, top radius 20, 1px top border,
   padding `12px 20px max(24px, env(safe-area-inset-bottom))`, 36×4 drag handle, title row
-  (32px `.logo-mark-sm` mark + 8px + 20/700 title, 40×40 `.icon-btn` ✕ on the right), then rows of
+  (32px `.logo-mark-sm` mark + 4px mark margin-right + 8px row gap = 12px + 20/700 title, 40×40 `.icon-btn` ✕ on the right), then rows of
   `16px 0` with `rgba(255,255,255,.08)` dividers.
 - **Dialog** (Backup, Auth): centred, max 340–360px, radius 20, internal header with the same
   32px mark + title lockup and the same 40×40 `.icon-btn` ✕.
@@ -304,7 +304,11 @@ Single 60px row, two clusters:
   Review, Brainprint top bar, modal headers) and `.hdr-mark` (Gameplay home/exit anchor
   `#hdr-home`, same confirm path as ✕) are both 32×32 `inline-flex` boxes with `flex-shrink: 0`,
   centred, transparent (no background box/border); the inner `<svg>` fills `100% × 100%` as a
-  block. Brand lockups keep an 8px gap to the KNOWIT wordmark wherever the wordmark appears.
+  block. Both `.logo-mark-sm` and `.hdr-mark` carry `margin-right: 4px`, adding 4px between the
+  mark and the text to its right everywhere: brand lockups (`.brand-lockup`, `.hub-brand`,
+  `.rv-left`, `.bp-topbar-left`, modal title rows) resolve to **12px** (8px flex gap + 4px margin)
+  before the KNOWIT wordmark/title, and Gameplay resolves to **8px** (4px cluster gap + 4px
+  margin) before the mode label. The gap between KNOWIT and the Brainprint eyebrow stays 8px.
   Every 60px/48px/44px header centres the 32px mark on the same horizontal axis as its 40px ✕ /
   Settings control. (The pre-completion landing hero `.logo-mark` in `.landing-body` is separate
   and unchanged.)
@@ -477,7 +481,7 @@ to `openReviewCarousel()`/`closeReviewCarousel()`; the legacy duplicate-id `#rev
 Opening populates scrubber, meta/card and dock **before** `showScreen('review')` flips `.active`,
 and defaults to **Q1 (index 0)** when no explicit index is passed (tile/strip taps pass their own).
 
-- **Header** (`padding: 0 16px`): 32×32 pink-to-orchid mark + 8px gap + `KNOWIT` (Lexend Zetta
+- **Header** (`padding: 0 16px`): 32×32 pink-to-orchid mark (4px right margin) + 8px gap = 12px + `KNOWIT` (Lexend Zetta
   16/700, 0.04em) left, 40×40 radius-12 `✕` right. No eyebrow/label.
 - **Scrubber** (`.rv-scrubber-pad` 16px gutters, 8px below header): the unified 16px rubric grid of
   §7.8 (8px gap, padding 4px 0 for the ring runway). Every tile carries its 12px glyph; the active tile

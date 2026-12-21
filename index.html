@@ -176,7 +176,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
   padding: 0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform .12s;
 }
 .icon-btn:active { transform: scale(0.92); }
-/* App bar: one brand lockup (32px brain mark + wordmark, 8px gap) and one right-hand tool cluster */
+/* App bar: one brand lockup (32px brain mark + 4px mark margin + 8px gap = 12px to wordmark) and one right-hand tool cluster */
 .brand-lockup { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .header-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
 
@@ -206,6 +206,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .logo-mark-sm {
   width: 32px; height: 32px; flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
+  margin-right: 4px;
   background: none; border: none; border-radius: 0;
 }
 .logo-mark-sm svg { width: 100%; height: 100%; display: block; color: var(--accent-brand); }
@@ -1478,6 +1479,7 @@ html, body { height: 100%; margin: 0; font-family: var(--font-sans); background:
 .hdr-mark {
   width: 32px; height: 32px; flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
+  margin-right: 4px;
   padding: 0; border: 0; background: none; color: var(--accent-brand); cursor: pointer;
 }
 .hdr-mark svg { width: 100%; height: 100%; display: block; color: var(--accent-brand); }
