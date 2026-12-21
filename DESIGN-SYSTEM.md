@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v110 (`knowit-v110`) — Header K brain symbol is 40×40 across all page headers (matching the 40×40 utility buttons); hero landing mark untouched.
+Last updated: v111 (`knowit-v111`) — Header K brain symbol is 32×32 across all page headers (balanced against the 40×40 utility buttons); hero landing mark untouched.
 
 ---
 
@@ -260,10 +260,10 @@ compact subject names — `Science`, `Geography`, `History`, `Sports`, `Pop`, `A
   the tap, never on load. Reminders are anonymous - the push endpoint is the identity.
 - **Bottom sheet** (Settings): anchored bottom, full width to 480px, top radius 20, 1px top border,
   padding `12px 20px max(24px, env(safe-area-inset-bottom))`, 36×4 drag handle, title row
-  (40px `.logo-mark-sm` mark + 8px + 20/700 title, 40×40 `.icon-btn` ✕ on the right), then rows of
+  (32px `.logo-mark-sm` mark + 8px + 20/700 title, 40×40 `.icon-btn` ✕ on the right), then rows of
   `16px 0` with `rgba(255,255,255,.08)` dividers.
 - **Dialog** (Backup, Auth): centred, max 340–360px, radius 20, internal header with the same
-  40px mark + title lockup and the same 40×40 `.icon-btn` ✕.
+  32px mark + title lockup and the same 40×40 `.icon-btn` ✕.
 - **Challenge invite** (`#duel-modal`): centred dialog — eyebrow pill `⚔ CHALLENGE · #N` (28px
   tall, radius 999, surface-subtle, 14/700 uppercase secondary with a pink swords glyph), the
   challenger line (`Maya scored 130` 20/700 over `Smug. · 1m 16s · beat them` 14/400 secondary),
@@ -296,22 +296,22 @@ compact subject names — `Science`, `Geography`, `History`, `Sports`, `Pop`, `A
 Single 60px row, two clusters:
 
 ```
-[brain 40] [mode label 14] [inventory]        [score chip] [close 40]
+[brain 32] [mode label 14] [inventory]        [score chip] [close 40]
 ```
 
-- **Header chrome, every screen:** the header K brain mark is `knowit-symbol` at exactly **40×40**
-  (`--accent-brand`), matching the 40×40 utility buttons. `.logo-mark-sm` (landing, Results,
+- **Header chrome, every screen:** the header K brain mark is `knowit-symbol` at exactly **32×32**
+  (`--accent-brand`), balanced against the 40×40 utility buttons. `.logo-mark-sm` (landing, Results,
   Review, Brainprint top bar, modal headers) and `.hdr-mark` (Gameplay home/exit anchor
-  `#hdr-home`, same confirm path as ✕) are both 40×40 `inline-flex` boxes with `flex-shrink: 0`,
+  `#hdr-home`, same confirm path as ✕) are both 32×32 `inline-flex` boxes with `flex-shrink: 0`,
   centred, transparent (no background box/border); the inner `<svg>` fills `100% × 100%` as a
   block. Brand lockups keep an 8px gap to the KNOWIT wordmark wherever the wordmark appears.
-  Every 60px/48px/44px header centres the 40px mark on the same horizontal axis as its 40px ✕ /
+  Every 60px/48px/44px header centres the 32px mark on the same horizontal axis as its 40px ✕ /
   Settings control. (The pre-completion landing hero `.logo-mark` in `.landing-body` is separate
   and unchanged.)
 - **Utility buttons:** every top-right header control (Settings gear, all ✕ closes) is the same
   `icon-btn`: **40×40**, radius **12**, `--bg-surface`, 1px `--border-subtle`, 16/700 glyph,
   inline-flex centred, 8px gap from the streak pill. No bare unboxed glyphs, no circles.
-- Left cluster (`.header-status`): `display: flex; flex-direction: row; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0`; the 40px mark has `flex-shrink: 0`. The mode label is `14/400`,
+- Left cluster (`.header-status`): `display: flex; flex-direction: row; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0`; the 32px mark has `flex-shrink: 0`. The mode label is `14/400`,
   `nowrap`, `overflow: visible` — it must never ellipsise while the row still has room.
 - Inventory sits 4px after the label (`margin-left: 4px`), `inline-flex`, 4px gap, and is the only
   thing that shrinks if the row ever runs out: it does not (see below).
@@ -346,8 +346,8 @@ Single 60px row, two clusters:
   the gesture never sets `state.armed`, never submits an answer (synthetic click suppressed) and
   never appears in Endless.
 
-Width budget at 360px (328px of content): logo 40 + 4 + label ≈105 (`ENDLESS · Q15`) + 4 +
-bolts or hearts 50 + chip 33 (`3ch`) + 8 + close 40, with ≈48px of slack left over. Worst case
+Width budget at 360px (328px of content): logo 32 + 4 + label ≈105 (`ENDLESS · Q15`) + 4 +
+bolts or hearts 50 + chip 33 (`3ch`) + 8 + close 40, with ≈56px of slack left over. Worst case
 `ENDLESS · Q105` at 360: bolts → chip **50px** at rest, chip **33px** wide (62px with `+30`, which
 still leaves **21px** to the bolts), chip ends 8px before the close button — no wrap, no overlap,
 close fixed at x 304.
@@ -477,7 +477,7 @@ to `openReviewCarousel()`/`closeReviewCarousel()`; the legacy duplicate-id `#rev
 Opening populates scrubber, meta/card and dock **before** `showScreen('review')` flips `.active`,
 and defaults to **Q1 (index 0)** when no explicit index is passed (tile/strip taps pass their own).
 
-- **Header** (`padding: 0 16px`): 40×40 pink-to-orchid mark + 8px gap + `KNOWIT` (Lexend Zetta
+- **Header** (`padding: 0 16px`): 32×32 pink-to-orchid mark + 8px gap + `KNOWIT` (Lexend Zetta
   16/700, 0.04em) left, 40×40 radius-12 `✕` right. No eyebrow/label.
 - **Scrubber** (`.rv-scrubber-pad` 16px gutters, 8px below header): the unified 16px rubric grid of
   §7.8 (8px gap, padding 4px 0 for the ring runway). Every tile carries its 12px glyph; the active tile
@@ -530,9 +530,9 @@ and defaults to **Q1 (index 0)** when no explicit index is passed (tile/strip ta
 - Inline SVG only, `stroke-width: 2`, `currentColor` so colour comes from the text token.
 - Optical sizes: **12px** (inside 24px pills), **14px** (inline with 14px labels, **including the
   header inventory hearts and bolts**), **16px** (inline status glyphs), **20px** (buttons,
-  chevrons), **40px** (header brand marks — `knowit-symbol` inside `.logo-mark-sm` / `.hdr-mark`,
-  matching the 40×40 utility buttons; the landing hero `.logo-mark` and 72px boot mark stay
-  larger).
+  chevrons), **32px** (header brand marks — `knowit-symbol` inside `.logo-mark-sm` / `.hdr-mark`,
+  balanced against the 40×40 utility buttons; the landing hero `.logo-mark` and 72px boot mark
+  stay larger).
 - Hearts are filled; bolts are filled; everything else is stroked.
 
 ---
@@ -649,7 +649,7 @@ here with a reason.
 |---|---|---|
 | Receipt hero numeral `.tc-score` | 48px / 1.1 / −0.01em | The one number the whole run feeds; anchors the completed card |
 | Summary hero numerals `.ds-hero` | `--fs-40` via token | Score + parallel metric; `--lh-icon`, −0.01em |
-| Untimed pill / gear offset | `top: 22px` | Optical centring of a 40px control on the 40px brand mark |
+| Untimed pill / gear offset | `top: 22px` | Optical centring of a 40px control on the 32px brand mark |
 | Header inventory glyphs | 14px, solid, 4px gaps | Fits `ENDLESS · Q12` + 3 glyphs + score + close in 328px |
 | Question stems | 1.5 line-height | Reading text; everything else caps at 1.4 |
 | `.bk-close` / `.icon-btn` | 40px | Utility target, not a "button" in the CTA scale |
