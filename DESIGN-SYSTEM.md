@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v112 (`knowit-v112`) — Header K brain mark carries 4px right margin, adding 4px breathing room to the text on its right on every page header.
+Last updated: v113 (`knowit-v113`) — Summary Brainprint bridge gains 4px vertical padding top and bottom (+8px height).
 
 ---
 
@@ -236,8 +236,10 @@ secondary text.
 `#1F181C`, radius 16, 1px `rgba(255,255,255,.08)`, padding 20 (16 in dense contexts), `--shadow`.
 Intrinsic internal rhythm: groups separated by **20px**, elements inside a group by **4–8px**.
 
-The **Brainprint bridge** is a fixed 56px row: radius 16, padding 16×12, asterisk 14px + label
-14/400 secondary on the left, `Brainprint ↗` 14/700 primary on the right, 8px gap. Inline bars use
+The **Brainprint bridge** (`bp-bridge`; summary bars add `.ds-bridge`): radius 16; the summary
+row uses **16px 16px padding** (+4px top and bottom vs 12px vertical padding = **8px taller**;
+base `.bp-bridge` is 16×12 with `min-height: 60px`), asterisk 14px + label 14/400 secondary on
+the left, `Brainprint ↗` 14/700 primary on the right, 8px gap. Inline bars use
 compact subject names — `Science`, `Geography`, `History`, `Sports`, `Pop`, `Arts` — so
 `Blindspot: Science (1/3)` and `Best: Geography 86%` never ellipsise at 360px.
 
@@ -439,7 +441,7 @@ left/right gutters at 360, 390, 430px and beyond. Card padding is 20px (16px sid
     Review at that index.
   - *Group D, share row:* primary pink `Challenge a Friend` (flex 1, 48px tall, radius 12) +
     48×48 radius-12 copy icon button, 12px gap.
-- **Card 2 — Career bridge bar** (`--bg-surface`, radius 16, 12px 16px padding): 14px asterisk +
+- **Card 2 — Career bridge bar** (`--bg-surface`, radius 16, **16px 16px padding** — +4px top/bottom, 8px taller): 14px asterisk +
   compact `Blindspot: <Subject> (x/y)` (or `No blindspot today.` / Brainprint progress) on the
   left, `Brainprint ↗` 14/700 nowrap on the right.
 - **Card 3 — Endless** (`--bg-surface`, radius 16, 16px 20px padding): pink `ENDLESS MODE` /
