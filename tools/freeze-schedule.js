@@ -104,6 +104,9 @@ const parts = [
   takeLine(script, /^const CAT_CAP\s*=/m, 'CAT_CAP'),
   takeLine(script, /^const HOLD_IDS\s*=/m, 'HOLD_IDS'),
   takeLine(script, /^const NO_SAME_DAY\s*=/m, 'NO_SAME_DAY'),
+  takeDeclaration(script, /const DUP_GROUPS = (\[)/, 'DUP_GROUPS'),
+  takeLine(script, /^const DUP_ALIASES\s*=/m, 'DUP_ALIASES'),
+  takeLine(script, /^const DUP_GROUP_OF\s*=/m, 'DUP_GROUP_OF'),
   // Whole scheduling block: tier pools → buildNextDay → getDailySetIds → orderedDailyIds
   (() => {
     const at = script.indexOf('// Deterministic daily schedule');

@@ -85,9 +85,9 @@ localStorage keys — additive only, never renamed or removed:
 | `knowit_stats_v3` | the whole player record: `played`, `totalAnswered`, `totalCorrect`, `streak`, `maxStreak`, `lastDate`, `completedDaily`, `bestEndless`, `answers{}` (per-question history), `settings{}`, `pendingPushSync` |
 | `knowit_result_v1` | today's receipt (ids, compact answers, duration, untimed flag) |
 | `knowit_progress_v1` | mid-run progress, used to resume and to lock the timer toggle |
-| `knowit_schedule_v2` | cached copy of `schedule.json` |
+| `knowit_schedule_v3` | cached copy of `schedule.json` |
 | `knowit_endless_miss_v1` | endless spaced repetition: `{misses, lastSeen, due, recovered}` per question |
-| `knowit_recent_q_v1` | last 80 question ids shown (daily + endless) — Endless prefers unseen ones across runs |
+| `knowit_recent_q_v1` | last 400 question ids shown (daily + endless) — Endless prefers unseen ones across runs |
 | `knowit_push_enabled_v1` | local mirror of the reminder choice (the switch still trusts the live subscription) |
 | `knowit_auth_ok` / `_at` | daily cache of `/auth/health` |
 | `knowit_session` | session token after email sign-in |
@@ -107,10 +107,13 @@ Backup is the "Move to a new phone" sheet: a base64 code, no account needed. Mer
 - **150 days × 10 questions**, 3 easy / 4 medium / 3 hard, Day 1 = 2026-11-18, Day 150 = 2027-04-16.
 - `schedule.json` is written by `tools/freeze-schedule.js`: each difficulty is dealt as a **fixed
   seeded permutation** reused per cycle, and published days are replayed verbatim (no re-shuffle).
-  That is why newly generated days keep questions ≥62 days apart and 1,100 of 1,105 questions get used.
-  **Days 1–31 predate the deck-replay fix** and contain some short-gap repeats (4–15 days); from
-  **Day 32** on, the published replay seeds each tier deck before removing published ids, so
-  days 32–150 have zero repeats within 30 days (shortest gap 62 days).
+  Near-duplicate facts (same answer asked two ways) are grouped in `DUP_GROUPS`; the first id
+  is canonical and the others are retired from future decks and Endless. Days 39–150 were
+  regenerated with a 60-day cooldown on every id **and** its duplicate siblings, so future
+  days keep questions ≥61 days apart (Days 1–38 stay byte-identical).
+  **Days 1–31 predate the deck-replay fix** and contain some short-gap repeats/rephrasings; from
+  **Day 32** the replay fix seeds each tier deck before removing published ids (Days 32–38 have
+  no repeated ids within 30 days; a few historical paraphrase pairs remain frozen there).
   `--check` proves the file is internally consistent; `--regenerate-from N` rewrites the tail.
 - **Days 1–22 are frozen byte content.** Do not regenerate them; append only.
 - Question rules: stems ≤110 chars, four distinct options in the same domain, no relative-time
