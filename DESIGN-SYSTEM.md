@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v113 (`knowit-v113`) — Summary Brainprint bridge gains 4px vertical padding top and bottom (+8px height).
+Last updated: v114 (`knowit-v114`) — Question dedupe: paraphrased duplicate ids retired from future Daily decks and Endless; Days 39–150 regenerated with a 60-day question/sibling gap (Days 1–38 untouched).
 
 ---
 

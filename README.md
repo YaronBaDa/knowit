@@ -43,7 +43,7 @@ completed-day hub.
 ## Why schedule.json exists
 
 The daily set is computed from the whole `QUESTIONS` bank. That means any edit to `QUESTIONS`,
-`HOLD_IDS`, `NO_SAME_DAY` or the tier queues silently changes which questions past and future
+`HOLD_IDS`, `NO_SAME_DAY`, `DUP_GROUPS` or the tier queues silently changes which questions past and future
 puzzles use — and breaks every old challenge link, replay and saved result that references them.
 
 `schedule.json` freezes the answer:

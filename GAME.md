@@ -36,6 +36,9 @@ offline for play, and has no account requirement.
 - Every question has a one-line **Did you know?** explanation revealed after answering (and in
   Review Answers).
 - The same frozen ids drive the daily set, replays, old challenge links and saved results.
+- Paraphrased duplicates in the bank are grouped in `DUP_GROUPS` (one canonical id stays in
+  rotation, aliases retire). Future Daily days and Endless never serve the same fact twice
+  under two ids, and no question or sibling returns within 60 days.
 
 ### Countdown timer and Untimed mode
 
@@ -321,9 +324,9 @@ only an email + snapshot + hashed tokens, and never sends answer history.
 | `knowit_progress_v1` | In-progress Daily run (puzzle, answers, current index, timer offset) |
 | `knowit_result_v1` | Today's finished Daily receipt (for replay/review/Brainprint after reload) |
 | `knowit_pid` | Random anonymous player UUID for aggregates/events |
-| `knowit_recent_q_v1` | Last 80 rendered question ids (Endless recency avoidance) |
+| `knowit_recent_q_v1` | Last 400 rendered question ids (Endless recency avoidance) |
 | `knowit_endless_miss_v1` | Spaced-repetition state for missed Endless questions (due dates, rescued counts) |
-| `knowit_schedule_v2` | Cached frozen schedule (`schedule.json`) |
+| `knowit_schedule_v3` | Cached frozen schedule (`schedule.json`) |
 | `knowit_name` | Optional display name for challenge links |
 
 ---

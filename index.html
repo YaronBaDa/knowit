@@ -3679,6 +3679,77 @@ const AGG_MIN_PERCENTILE = 2;   // "Top X% today" + the share-text tag need at l
 const AGG_MIN_HARDEST = 20;     // the "Hardest today" line waits for a real sample
 const HOLD_IDS = new Set(['p11','p23','p32','sp13','g36']);   // time-sensitive answers, excluded until reviewed
 const NO_SAME_DAY = [['n5','n27'],['s20','s46']];            // near-duplicate pairs
+// Paraphrased duplicates in the bank (same fact, different ids). The first id stays in
+// active rotation; the rest are retired from future Daily decks and Endless so a player
+// never sees the same fact twice under two ids. Historical schedule days still resolve.
+const DUP_GROUPS = [
+  ["p14v2", "pc27"],
+  ["h18", "hs16"],
+  ["s23", "sn48"],
+  ["w4", "gg26"],
+  ["a20", "za19"],
+  ["a8", "za11"],
+  ["p37", "zp17"],
+  ["p22", "zp29"],
+  ["n8", "sn2"],
+  ["p24", "zp4"],
+  ["s28", "sn3"],
+  ["p26", "pc47"],
+  ["g9", "gg7"],
+  ["a5", "al18"],
+  ["b1v2", "pc5"],
+  ["sp8", "sl7"],
+  ["t15", "pc24"],
+  ["e20", "zl27"],
+  ["s22", "sn47"],
+  ["e4", "sl8"],
+  ["h3", "gg5"],
+  ["d8", "zs44"],
+  ["l44", "al32"],
+  ["l45", "za5"],
+  ["sp10", "zl25"],
+  ["sp14", "sl24"],
+  ["s34", "sn21"],
+  ["a13", "za25"],
+  ["n4", "sn9"],
+  ["s48", "sn6"],
+  ["h37", "hs6"],
+  ["e6", "sl5"],
+  ["w7", "gg27"],
+  ["f15", "pc18"],
+  ["f18", "zp24"],
+  ["a2", "al2"],
+  ["sp25", "zl2"],
+  ["s27", "sn32"],
+  ["d6", "zs5"],
+  ["l35", "al37"],
+  ["n1", "sn19"],
+  ["sp15", "sl2"],
+  ["s50", "sn22"],
+  ["h40", "hs9"],
+  ["s45", "zs42"],
+  ["sp1", "sl1"],
+  ["a18", "al34"],
+  ["p25", "pc30"],
+  ["f1", "pc16"],
+  ["e24", "sl43"],
+  ["gg25", "zg44"],
+  ["s31", "zs32"],
+  ["c19", "al24"],
+  ["e2", "sl4"],
+  ["p10", "hs5"],
+  ["s35", "sn39"],
+  ["h23", "hs3"],
+  ["sp2", "sl6"],
+  ["t9", "sn28"],
+  ["h6", "hs11"],
+  ["h19", "hs49"],
+  ["h21", "zh3"],
+  ["a12", "al49"],
+  ["gg36", "g15"]
+];
+const DUP_ALIASES = new Set(DUP_GROUPS.flatMap(g => g.slice(1)));
+const DUP_GROUP_OF = new Map(DUP_GROUPS.flatMap((g, i) => g.map(id => [id, i])));
 const FAST_TIME_SEC = 55;
 // Post-answer dwell, asymmetric on purpose: a correct answer only needs a glance, a miss needs
 // time to read the explanation. The feedback strip carries a countdown bar for the exact duration.
@@ -4977,7 +5048,7 @@ const _tierDecks = {};    // tier -> one fixed permutation, reused by every cycl
 let _diffOf = null;       // id -> difficulty, so a replayed day can be pulled from its deck
 const _sched = [];        // _sched[d-1] = array of 10 ids for puzzle number d
 let _catOf = null;        // id -> category (built once)
-function tierPool(t) { return _tierPools[t] || (_tierPools[t] = QUESTIONS.filter(q => q.difficulty === t && !HOLD_IDS.has(q.id)).map(q => q.id)); }
+function tierPool(t) { return _tierPools[t] || (_tierPools[t] = QUESTIONS.filter(q => q.difficulty === t && !HOLD_IDS.has(q.id) && !DUP_ALIASES.has(q.id)).map(q => q.id)); }
 function refillTier(t, exclude) {   // append the next cycle of this tier's fixed deck
   const st = _tierQueues[t] || (_tierQueues[t] = { queue: [], cycle: 0 });
   const tIdx = ['easy','medium','hard'].indexOf(t);
@@ -4989,6 +5060,16 @@ function refillTier(t, exclude) {   // append the next cycle of this tier's fixe
   st.cycle++;
   const queued = new Set(st.queue);
   st.queue.push(...deck.filter(id => !queued.has(id) && !ex.has(id)));
+}
+// A question — and every paraphrased sibling of it — waits 60 days before coming back.
+function dupRecentlyUsed(id) {
+  const grp = DUP_GROUP_OF.get(id);
+  for (let i = Math.max(0, _sched.length - 60); i < _sched.length; i++) {
+    const day = _sched[i];
+    if (day.includes(id)) return true;
+    if (grp !== undefined && day.some(x => DUP_GROUP_OF.get(x) === grp)) return true;
+  }
+  return false;
 }
 function buildNextDay() {
   const dayNum = _sched.length + 1;
@@ -5016,8 +5097,9 @@ function buildNextDay() {
   for (const t of SET_TIERS) {
     const st = _tierQueues[t] || (_tierQueues[t] = { queue: [], cycle: 0 });
     if (st.queue.length === 0) refillTier(t, picked);
-    let idx = st.queue.findIndex(id => !pickedSet.has(id) && (catCount[catOf[id]] || 0) < CAT_CAP && !NO_SAME_DAY.some(([a,b]) => (id===a && pickedSet.has(b)) || (id===b && pickedSet.has(a))));
-    if (idx === -1) { st.relaxed = (st.relaxed || 0) + 1; idx = st.queue.findIndex(id => !pickedSet.has(id)); }   // relax rules rather than fail
+    let idx = st.queue.findIndex(id => !pickedSet.has(id) && (catCount[catOf[id]] || 0) < CAT_CAP && !dupRecentlyUsed(id) && !NO_SAME_DAY.some(([a,b]) => (id===a && pickedSet.has(b)) || (id===b && pickedSet.has(a))));
+    if (idx === -1) { st.relaxed = (st.relaxed || 0) + 1; idx = st.queue.findIndex(id => !pickedSet.has(id) && !dupRecentlyUsed(id)); }
+    if (idx === -1) idx = st.queue.findIndex(id => !pickedSet.has(id));   // relax rules rather than fail
     if (idx === -1) { refillTier(t, picked); idx = st.queue.findIndex(id => !pickedSet.has(id)); }
     const id = st.queue.splice(idx, 1)[0];
     picked.push(id); pickedSet.add(id); catCount[catOf[id]] = (catCount[catOf[id]] || 0) + 1;
@@ -5047,7 +5129,7 @@ function getDailySetIds(dayNum) {
 // Last good schedule from this device. Growing the bank changes what the computed fallback
 // produces, so a slow or missing schedule.json should reuse the cached frozen days instead of
 // silently serving a different set from every other player.
-const SCHEDULE_CACHE_KEY = 'knowit_schedule_v2';   // v2: deck-walk schedule, old cache must not outlive it
+const SCHEDULE_CACHE_KEY = 'knowit_schedule_v3';   // v3: duplicate-fact retirement + 60-day spacing
 function loadFrozenSchedule() {
   try {
     const cached = JSON.parse(localStorage.getItem(SCHEDULE_CACHE_KEY) || 'null');
@@ -5203,7 +5285,7 @@ function endlessWeights(run) {
 // Cross-run recency memory for Endless: the last questions the player saw (daily or endless),
 // newest last. Keeps a fresh run from re-serving what the last one just showed.
 const RECENT_Q_KEY = 'knowit_recent_q_v1';
-const RECENT_Q_MAX = 80;
+const RECENT_Q_MAX = 400;
 function loadRecentQ() {
   try {
     const a = JSON.parse(localStorage.getItem(RECENT_Q_KEY) || '[]');
@@ -5224,10 +5306,10 @@ function noteSeenQ(id) {
 function endlessPoolBase() {
   if (!state.endlessBlock) {
     const block = new Set();
-    try { orderedDailyIds(getDailyNum()).forEach(id => block.add(id)); } catch (e) {}
+    try { orderedDailyIds(getDailyNum()).forEach(id => { block.add(id); const grp = DUP_GROUP_OF.get(id); if (grp !== undefined) DUP_GROUPS[grp].forEach(x => block.add(x)); }); } catch (e) {}
     state.endlessBlock = block;
   }
-  return QUESTIONS.filter(q => !HOLD_IDS.has(q.id) && !state.endlessBlock.has(q.id));
+  return QUESTIONS.filter(q => !HOLD_IDS.has(q.id) && !DUP_ALIASES.has(q.id) && !state.endlessBlock.has(q.id));
 }
 function pickWeighted(pool, weights) {
   let total = 0;
@@ -5244,7 +5326,7 @@ function getRandomQuestion() {
     state.endlessUsed.clear();
     unique = base.slice();
   }
-  // Prefer questions the player hasn't seen in the last 80 (daily + endless), so consecutive
+  // Prefer questions the player hasn't seen in the last 400 (daily + endless), so consecutive
   // runs never feel like the same quiz twice. Falls back to the full unique pool if needed.
   const recentSet = new Set(loadRecentQ());
   const freshPool = unique.filter(q => !recentSet.has(q.id));
