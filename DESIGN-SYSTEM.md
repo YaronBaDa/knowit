@@ -4,7 +4,7 @@ Everything that draws pixels in this game is in one file (`index.html`), driven 
 `:root`. This document is the reference: what the values are, where they are used, and which rules
 must not be broken.
 
-Last updated: v114 (`knowit-v114`) — Question dedupe: paraphrased duplicate ids retired from future Daily decks and Endless; Days 39–150 regenerated with a 60-day question/sibling gap (Days 1–38 untouched).
+Last updated: v115 (`knowit-v115`) — Review Explanation: divider removed (20px option→block gap, 4px eyebrow→copy) and curated Wikipedia keyword links render inline from each question's `wiki` array.
 
 ---
 
@@ -515,11 +515,11 @@ and defaults to **Q1 (index 0)** when no explicit index is passed (tile/strip ta
   is `--accent-correct`, negative and the appended ` · Timed out` (when `picked` is null) are
   `--accent-incorrect-text`.
 - **Slide card:** `--bg-surface`, `1px solid var(--border-subtle)`, radius 16, **20px padding**,
-  16px group gap; stem 20/700 `--lh-question`; options 16px, `flex; justify-content: space-between;
+  `gap: 0` with child margins (16px stem→options, **20px options→Explanation**, **4px** Explanation eyebrow→copy); stem 20/700 `--lh-question`; options 16px, `flex; justify-content: space-between;
   align-items: center; gap: 12px`, 12px 16px padding. Correct row ends with the 16px ✓ in
   `--accent-correct`; wrong pick ends with `.rv-mark` (`margin-left: auto; inline-flex; gap: 8px`)
   = `Your pick` (14/700 `--accent-incorrect-text`) then 16px ✕ — ✓ and ✕ share one right edge.
-  Distractors stay muted with no badge. Explanation block after the hairline divider.
+  Distractors stay muted with no badge. Explanation block has **no border/divider**; its key terms render as inline `--accent-brand` underlined links (`target="_blank" rel="noopener noreferrer"`) to English Wikipedia, sourced from each question's optional `wiki: [{term, title}]` list (first whole-phrase match per term, longest term first, plain text escaped).
 - **Dock** (`padding: 8px 16px max(20px, env(safe-area-inset-bottom))`): `grid-template-columns:
   1fr 1fr; gap: 12px`; buttons are `inline-flex; align-items: center; justify-content: center;
   gap: 8px` so the 16px SVG chevron (stroke-width 2.4) is vertically centred on the 16px label
